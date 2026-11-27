@@ -60,8 +60,9 @@ export class DashboardView {
     this.cachedProducts = [];
     this.cachedProductsHandlers = null;
 
-    // Integrations, Analytics & Settings sections
+    // Integrations, Channels, Analytics & Settings sections
     this.integrationsSection = document.getElementById('section-integrations');
+    this.channelsSection = document.getElementById('section-channels');
     this.analyticsSection = document.getElementById('section-analytics');
     this.settingsSection = document.getElementById('section-settings');
 
@@ -553,6 +554,7 @@ export class DashboardView {
         if (href && href.startsWith('#')) {
           e.preventDefault();
           const target = href.replace('#', '');
+          window.location.hash = target;
           this.setActiveSidebarLink(target);
           if (window.innerWidth < 1024) {
             this.toggleSidebar(false);
@@ -589,6 +591,7 @@ export class DashboardView {
     if (this.conversationsSection) this.conversationsSection.classList.add('hidden');
     if (this.productsSection) this.productsSection.classList.add('hidden');
     if (this.integrationsSection) this.integrationsSection.classList.add('hidden');
+    if (this.channelsSection) this.channelsSection.classList.add('hidden');
     if (this.analyticsSection) this.analyticsSection.classList.add('hidden');
     if (this.settingsSection) this.settingsSection.classList.add('hidden');
 
@@ -628,6 +631,11 @@ export class DashboardView {
       if (this.integrationsSection) this.integrationsSection.classList.remove('hidden');
       this.renderHeaderBreadcrumbs([
         { label: 'Integrations', icon: '<i class="fa-solid fa-plug-circle-bolt text-xs text-zinc-400"></i>' }
+      ]);
+    } else if (sectionName === 'channels') {
+      if (this.channelsSection) this.channelsSection.classList.remove('hidden');
+      this.renderHeaderBreadcrumbs([
+        { label: 'Channels & Meta', icon: '<i class="fa-brands fa-meta text-xs text-orange-400"></i>' }
       ]);
     } else if (sectionName === 'analytics') {
       if (this.analyticsSection) this.analyticsSection.classList.remove('hidden');

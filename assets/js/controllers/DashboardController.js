@@ -1,4 +1,5 @@
 import { ChatsController } from './ChatsController.js';
+import { ChannelsController } from './ChannelsController.js';
 import { pollingService, POLLING_INTERVALS } from '../services/PollingService.js';
 
 export class DashboardController {
@@ -13,6 +14,7 @@ export class DashboardController {
     this.cachedOverallData = null;
     this.selectedProductsWorkspaceId = null;
     this.chatsController = new ChatsController(this.authModel, this.model);
+    this.channelsController = new ChannelsController(this.authModel, this.model, this.view);
 
     // Cache state to eliminate duplicate loading spinners
     this.hasLoadedOverview = false;
@@ -82,7 +84,14 @@ export class DashboardController {
 
     // 4. Handle initial section display based on URL hash
     const initialHash = window.location.hash.replace('#', '') || 'overview';
+    this.view.setActiveSidebarLink(initialHash);
     await this.handleNavigation(initialHash);
+
+    window.addEventListener('hashchange', () => {
+      const hash = window.location.hash.replace('#', '') || 'overview';
+      this.view.setActiveSidebarLink(hash);
+      this.handleNavigation(hash);
+    });
 
     // 5. Initial metrics payload for overview
     const metrics = await this.model.fetchMetrics();
@@ -602,6 +611,11 @@ export class DashboardController {
       }
     } else if (section === 'integrations') {
       this.view.showSection('integrations');
+    } else if (section === 'channels') {
+      this.view.showSection('channels');
+      if (this.channelsController) {
+        await this.channelsController.init();
+      }
     } else if (section === 'analytics') {
       this.view.showSection('analytics');
     } else if (section === 'settings') {

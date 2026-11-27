@@ -40,10 +40,14 @@ export class AuthController {
       if (session === null || user === null) {
         if (isDashboard) {
           window.location.href = homeUrl;
+        } else {
+          this.updateLandingAuthUI(false);
         }
       } else if (user) {
         if (isSignIn || isSignUp) {
           window.location.href = dashboardUrl;
+        } else {
+          this.updateLandingAuthUI(true);
         }
       }
     });
@@ -55,6 +59,23 @@ export class AuthController {
       await this.view.mountSignUp(this.model.clerk);
     } else if (isDashboard) {
       this.view.mountUserButton(this.model.clerk);
+    } else {
+      this.updateLandingAuthUI(Boolean(this.model.user));
+    }
+  }
+
+  updateLandingAuthUI(isAuthenticated) {
+    const guestGroup = document.querySelectorAll('.auth-guest-only');
+    const userGroup = document.querySelectorAll('.auth-user-only');
+    if (isAuthenticated) {
+      guestGroup.forEach(el => el.classList.add('hidden'));
+      userGroup.forEach(el => el.classList.remove('hidden'));
+      if (this.model.clerk) {
+        this.view.mountUserButton(this.model.clerk);
+      }
+    } else {
+      guestGroup.forEach(el => el.classList.remove('hidden'));
+      userGroup.forEach(el => el.classList.add('hidden'));
     }
   }
 }

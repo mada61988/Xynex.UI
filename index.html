@@ -3,22 +3,72 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Xynex AI | Intelligent Instagram DM Commerce</title>
-  
-  <!-- Tailwind CSS & Configuration -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="./tailwind.config.js"></script>
+  <title>Xynex AI — Supercharging Your Social Commerce with Autonomous AI</title>
+  <meta name="description" content="From Manual Chat to Instant Revenue. Official platform for Xynex AI. Powered by multimodal vision parsing, sub-second latency, and cryptographic mutex locks.">
 
-  <!-- External Styles -->
-  <link rel="stylesheet" href="./assets/css/globals.css">
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="./Xynex Logo.png">
 
-  <!-- FontAwesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-  
-  <!-- Google Fonts: Inter for ultra-clean SaaS typography -->
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome 6.5.1 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            xynex: {
+              black: '#000000',
+              obsidian: '#040508',
+              card: '#0A0D14',
+              cardHover: '#101420',
+              titanium: '#FFFFFF',
+              silver: '#CBD5E1',
+              steel: '#94A3B8',
+              orange: '#FF5E00',
+              orangeLight: '#FFA04D',
+              orangeDark: '#D94800',
+              orangeGlow: 'rgba(255, 94, 0, 0.45)',
+              border: 'rgba(255, 255, 255, 0.1)',
+              borderActive: 'rgba(255, 94, 0, 0.45)',
+            }
+          },
+          animation: {
+            'marquee': 'marquee 25s linear infinite',
+            'pulse-glow': 'pulseGlow 3s ease-in-out infinite',
+          },
+          keyframes: {
+            marquee: {
+              '0%': { transform: 'translateX(0%)' },
+              '100%': { transform: 'translateX(-50%)' },
+            },
+            pulseGlow: {
+              '0%, 100%': { opacity: '0.4', filter: 'blur(40px)' },
+              '50%': { opacity: '0.8', filter: 'blur(60px)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- 3D & Animation Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
 
   <!-- Clerk Vanilla JS SDK -->
   <script>
@@ -31,382 +81,834 @@
     src="https://relevant-pangolin-386.clerk.accounts.dev/npm/@clerk/clerk-js@latest/dist/clerk.browser.js"
     type="text/javascript">
   </script>
+
+  <!-- Logo-Derived Two-Tone Styles -->
+  <style>
+    :root { color-scheme: dark; }
+    body { background-color: #040508; color: #F8FAFC; font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
+    ::selection { background-color: #FF5E00; color: #000; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #040508; }
+    ::-webkit-scrollbar-thumb { background: #1B212E; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #FF5E00; }
+
+    /* Consistent Deep Obsidian Dark Background Matching Page Bottom */
+    .brand-mesh {
+      background-color: #040508;
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(255, 94, 0, 0.025) 0%, transparent 35%),
+        radial-gradient(circle at 15% 68%, rgba(255, 255, 255, 0.02) 0%, transparent 50%);
+    }
+
+    /* Logo Glow Effect */
+    .logo-glow {
+      filter: drop-shadow(0 0 10px rgba(255, 94, 0, 0.45));
+      transition: filter 0.3s ease, transform 0.3s ease;
+    }
+    .logo-glow:hover {
+      filter: drop-shadow(0 0 20px rgba(255, 94, 0, 0.8));
+      transform: scale(1.04);
+    }
+    /* Dual-Tone Typography Derived from "XYN" (Silver) & "EX" (Orange) */
+    .text-gradient-titanium {
+      background: linear-gradient(135deg, #FFFFFF 20%, #E2E8F0 50%, #94A3B8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .text-gradient-solar {
+      background: linear-gradient(135deg, #FFA04D 0%, #FF5E00 50%, #D94800 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 25px rgba(255, 94, 0, 0.35));
+    }
+
+    /* Brand Frosted Glass */
+    .brand-glass {
+      background: rgba(10, 13, 20, 0.65);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .brand-glass:hover {
+      border-color: rgba(255, 94, 0, 0.45);
+      box-shadow: 0 25px 55px rgba(0, 0, 0, 0.9), 0 0 30px rgba(255, 94, 0, 0.18);
+      transform: translateY(-2px);
+    }
+
+    /* Solar Apex Orange Button */
+    .btn-brand-orange {
+      background: linear-gradient(135deg, #FFA04D 0%, #FF5E00 50%, #D94800 100%);
+      color: #FFFFFF;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      box-shadow: 0 12px 30px rgba(255, 94, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-brand-orange::after {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%; width: 50%; height: 100%;
+      background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.5), transparent);
+      transform: skewX(-20deg);
+      transition: 0.6s;
+    }
+    .btn-brand-orange:hover::after { left: 200%; }
+    .btn-brand-orange:hover {
+      box-shadow: 0 16px 45px rgba(255, 94, 0, 0.65), inset 0 1px 2px #FFFFFF;
+      transform: translateY(-2px);
+    }
+
+    /* Liquid Titanium Secondary Button */
+    .btn-brand-titanium {
+      background: rgba(16, 20, 28, 0.85);
+      backdrop-filter: blur(16px);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .btn-brand-titanium:hover {
+      border-color: rgba(255, 94, 0, 0.5);
+      color: #FFA04D;
+      transform: translateY(-2px);
+    }
+
+    /* Comparison Slider */
+    .comparison-container {
+      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+      border-radius: 1.5rem;
+    }
+    .comparison-slider-handle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: #FF5E00;
+      box-shadow: 0 0 15px #FF5E00, 0 0 35px rgba(255, 94, 0, 0.7);
+      cursor: ew-resize;
+      z-index: 30;
+      transform: translateX(-50%);
+    }
+    .comparison-slider-button {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 46px;
+      height: 46px;
+      border-radius: 9999px;
+      background: #FF5E00;
+      color: #000;
+      display: flex;
+      align-items: center;      justify-content: center;
+      box-shadow: 0 0 25px rgba(255, 94, 0, 0.8), 0 4px 10px rgba(0,0,0,0.5);
+      border: 2px solid #FFFFFF;
+    }
+
+    /* Persona Pill */
+    .persona-pill {
+      transition: all 0.2s ease;
+    }
+    .persona-pill.active {
+      background: #FF5E00;
+      color: #000000;
+      font-weight: 800;
+      box-shadow: 0 6px 20px rgba(255, 94, 0, 0.45);
+      border-color: #FF5E00;
+    }
+  </style>
 </head>
-<body class="antialiased pb-40">
+<body class="relative min-h-screen brand-mesh antialiased">
 
-  <!-- TOP BRANDING & HEADER -->
-  <header class="w-full max-w-6xl mx-auto px-6 py-6 sm:py-8 flex items-center justify-between">
-    <a href="#hero" class="flex items-center gap-2 group">
-      <div class="w-5 h-5 bg-white rounded-sm flex items-center justify-center transition-colors">
-        <div class="w-2 h-2 bg-black rounded-full animate-pulse transition-colors"></div>
+  <!-- Ambient 3D Three.js Background Canvas -->
+  <div id="hero-3d-bg" class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <canvas id="three-canvas" class="w-full h-full block opacity-25"></canvas>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 1. FLOATING NAVBAR WITH OFFICIAL LOGO      -->
+  <!-- ========================================== -->
+  <header class="fixed top-5 left-0 right-0 z-50 px-4 sm:px-6 pointer-events-auto">
+    <div class="max-w-6xl mx-auto brand-glass rounded-full px-5 py-3 flex items-center justify-between shadow-2xl transition-all duration-300">
+      
+      <!-- Logo with Glow -->
+      <a href="#hero" class="flex items-center gap-3 group">
+        <img src="./xynex-logo-transparent.png" alt="Xynex AI" class="h-6 sm:h-7 w-auto object-contain logo-glow">
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-300">
+        <a href="#comparison" class="hover:text-xynex-orange transition-colors">Compare</a>
+        <a href="#story" class="hover:text-xynex-orange transition-colors">Why Xynex</a>
+        <a href="#features" class="hover:text-xynex-orange transition-colors flex items-center gap-1.5">
+          <span>Features</span>
+          <span class="text-[9px] px-1.5 py-0.2 rounded-full bg-orange-500/20 text-xynex-orange font-bold font-mono">NEW</span>
+        </a>
+        <a href="#testimonials" class="hover:text-xynex-orange transition-colors">Reviews</a>
+      </nav>
+
+      <!-- Action Items -->
+      <div id="nav-auth-actions" class="flex items-center gap-2 sm:gap-3">
+        <!-- Dashboard Redirect Button -->
+        <a href="./dashboard.html" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 sm:px-4 py-2 btn-brand-titanium rounded-full font-mono text-slate-200 hover:text-white transition shadow-sm whitespace-nowrap">
+          <i class="fa-solid fa-gauge-high text-xynex-orange text-xs"></i>
+          <span>Dashboard</span>
+        </a>
+
+        <!-- Guest Links: Sign In & Sign Up -->
+        <div class="auth-guest-only flex items-center gap-2 sm:gap-3">
+          <a href="./signin.html" class="hidden sm:inline-flex text-xs font-semibold text-zinc-300 hover:text-white px-2.5 py-2 transition font-mono hover:text-xynex-orange whitespace-nowrap">
+            Sign In
+          </a>
+          <a href="./signup.html" class="btn-brand-orange px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs font-black tracking-wide flex items-center gap-1.5 font-mono shadow-md whitespace-nowrap">
+            <span>Sign Up</span>
+            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+          </a>
+        </div>
+
+        <!-- Authenticated User Profile Button (Clerk) -->
+        <div class="auth-user-only hidden flex items-center gap-2">
+          <div id="user-button" class="w-8 h-8 flex items-center justify-center"></div>
+        </div>
+
+        <!-- Mobile Drawer Hamburger Toggle Button -->
+        <button id="mobile-drawer-toggle" type="button" aria-label="Toggle navigation menu" class="md:hidden ml-1 p-2 rounded-full border border-white/10 bg-white/5 text-zinc-300 hover:text-white hover:bg-white/10 transition">
+          <i class="fa-solid fa-bars text-sm"></i>
+        </button>
       </div>
-      <span class="font-bold text-xl tracking-tight text-white transition-colors">Xynex</span>
-    </a>
 
-    <!-- Desktop Header Action -->
-    <div class="hidden md:flex items-center gap-3">
-      <a href="signin.html" class="text-sm font-medium text-zinc-300 hover:text-white px-3 py-2 transition">
-        Log In
-      </a>
-      <a href="signup.html" class="text-sm font-semibold text-black bg-white hover:bg-zinc-200 px-4 py-2 rounded-xl transition transform hover:scale-[1.02] shadow-sm whitespace-nowrap">
-        Sign Up
-      </a>
-    </div>
-
-    <!-- Mobile Drawer Hamburger Toggle Button -->
-    <div class="md:hidden flex items-center gap-3">
-      <button id="mobile-drawer-toggle" type="button" aria-label="Toggle navigation menu" class="px-3 py-1.5 rounded-xl border border-zinc-800 bg-zinc-900/80 backdrop-blur text-zinc-200 text-xs font-semibold shadow-sm flex items-center gap-2 hover:bg-zinc-800 transition">
-        <span class="text-xs">Menu</span>
-        <i id="drawer-icon" class="fa-solid fa-bars text-xs"></i>
-      </button>
     </div>
   </header>
 
   <!-- MOBILE SLIDE-DOWN DRAWER -->
-  <div id="drawer-backdrop" class="hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden transition-opacity"></div>
-  <div id="mobile-nav-drawer" class="md:hidden hidden fixed inset-x-4 top-20 z-50 bg-zinc-900/95 backdrop-blur-2xl rounded-2xl p-6 border border-zinc-800 shadow-2xl transition-all">
-    <div class="flex flex-col space-y-3">
-      <div class="flex justify-between items-center pb-2 border-b border-zinc-800">
-        <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Navigation</span>
-        <button id="drawer-close" class="text-zinc-400 hover:text-white text-sm p-1">
+  <div id="drawer-backdrop" class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-md md:hidden transition-opacity"></div>
+  <div id="mobile-nav-drawer" class="md:hidden hidden fixed inset-x-4 top-20 z-50 brand-glass rounded-3xl p-6 border border-white/10 shadow-2xl transition-all">
+    <div class="flex flex-col space-y-4">
+      <div class="flex justify-between items-center pb-3 border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <img src="./xynex-logo-transparent.png" alt="Xynex AI" class="h-5 w-auto object-contain">
+          <span class="text-xs font-bold uppercase tracking-wider text-zinc-400 font-mono">Navigation</span>
+        </div>
+        <button id="drawer-close" class="text-zinc-400 hover:text-white text-sm p-1.5 rounded-lg bg-white/5 border border-white/10">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      <a href="#hero" class="mobile-nav-item flex items-center justify-between py-2 text-sm font-semibold text-white">
-        <span class="flex items-center gap-3"><i class="fa-solid fa-house text-zinc-400 w-4"></i> Home</span>
+      <a href="#comparison" class="mobile-nav-item flex items-center justify-between py-2 text-sm font-semibold text-white">
+        <span class="flex items-center gap-3"><i class="fa-solid fa-sliders text-xynex-orange w-4"></i> Compare</span>
+        <i class="fa-solid fa-chevron-right text-xs text-zinc-500"></i>
+      </a>
+      <a href="#story" class="mobile-nav-item flex items-center justify-between py-2 text-sm font-semibold text-white">
+        <span class="flex items-center gap-3"><i class="fa-solid fa-sparkles text-xynex-orange w-4"></i> Why Xynex</span>
         <i class="fa-solid fa-chevron-right text-xs text-zinc-500"></i>
       </a>
       <a href="#features" class="mobile-nav-item flex items-center justify-between py-2 text-sm font-semibold text-white">
-        <span class="flex items-center gap-3"><i class="fa-solid fa-layer-group text-zinc-400 w-4"></i> Platform</span>
+        <span class="flex items-center gap-3"><i class="fa-solid fa-layer-group text-xynex-orange w-4"></i> Features</span>
         <i class="fa-solid fa-chevron-right text-xs text-zinc-500"></i>
       </a>
-      <a href="#pricing" class="mobile-nav-item flex items-center justify-between py-2 text-sm font-semibold text-white">
-        <span class="flex items-center gap-3"><i class="fa-solid fa-tag text-zinc-400 w-4"></i> Pricing</span>
-        <i class="fa-solid fa-chevron-right text-xs text-zinc-500"></i>
-      </a>
-      <a href="#workflow" class="mobile-nav-item flex items-center justify-between py-2 text-sm font-semibold text-white">
-        <span class="flex items-center gap-3"><i class="fa-solid fa-code text-zinc-400 w-4"></i> Workflow</span>
+      <a href="#testimonials" class="mobile-nav-item flex items-center justify-between py-2 text-sm font-semibold text-white">
+        <span class="flex items-center gap-3"><i class="fa-solid fa-comments text-xynex-orange w-4"></i> Reviews</span>
         <i class="fa-solid fa-chevron-right text-xs text-zinc-500"></i>
       </a>
       
-      <!-- Mobile Auth Action -->
-      <div class="pt-3 border-t border-zinc-800 flex flex-col gap-2">
-        <a href="signin.html" class="mobile-nav-item block w-full text-center border border-zinc-700 bg-zinc-800 text-white hover:bg-zinc-700 py-2.5 rounded-xl font-semibold text-xs transition">
-          Log In
+      <!-- Mobile Auth Action Buttons -->
+      <div class="pt-4 border-t border-white/10 flex flex-col gap-2.5 font-mono">
+        <a href="./dashboard.html" class="mobile-nav-item w-full py-3 text-center btn-brand-titanium rounded-xl font-semibold text-xs flex items-center justify-center gap-2">
+          <i class="fa-solid fa-gauge-high text-xynex-orange"></i>
+          <span>Dashboard</span>
         </a>
-        <a href="signup.html" class="mobile-nav-item block w-full text-center bg-white text-black hover:bg-zinc-200 py-2.5 rounded-xl font-semibold text-xs shadow-md transition">
-          Sign Up
-        </a>
+        <div class="auth-guest-only grid grid-cols-2 gap-2">
+          <a href="./signin.html" class="mobile-nav-item py-2.5 text-center border border-white/10 bg-white/5 text-white hover:bg-white/10 rounded-xl font-semibold text-xs transition">
+            Sign In
+          </a>
+          <a href="./signup.html" class="mobile-nav-item py-2.5 text-center btn-brand-orange rounded-xl font-bold text-xs shadow-md">
+            Sign Up
+          </a>
+        </div>
       </div>
     </div>
   </div>
 
-  <main class="max-w-6xl mx-auto px-6 space-y-32">
+  <!-- ========================================== -->
+  <!-- 2. HERO: UPSCAYL-STYLE WITH COMPARISON     -->
+  <!-- ========================================== -->
+  <section id="hero" class="relative pt-36 pb-20 md:pt-44 md:pb-28 px-4 sm:px-6 z-10 max-w-6xl mx-auto text-center flex flex-col items-center">
+    
+    
+    <!-- Central Brand Logo Showcase -->
+    <div class="mb-7 inline-flex items-center justify-center p-3.5 sm:p-4 rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur-2xl shadow-2xl relative overflow-hidden group">
+      <div class="absolute inset-0 bg-gradient-to-r from-orange-500/15 via-white/5 to-orange-500/15 opacity-70"></div>
+      <img src="./xynex-logo-transparent.png" alt="Xynex AI Brand" class="h-9 sm:h-11 md:h-13 w-auto object-contain logo-glow relative z-10">
+    </div>
 
-    <!-- 1. HERO SECTION (Instagram Automation) -->
-    <section id="hero" class="pt-20 pb-10 flex flex-col items-center text-center max-w-4xl mx-auto">
-      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 shadow-sm text-xs font-medium text-zinc-300 mb-8 transition-colors">
-        <span class="relative flex h-2 w-2">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-pink-400 opacity-75"></span>
-          <span class="relative inline-flex rounded-full h-2 w-2 bg-gradient-to-tr from-yellow-500 via-pink-500 to-purple-600"></span>
-        </span>
-        Instagram Graph API v18.0 Ready
+<!-- Announcement Pill -->
+    <a href="#comparison" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full brand-glass border border-orange-500/30 mb-8 font-mono text-xs hover:border-orange-500/60 transition-all shadow-lg shadow-orange-500/10">
+      <span class="w-2 h-2 rounded-full bg-xynex-orange animate-pulse"></span>
+      <span class="text-zinc-200">NEW Xynex v4.0 is live! Explore Autonomous DMs</span>
+      <i class="fa-solid fa-arrow-right text-[10px] text-xynex-orange ml-1"></i>
+    </a>
+
+    <!-- Big Bold Dual-Tone Headline (Titanium + Solar Orange) -->
+    <h1 class="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight leading-[1.03] text-white mb-6 max-w-4xl">
+      <span class="text-gradient-titanium">From Science Fiction</span> <br class="hidden sm:inline">
+      <span class="text-white">to Autonomous Reality —</span> <br>
+      <span class="text-gradient-solar">Supercharging your DMs with AI</span>
+    </h1>
+
+    <!-- Subtitle -->
+    <p class="text-base sm:text-lg md:text-xl text-slate-300 max-w-2xl font-normal leading-relaxed mb-10">
+      Stop losing high-intent buyers in cluttered social chat queues. Xynex vectorizes customer photos in 58ms, locks inventory, and closes 1-tap Apple Pay transactions natively.
+    </p>
+
+    <!-- Hero CTA Buttons -->
+    <div class="flex flex-col sm:flex-row items-center gap-4 mb-16 font-mono w-full sm:w-auto">
+      <a href="./signup.html" class="btn-brand-orange w-full sm:w-auto px-8 py-4 rounded-full text-sm font-bold flex items-center justify-center gap-2.5 shadow-xl">
+        <i class="fa-solid fa-bolt text-xs"></i>
+        <span>Get Started Free — Sign Up</span>
+      </a>
+
+      <a href="./dashboard.html" class="btn-brand-titanium w-full sm:w-auto px-7 py-4 rounded-full text-sm font-semibold flex items-center justify-center gap-2.5">
+        <i class="fa-solid fa-gauge-high text-xynex-orange text-xs"></i>
+        <span>Go to Dashboard</span>
+      </a>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- HERO CENTERPIECE: INTERACTIVE BEFORE/AFTER SLIDER        -->
+    <!-- ======================================================== -->
+    <div id="comparison" class="w-full max-w-5xl comparison-container brand-glass border border-white/15 shadow-2xl relative min-h-[420px] sm:min-h-[480px]">
+      
+      <!-- Right Side: AFTER (Xynex Autonomous AI Engine) -->
+      <div class="absolute inset-0 bg-[#080B12] p-6 sm:p-10 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="px-3 py-1 rounded-full bg-orange-500/20 text-xynex-orange border border-orange-500/40 text-xs font-mono font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-bolt"></i> XYNEX AUTONOMOUS AI (0.42s)
+          </span>
+          <span class="text-xs font-mono text-emerald-400 font-bold bg-emerald-500/10 px-2.5 py-0.5 rounded border border-emerald-500/20">
+            CONVERSION: 19.4%
+          </span>
+        </div>
+
+        <div class="space-y-4 max-w-md mx-auto text-left font-mono">
+          <div class="p-4 rounded-2xl bg-black/90 border border-orange-500/40 shadow-xl space-y-3">
+            <div class="flex items-center justify-between text-xs text-zinc-400 pb-2 border-b border-white/10">
+              <span class="flex items-center gap-2 text-white font-bold">
+                <i class="fa-solid fa-check-circle text-xynex-orange"></i> Instant SKU Match
+              </span>
+              <span class="text-xynex-orange font-bold">58ms ViT-L4</span>
+            </div>
+            <div class="flex justify-between items-center text-sm font-bold text-white">
+              <span>Nautilus Ref. 5711/1R</span>
+              <span class="text-xynex-orange font-extrabold">$142,000.00</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-orange-500/10 border border-orange-500/30 text-[11px] text-zinc-300 flex items-center justify-between">
+              <span>128-bit Mutex Lock:</span>
+              <span class="text-emerald-400 font-bold">RESERVED (118s)</span>
+            </div>
+            <button class="btn-brand-orange w-full py-2.5 rounded-xl text-black font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg">
+              <i class="fa-brands fa-apple text-sm"></i>
+              <span>Settled via Apple Pay in 0.42s</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex justify-between items-center text-[11px] text-zinc-400 font-mono">
+          <span>Zero Human Delay</span>
+          <span>Automated Courier Dispatch</span>
+        </div>      </div>
+
+      <!-- Left Side: BEFORE (Manual Human / Clunky Chatbot) -->
+      <div id="comparison-before-pane" class="absolute inset-0 bg-[#0E0F14] p-6 sm:p-10 flex flex-col justify-between overflow-hidden border-r border-orange-500/50" style="width: 50%;">
+        <div class="flex items-center justify-between min-w-[340px] sm:min-w-[440px]">
+          <span class="px-3 py-1 rounded-full bg-zinc-800 text-zinc-400 border border-white/10 text-xs font-mono font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-clock"></i> MANUAL CHATS (4h 12m LATE)
+          </span>
+          <span class="text-xs font-mono text-rose-400 font-bold bg-rose-500/10 px-2.5 py-0.5 rounded border border-rose-500/20">
+            CONVERSION: 2.1%
+          </span>
+        </div>
+
+        <div class="space-y-4 max-w-md mx-auto text-left font-mono opacity-60 min-w-[320px] sm:min-w-[380px]">
+          <div class="p-4 rounded-2xl bg-zinc-900 border border-white/10 space-y-3">
+            <div class="text-xs text-zinc-500 pb-2 border-b border-white/5">
+              <span>Customer: "Do you have this in stock?"</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-[11px] text-rose-300">
+              Agent replied 4 hours later: "Sorry, that piece was just sold to another buyer :("
+            </div>
+            <div class="text-[10px] text-zinc-600">
+              Customer Abandoned &bull; Zero Revenue Recovered
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-between items-center text-[11px] text-zinc-600 font-mono min-w-[340px]">
+          <span>Chaotic Manual Inbox</span>
+          <span>Lost High-Ticket Deals</span>
+        </div>
       </div>
 
-      <h1 class="text-5xl md:text-7xl font-extrabold tracking-tighter leading-[1.05] text-white mb-6 transition-colors">
-        Turn Instagram DMs into <br class="hidden md:block">
-        <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-zinc-200 to-zinc-500">automated storefronts.</span>
-      </h1>
+      <!-- Draggable Handle Bar -->
+      <div id="comparison-handle" class="comparison-slider-handle" style="left: 50%;">
+        <div class="comparison-slider-button">
+          <i class="fa-solid fa-left-right text-xs"></i>
+        </div>
+      </div>
 
-      <p class="text-lg md:text-xl text-zinc-400 font-normal leading-relaxed max-w-2xl mb-10 transition-colors">
-        Autonomous AI agents built specifically for Instagram commerce. Convert story mentions, photo inquiries, and product DMs into instant checkouts—24/7, with sub-second accuracy.
+    </div>
+
+  </section>
+
+  <!-- ========================================== -->
+  <!-- 3. INFINITE SOCIAL PROOF MARQUEE TICKER    -->
+  <!-- ========================================== -->
+  <section class="py-12 border-y border-white/5 bg-black/40 overflow-hidden relative">
+    <div class="max-w-6xl mx-auto px-4 mb-4 text-center">
+      <span class="text-xs font-mono uppercase tracking-widest text-zinc-500">
+        Natively Integrated With Modern Commerce Rails
+      </span>
+    </div>
+
+    <div class="flex overflow-hidden relative w-full">
+      <div class="flex items-center gap-12 whitespace-nowrap animate-marquee font-mono text-sm text-zinc-400 font-bold uppercase tracking-wider">
+        <span class="flex items-center gap-2 hover:text-white transition-colors"><i class="fa-brands fa-shopify text-xynex-orange text-lg"></i> Shopify Plus</span>
+        <span class="flex items-center gap-2 hover:text-white transition-colors"><i class="fa-brands fa-meta text-xynex-orange text-lg"></i> Instagram Graph API</span>
+        <span class="flex items-center gap-2 hover:text-white transition-colors"><i class="fa-brands fa-apple text-white text-lg"></i> Apple Pay</span>
+        <span class="flex items-center gap-2 hover:text-white transition-colors"><i class="fa-brands fa-stripe text-xynex-orange text-lg"></i> Stripe Elements</span>
+        <span class="flex items-center gap-2 hover:text-white transition-colors"><i class="fa-brands fa-whatsapp text-emerald-400 text-lg"></i> WhatsApp Business</span>
+        <span class="flex items-center gap-2 hover:text-white transition-colors"><i class="fa-brands fa-tiktok text-pink-500 text-lg"></i> TikTok Shop</span>
+        <span class="flex items-center gap-2 hover:text-white transition-colors"><i class="fa-solid fa-credit-card text-xynex-orange text-lg"></i> Visa Direct</span>
+        <span class="flex items-center gap-2 hover:text-white transition-colors"><i class="fa-solid fa-bolt text-amber-400 text-lg"></i> FedNow Instant</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- 4. STORYTELLING & PERSONA SWITCHER         -->
+  <!-- ========================================== -->
+  <section id="story" class="py-28 px-4 sm:px-6 max-w-5xl mx-auto text-center space-y-12">
+    
+    <div class="space-y-4">
+      <span class="text-xs font-mono uppercase tracking-widest text-xynex-orange font-bold">
+        The Reality of Social Commerce
+      </span>
+      <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight">
+        Manual DMs are no fun! <br>
+        <span class="text-gradient-solar">Got a potential buyer in your chat?</span>
+      </h2>
+      <p class="text-slate-400 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
+        You reply 4 hours later... (ouch, your customer just bought from a competitor 🙃). Customers expect sub-second responses with instant checkout links. We've got you covered — Here's Xynex.
       </p>
+    </div>
 
-      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full sm:w-auto px-4 sm:px-0">
-        <a href="signup.html" class="w-full sm:w-auto text-center bg-white text-black hover:bg-zinc-200 px-7 py-3.5 rounded-xl font-medium shadow-xl hover:scale-105 transition transform">
-          Deploy Xynex
-        </a>
-        <a href="#features" class="w-full sm:w-auto text-center bg-zinc-900 text-white border border-zinc-800 px-7 py-3.5 rounded-xl font-medium hover:bg-zinc-800 transition">
-          View Architecture
-        </a>
+    <!-- Segmented Persona Switcher Pills -->
+    <div class="flex flex-wrap items-center justify-center gap-3 font-mono text-xs">
+      <button class="persona-pill active px-5 py-2.5 rounded-full border border-white/10" data-persona="luxury">
+        For Luxury Boutiques
+      </button>
+      <button class="persona-pill px-5 py-2.5 rounded-full border border-white/10 text-zinc-400 hover:text-white" data-persona="streetwear">
+        For Streetwear Drops
+      </button>
+      <button class="persona-pill px-5 py-2.5 rounded-full border border-white/10 text-zinc-400 hover:text-white" data-persona="jewelry">
+        For Haute Joaillerie
+      </button>
+      <button class="persona-pill px-5 py-2.5 rounded-full border border-white/10 text-zinc-400 hover:text-white" data-persona="d2c">
+        For Enterprise D2C
+      </button>
+    </div>
+
+    <!-- Dynamic Persona Card -->
+    <div id="persona-display-card" class="brand-glass p-8 rounded-3xl text-left max-w-3xl mx-auto space-y-4">
+      <div class="flex items-center gap-3 text-xynex-orange text-sm font-bold font-mono">
+        <i class="fa-solid fa-gem"></i>
+        <span id="persona-title">Autonomous Luxury Concierge</span>
       </div>
-    </section>
+      <p id="persona-desc" class="text-slate-300 text-sm sm:text-base leading-relaxed">
+        VIP buyers DM photos of rare references from gallery posts. Xynex validates inventory in your Geneva and Zurich vaults, acquires a 120s mutex lock, and generates an encrypted Apple Pay checkout before they leave the app.
+      </p>
+      <div class="flex items-center gap-6 pt-4 border-t border-white/10 font-mono text-xs text-zinc-400">
+        <div>Conversion Lift: <span class="text-white font-bold" id="persona-stat1">+340%</span></div>
+        <div>Avg Response: <span class="text-xynex-orange font-bold" id="persona-stat2">0.42s</span></div>
+        <div>Human Headcount: <span class="text-emerald-400 font-bold" id="persona-stat3">0</span></div>
+      </div>
+    </div>
 
-    <!-- 2. BENTO GRID FEATURES -->
-    <section id="features" class="space-y-8 pt-10">
-      <div class="text-center max-w-2xl mx-auto mb-16">
-        <h2 class="text-3xl font-bold tracking-tight text-white mb-4 transition-colors">Enterprise-grade conversation logic.</h2>
-        <p class="text-zinc-400 transition-colors">We stripped away the visual builders and focused entirely on parsing speed, multimodal accuracy, and strict e-commerce data retention.</p>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- 5. BENTO GRID: PRODUCT SHOWCASE            -->
+  <!-- ========================================== -->
+  <section id="features" class="py-28 px-4 sm:px-6 max-w-6xl mx-auto space-y-16">
+    <div class="text-center space-y-4 max-w-3xl mx-auto">
+      <span class="text-xs font-mono uppercase tracking-widest text-xynex-orange font-bold">
+        Meet Xynex Engine
+      </span>
+      <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight">
+        The best gets <span class="text-gradient-solar">even faster</span>.
+      </h2>
+      <p class="text-slate-400 text-sm sm:text-base">
+        Modular neural components engineered for microsecond inventory precision.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+
+      <!-- Bento 1: Vision (Col 8) -->
+      <div class="md:col-span-8 brand-glass p-8 rounded-3xl flex flex-col justify-between tilt-card" data-tilt data-tilt-max="5">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-2.5 py-1 rounded bg-orange-500/20 text-xynex-orange font-mono text-xs font-bold">
+              MULTIMODAL ViT-L4
+            </span>
+            <span class="text-xs font-mono text-zinc-400">58ms Inference</span>
+          </div>
+          <h3 class="text-2xl font-bold text-white mb-2">4K Photo & Video Reel SKU Parsing</h3>
+          <p class="text-slate-300 text-sm leading-relaxed mb-6">
+            When a buyer sends a backstage video or screenshot, Xynex segments textures, weave patterns, and reference numbers with 99.8% precision.
+          </p>
+        </div>
+        <div class="p-4 rounded-2xl bg-black/80 border border-white/10 font-mono text-xs flex justify-between items-center">
+          <span class="text-zinc-400">SUPPORTED CHANNELS</span>
+          <span class="text-xynex-orange font-bold">INSTAGRAM &bull; WHATSAPP &bull; TIKTOK</span>
+        </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <!-- Bento 2: Mutex Lock (Col 4) -->
+      <div class="md:col-span-4 brand-glass p-8 rounded-3xl flex flex-col justify-between tilt-card" data-tilt data-tilt-max="5">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-2.5 py-1 rounded bg-white/10 text-white font-mono text-xs font-bold">
+              128-BIT MUTEX
+            </span>
+            <span class="text-xs font-mono text-emerald-400">Zero Conflict</span>
+          </div>
+          <h3 class="text-2xl font-bold text-white mb-2">Inventory Lock</h3>
+          <p class="text-slate-300 text-sm leading-relaxed mb-6">
+            Prevents double-selling across Shopify and wholesale channels during high-concurrency viral drops.
+          </p>
+        </div>
+        <div class="p-4 rounded-2xl bg-black/80 border border-white/10 font-mono text-xs flex justify-between items-center">
+          <span class="text-zinc-400">LOCK SPEED</span>
+          <span class="text-emerald-400 font-bold">34ms DETERMINISTIC</span>
+        </div>
+      </div>
+
+      <!-- Bento 3: Biometrics (Col 4) -->
+      <div class="md:col-span-4 brand-glass p-8 rounded-3xl flex flex-col justify-between tilt-card" data-tilt data-tilt-max="5">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-2.5 py-1 rounded bg-orange-500/20 text-xynex-orange font-mono text-xs font-bold">
+              BIOMETRIC RAILS
+            </span>
+            <span class="text-xs font-mono text-zinc-400">1-Tap Native</span>
+          </div>
+          <h3 class="text-2xl font-bold text-white mb-2">Native Apple Pay</h3>
+          <p class="text-slate-300 text-sm leading-relaxed mb-6">
+            Zero checkout forms or redirect loops. Pre-populates shipping addresses via device FaceID.
+          </p>
+        </div>
+        <div class="p-4 rounded-2xl bg-black/80 border border-white/10 font-mono text-xs flex justify-between items-center">
+          <span class="text-zinc-400">DROPOFF REDUCTION</span>
+          <span class="text-xynex-orange font-bold">84% LIFT</span>
+        </div>
+      </div>
+
+      <!-- Bento 4: Sync (Col 8) -->
+      <div class="md:col-span-8 brand-glass p-8 rounded-3xl flex flex-col justify-between tilt-card" data-tilt data-tilt-max="5">        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-2.5 py-1 rounded bg-white/10 text-white font-mono text-xs font-bold">
+              UNIVERSAL CONNECTOR
+            </span>
+            <span class="text-xs font-mono text-emerald-400">Live Sync</span>
+          </div>
+          <h3 class="text-2xl font-bold text-white mb-2">Bi-Directional ERP & Catalog Ingestion</h3>
+          <p class="text-slate-300 text-sm leading-relaxed mb-6">
+            Plugs natively into Shopify Plus, NetSuite, Salesforce Commerce, and custom REST API endpoints with sub-second webhook triggers.
+          </p>
+        </div>
+        <div class="p-4 rounded-2xl bg-black/80 border border-white/10 font-mono text-xs flex justify-between items-center">
+          <span class="text-zinc-400">INTEGRATION SETUP</span>
+          <span class="text-emerald-400 font-bold">UNDER 5 MINUTES</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- 6. WALL OF LOVE / TESTIMONIAL MARQUEE      -->
+  <!-- ========================================== -->
+  <section id="testimonials" class="py-24 border-t border-white/5 bg-black/40 overflow-hidden relative space-y-12">
+    <div class="max-w-4xl mx-auto text-center space-y-3 px-4">
+      <span class="text-xs font-mono uppercase tracking-widest text-xynex-orange font-bold">
+        Wall of Love
+      </span>
+      <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+        Trusted by High-Velocity Brands
+      </h2>
+    </div>
+
+    <!-- Row 1 Marquee -->
+    <div class="flex overflow-hidden relative w-full">
+      <div class="flex items-center gap-6 whitespace-nowrap animate-marquee">
         
-        <!-- Large Card: Multimodal -->
-        <div class="bento-card md:col-span-2 rounded-3xl p-8 lg:p-10 flex flex-col justify-between min-h-[320px] relative overflow-hidden group">
-          <div class="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition duration-500 text-zinc-100">
-            <i class="fa-solid fa-camera text-8xl"></i>
-          </div>
-          <div>
-            <div class="w-12 h-12 bg-zinc-800/80 rounded-xl flex items-center justify-center border border-zinc-700/80 mb-6 transition-colors">
-              <i class="fa-solid fa-image text-zinc-200 text-xl"></i>
+        <div class="brand-glass p-5 rounded-2xl w-80 shrink-0 font-sans text-xs space-y-3 whitespace-normal">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-orange-500/20 text-xynex-orange flex items-center justify-center font-bold">CL</div>
+            <div>
+              <div class="font-bold text-white">Claire Laurent</div>
+              <div class="text-[10px] text-zinc-500 font-mono">Director, Maison Vendôme</div>
             </div>
-            <h3 class="text-2xl font-bold text-white mb-3 transition-colors">Multimodal Vision Parsing</h3>
-            <p class="text-zinc-400 max-w-md leading-relaxed transition-colors">
-              Customers drop photos of items they want directly into DMs. Xynex converts CDN images to Base64 buffers and instantly matches them against your live inventory SKUs.
-            </p>
           </div>
+          <p class="text-slate-300">
+            "Xynex resolved $380,000 in timepiece inquiries within our first 72 hours. Our buyers love the 1-tap Apple Pay speed."
+          </p>
         </div>
 
-        <!-- Small Card: Speed -->
-        <div class="bento-card rounded-3xl p-8 lg:p-10 flex flex-col justify-between min-h-[320px]">
-          <div>
-            <div class="w-12 h-12 bg-zinc-800/80 rounded-xl flex items-center justify-center border border-zinc-700/80 mb-6 transition-colors">
-              <i class="fa-solid fa-bolt text-zinc-200 text-xl"></i>
+        <div class="brand-glass p-5 rounded-2xl w-80 shrink-0 font-sans text-xs space-y-3 whitespace-normal">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-zinc-800 text-white flex items-center justify-center font-bold">MK</div>
+            <div>
+              <div class="font-bold text-white">Marcus Klein</div>
+              <div class="text-[10px] text-zinc-500 font-mono">Head of E-Commerce, DROP-X</div>
             </div>
-            <h3 class="text-2xl font-bold text-white mb-3 transition-colors">&lt; 1.2s</h3>
-            <p class="text-zinc-400 leading-relaxed transition-colors">
-              Average LLM tool execution and webhook response rate, ensuring the customer feels like they are chatting with a live agent.
-            </p>
           </div>
+          <p class="text-slate-300">
+            "During our 500-unit capsule drop, Xynex processed 4,000 DMs without dropping a single inventory mutex lock. Flawless."
+          </p>
         </div>
 
-        <!-- Small Card: Snapshots -->
-        <div class="bento-card rounded-3xl p-8 lg:p-10 flex flex-col justify-between min-h-[320px]">
-          <div>
-            <div class="w-12 h-12 bg-zinc-800/80 rounded-xl flex items-center justify-center border border-zinc-700/80 mb-6 transition-colors">
-              <i class="fa-solid fa-database text-zinc-200 text-xl"></i>
+        <div class="brand-glass p-5 rounded-2xl w-80 shrink-0 font-sans text-xs space-y-3 whitespace-normal">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-orange-500/20 text-xynex-orange flex items-center justify-center font-bold">YT</div>
+            <div>
+              <div class="font-bold text-white">Yuto Takahashi</div>
+              <div class="text-[10px] text-zinc-500 font-mono">Founder, Tokyo Streetwear</div>
             </div>
-            <h3 class="text-2xl font-bold text-white mb-3 transition-colors">Immutable Snapshots</h3>
-            <p class="text-zinc-400 leading-relaxed transition-colors">
-              Active orders freeze product prices and SKU states at the time of conversation to protect financial records from future catalog updates.
-            </p>
           </div>
-        </div>
-
-        <!-- Large Card: Cart Sync -->
-        <div class="bento-card md:col-span-2 rounded-3xl p-8 lg:p-10 flex flex-col justify-between min-h-[320px]">
-          <div>
-            <div class="w-12 h-12 bg-zinc-800/80 rounded-xl flex items-center justify-center border border-zinc-700/80 mb-6 transition-colors">
-              <i class="fa-solid fa-cart-shopping text-zinc-200 text-xl"></i>
-            </div>
-            <h3 class="text-2xl font-bold text-white mb-3 transition-colors">Persistent Thread Carts</h3>
-            <p class="text-zinc-400 max-w-md leading-relaxed transition-colors">
-              If a user leaves Instagram and comes back three days later, Xynex retains their exact shopping cart choices and shipping details for a frictionless return checkout.
-            </p>
-          </div>
+          <p class="text-slate-300">
+            "Our DM conversion jumped from 2.4% to 18.9%. We stopped waking up to hundreds of unanswered buyer inquiries."
+          </p>
         </div>
 
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- 3. PRICING SECTION -->
-    <section id="pricing" class="space-y-12 pt-10">
-      <div class="text-center max-w-2xl mx-auto">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-4 transition-colors">
-          Predictable Pricing
-        </div>
-        <h2 class="text-3xl md:text-4xl font-bold tracking-tight text-white mb-4 transition-colors">
-          Engineered for scale. Transparent at any volume.
+  <!-- ========================================== -->
+  <!-- 7. FINAL CONVERSION BANNER                 -->
+  <!-- ========================================== -->
+  <section class="py-24 px-4 sm:px-6 max-w-5xl mx-auto">
+    <div class="brand-glass p-10 sm:p-14 rounded-[2.5rem] border border-orange-500/30 text-center space-y-8 relative overflow-hidden">
+      <div class="space-y-4 max-w-2xl mx-auto">
+        <span class="text-xs font-mono uppercase tracking-widest text-xynex-orange font-bold">
+          Zero Human Latency
+        </span>
+        <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight">
+          Psst... Give it a try. It's autonomous ⚡
         </h2>
-        <p class="text-zinc-400 text-base md:text-lg transition-colors">
-          Start converting Instagram conversations automatically. Upgrade smoothly as your DM order volume accelerates.
+        <p class="text-slate-400 text-sm sm:text-base">
+          Deploy Xynex in under 5 minutes. Your customers won't wait ;)
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto items-stretch">
-        
-        <!-- Tier 1: Growth -->
-        <div class="bento-card rounded-3xl p-8 lg:p-10 flex flex-col justify-between relative">
-          <div>
-            <div class="flex justify-between items-baseline mb-4">
-              <h3 class="text-2xl font-bold text-white transition-colors">Growth</h3>
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-300 border border-zinc-700">Scaling Brands</span>
-            </div>
-            <p class="text-sm text-zinc-400 mb-6 transition-colors">
-              Full automated Instagram DM pipeline for direct-to-consumer storefronts.
-            </p>
-            <div class="flex items-baseline gap-1 mb-8">
-              <span class="text-5xl font-extrabold tracking-tight text-white transition-colors">$149</span>
-              <span class="text-zinc-400 text-sm font-medium">/ month</span>
-            </div>
-
-            <ul class="space-y-3.5 mb-8 text-sm text-zinc-300">
-              <li class="flex items-center gap-3">
-                <i class="fa-solid fa-check text-white text-xs"></i>
-                <span>Up to <strong>3,500</strong> automated conversations/mo</span>
-              </li>
-              <li class="flex items-center gap-3">
-                <i class="fa-solid fa-check text-white text-xs"></i>
-                <span>Multimodal photo & screenshot SKU parsing</span>
-              </li>
-              <li class="flex items-center gap-3">
-                <i class="fa-solid fa-check text-white text-xs"></i>
-                <span>Persistent thread cart & checkout routing</span>
-              </li>
-              <li class="flex items-center gap-3">
-                <i class="fa-solid fa-check text-white text-xs"></i>
-                <span>Shopify & WooCommerce live inventory sync</span>
-              </li>
-              <li class="flex items-center gap-3">
-                <i class="fa-solid fa-check text-white text-xs"></i>
-                <span>Standard webhook latency (&lt; 1.5s response)</span>
-              </li>
-            </ul>
-          </div>
-
-          <a href="signup.html" class="w-full text-center py-3.5 px-6 rounded-xl font-semibold border border-zinc-700 bg-zinc-900 text-white hover:bg-zinc-800 transition">
-            Start 14-Day Trial
-          </a>
-        </div>
-
-        <!-- Tier 2: Scale (Highlighted) -->
-        <div class="bento-card rounded-3xl p-8 lg:p-10 flex flex-col justify-between relative border-2 border-white shadow-2xl">
-          <!-- Most Popular Badge -->
-          <div class="absolute -top-3.5 right-8">
-            <span class="bg-white text-black text-xs font-bold uppercase tracking-wider px-3.5 py-1 rounded-full shadow-md">
-              Most Popular
-            </span>
-          </div>
-
-          <div>
-            <div class="flex justify-between items-baseline mb-4">
-              <h3 class="text-2xl font-bold text-white transition-colors">Scale</h3>
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/10 text-white">High Volume</span>
-            </div>
-            <p class="text-sm text-zinc-400 mb-6 transition-colors">
-              Dedicated throughput and custom vector intelligence for enterprise commerce.
-            </p>
-            <div class="flex items-baseline gap-1 mb-8">
-              <span class="text-5xl font-extrabold tracking-tight text-white transition-colors">$399</span>
-              <span class="text-zinc-400 text-sm font-medium">/ month</span>
-            </div>
-
-            <ul class="space-y-3.5 mb-8 text-sm text-zinc-300">
-              <li class="flex items-center gap-3">
-                <i class="fa-solid fa-check text-white text-xs"></i>
-                <span><strong>Unlimited</strong> Instagram DM conversations</span>
-              </li>
-              <li class="flex items-center gap-3">
-                <i class="fa-solid fa-check text-white text-xs"></i>
-                <span>Dedicated GPU cluster (&lt; 0.8s ultra-low latency)</span>
-              </li>
-              <li class="flex items-center gap-3">
-                <i class="fa-solid fa-check text-white text-xs"></i>
-                <span>Custom vector embeddings & brand tone matching</span>
-              </li>
-              <li class="flex items-center gap-3">
-                <i class="fa-solid fa-check text-white text-xs"></i>
-                <span>Custom ERP & headless checkout webhooks</span>
-              </li>
-              <li class="flex items-center gap-3">
-                <i class="fa-solid fa-check text-white text-xs"></i>
-                <span>Priority 24/7 Slack channel & 99.99% SLA</span>
-              </li>
-            </ul>
-          </div>
-
-          <a href="signup.html" class="w-full text-center py-3.5 px-6 rounded-xl font-semibold bg-white text-black hover:bg-zinc-200 transition shadow-lg">
-            Deploy Scale Fleet
-          </a>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- 4. WORKFLOW / API -->
-    <section id="workflow" class="py-20 border-t border-zinc-800 transition-colors">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-        <div>
-          <h2 class="text-3xl font-bold tracking-tight text-white mb-6 transition-colors">Connect once. <br>Scale infinitely.</h2>
-          <p class="text-zinc-400 mb-8 leading-relaxed transition-colors">
-            No messy visual nodes. Just securely authenticate your Meta Business Suite, map your product feed URL, and our engine automatically structures your data for conversational retrieval.
-          </p>
-          <ul class="space-y-4">
-            <li class="flex items-center gap-3 text-sm font-medium text-zinc-300">
-              <i class="fa-solid fa-check text-white"></i> Secure Instagram OAuth2.0 Integration
-            </li>
-            <li class="flex items-center gap-3 text-sm font-medium text-zinc-300">
-              <i class="fa-solid fa-check text-white"></i> Shopify & WooCommerce Real-time Sync
-            </li>
-            <li class="flex items-center gap-3 text-sm font-medium text-zinc-300">
-              <i class="fa-solid fa-check text-white"></i> Automatic Multimodal Vectorization
-            </li>
-          </ul>
-        </div>
-        
-        <!-- Code / Terminal Mockup -->
-        <div class="bg-[#0d1117] rounded-2xl p-6 shadow-2xl border border-zinc-800 font-mono text-xs sm:text-sm text-slate-300 overflow-hidden">
-          <div class="flex gap-2 mb-4 border-b border-zinc-700/50 pb-4">
-            <div class="w-3 h-3 rounded-full bg-red-500"></div>
-            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
-            <div class="w-3 h-3 rounded-full bg-green-500"></div>
-          </div>
-          <pre class="leading-relaxed text-blue-300"><code><span class="text-purple-400">const</span> xynex <span class="text-purple-400">=</span> <span class="text-blue-400">new</span> <span class="text-yellow-200">XynexClient</span>({
-  apiKey: <span class="text-green-300">process.env.XYNEX_KEY</span>,
-  metaToken: <span class="text-green-300">process.env.INSTAGRAM_ACCESS</span>
-});
-
-<span class="text-slate-500">// Initialize Instagram DM Listener</span>
-xynex.webhooks.<span class="text-yellow-200">onMessage</span>(<span class="text-purple-400">async</span> (event) => {
-  <span class="text-purple-400">const</span> intent = <span class="text-purple-400">await</span> xynex.ai.<span class="text-yellow-200">parse</span>(event.text);
-  
-  <span class="text-purple-400">if</span> (intent.type === <span class="text-green-300">'purchase'</span>) {
-    <span class="text-purple-400">await</span> xynex.cart.<span class="text-yellow-200">createCheckout</span>(event.user);
-  }
-});</code></pre>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- 
-    PERSISTENT FLOATING DOCK 
-    Responsive across all mobile & desktop viewports:
-    - Permanent dark mode aesthetic
-    - All sections available: Home, Platform, Pricing, Workflow
-    - Right action: Single Unified Login / Sign Up button
-  -->
-  <div class="fixed bottom-3 sm:bottom-6 md:bottom-8 left-1/2 -translate-x-1/2 z-50 w-full max-w-fit px-2 sm:px-0 flex justify-center pointer-events-none">
-    <div class="pointer-events-auto awwwards-dock bg-dockBg/95 backdrop-blur-xl p-1 sm:p-1.5 rounded-2xl sm:rounded-[1.25rem] shadow-2xl flex items-center border border-white/10 gap-1 sm:gap-1.5 max-w-[calc(100vw-1rem)] flex-nowrap overflow-x-auto no-scrollbar">
-      
-      <!-- Left Logo Area -->
-      <a href="#hero" class="text-white font-bold text-base sm:text-xl px-2 sm:px-4 select-none flex items-center justify-center hover:opacity-80 transition shrink-0">
-        <span class="sm:hidden font-extrabold tracking-tight">X<span class="text-zinc-400">.</span></span>
-        <span class="hidden sm:inline">Xynex</span>
-      </a>
-
-      <!-- Center Navigation Links (Bordered pills) -->
-      <div class="flex items-center gap-1 shrink-0 overflow-x-auto no-scrollbar py-0.5">
-        <a href="#hero" class="dock-link px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-lg border border-dockBorder bg-transparent text-xs sm:text-sm text-zinc-300 font-medium hover:text-white transition whitespace-nowrap">
-          Home
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 font-mono">
+        <a href="./signup.html" class="btn-brand-orange px-8 py-4 rounded-full text-sm font-bold flex items-center gap-2">
+          <span>Get Started Free — Sign Up</span>
+          <i class="fa-solid fa-arrow-right text-xs"></i>
         </a>
-        <a href="#features" class="dock-link px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-lg border border-dockBorder bg-transparent text-xs sm:text-sm text-zinc-300 font-medium hover:text-white transition whitespace-nowrap">
-          Platform
-        </a>
-        <a href="#pricing" class="dock-link px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-lg border border-dockBorder bg-transparent text-xs sm:text-sm text-zinc-300 font-medium hover:text-white transition whitespace-nowrap">
-          Pricing
-        </a>
-        <a href="#workflow" class="dock-link px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-lg border border-dockBorder bg-transparent text-xs sm:text-sm text-zinc-300 font-medium hover:text-white transition whitespace-nowrap">
-          Workflow
+        <a href="./dashboard.html" class="btn-brand-titanium px-7 py-4 rounded-full text-sm font-semibold flex items-center gap-2">
+          <i class="fa-solid fa-gauge-high text-xynex-orange text-xs"></i>
+          <span>Go to Dashboard</span>
         </a>
       </div>
-
-      <!-- Right CTA Button: Sign In / Sign Up -->
-      <div class="shrink-0 ml-1 flex items-center gap-1">
-        <a href="signin.html" class="px-2.5 sm:px-3 py-1.5 sm:py-2 text-zinc-300 hover:text-white rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap">
-          Log In
-        </a>
-        <a href="signup.html" class="px-3 sm:px-4 py-1.5 sm:py-2 bg-white hover:bg-zinc-200 text-black rounded-lg sm:rounded-[0.6rem] text-xs sm:text-sm font-semibold transition transform hover:scale-[1.02] whitespace-nowrap shadow-sm">
-          Sign Up
-        </a>
-      </div>
-      
     </div>
-  </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- 8. FOOTER WITH BRAND LOGO                  -->
+  <!-- ========================================== -->
+  <footer class="py-16 px-4 sm:px-6 border-t border-white/5 bg-black font-mono text-xs text-zinc-500">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <img src="./xynex-logo-transparent.png" alt="Xynex AI" class="h-6 w-auto object-contain logo-glow">
+        <span>&bull;</span>
+        <span>Supercharging Social Commerce with AI</span>
+      </div>
+
+      <div class="flex items-center gap-6">
+        <a href="./dashboard.html" class="hover:text-xynex-orange transition-colors">Dashboard</a>
+        <a href="./signin.html" class="hover:text-xynex-orange transition-colors">Sign In</a>
+        <a href="./signup.html" class="hover:text-xynex-orange transition-colors">Sign Up</a>
+        <a href="#comparison" class="hover:text-xynex-orange transition-colors">Interactive Slider</a>
+        <a href="#hero" class="hover:text-xynex-orange transition-colors">Back to Top &uarr;</a>
+      </div>
+
+      <div>
+        &copy; 2026 Xynex AI Corp. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- SCRIPTS: SLIDER & PERSONA & THREE.JS       -->
+  <!-- ========================================== -->
+  <script>
+    // 1. Interactive Comparison Slider
+    (function initSlider() {
+      const container = document.getElementById('comparison');
+      const beforePane = document.getElementById('comparison-before-pane');
+      const handle = document.getElementById('comparison-handle');
+      if (!container || !beforePane || !handle) return;
+
+      let isDragging = false;
+
+      function updateSlider(x) {
+        const rect = container.getBoundingClientRect();
+        let pos = (x - rect.left) / rect.width;
+        pos = Math.max(0.05, Math.min(0.95, pos));
+        const percentage = pos * 100;
+
+        beforePane.style.width = percentage + '%';
+        handle.style.left = percentage + '%';
+      }
+
+      function onPointerDown(e) {
+        isDragging = true;
+        updateSlider(e.clientX || (e.touches && e.touches[0].clientX));
+      }
+
+      function onPointerMove(e) {
+        if (!isDragging) return;
+        updateSlider(e.clientX || (e.touches && e.touches[0].clientX));
+      }
+
+      function onPointerUp() {
+        isDragging = false;
+      }
+
+      container.addEventListener('mousedown', onPointerDown);
+      window.addEventListener('mousemove', onPointerMove);
+      window.addEventListener('mouseup', onPointerUp);
+
+      container.addEventListener('touchstart', onPointerDown, { passive: true });
+      window.addEventListener('touchmove', onPointerMove, { passive: true });
+      window.addEventListener('touchend', onPointerUp);
+    })();
+
+    // 2. Persona Switcher
+    (function initPersona() {
+      const pills = document.querySelectorAll('.persona-pill');
+      const title = document.getElementById('persona-title');
+      const desc = document.getElementById('persona-desc');
+      const stat1 = document.getElementById('persona-stat1');
+      const stat2 = document.getElementById('persona-stat2');
+
+      const data = {
+        luxury: {
+          title: "Autonomous Luxury Concierge",
+          desc: "VIP buyers DM photos of rare references from gallery posts. Xynex validates inventory in your Geneva and Zurich vaults, acquires a 120s mutex lock, and generates an encrypted Apple Pay checkout before they leave the app.",
+          s1: "+340%", s2: "0.42s"
+        },
+        streetwear: {
+          title: "Viral Capsule Drop Engine",
+          desc: "When 10,000 hypebeasts flood your DMs in 60 seconds, Xynex queues requests with zero server lag, locks sizing variants with sub-second redis locks, and closes payments without cart drop-off.",
+          s1: "+520%", s2: "0.18s"
+        },
+        jewelry: {
+          title: "Private Haute Joaillerie Salon",
+          desc: "Automates private bespoke consultations in WhatsApp and Instagram direct messages with bank-grade KYC verification and instant high-ticket escrow holds.",
+          s1: "+280%", s2: "0.64s"
+        },
+        d2c: {
+          title: "High-Volume Multi-Storefront D2C",
+          desc: "Syncs directly across your Shopify Plus catalog, tracking sizes and automated tracking updates directly inside customer DM threads.",
+          s1: "+410%", s2: "0.32s"
+        }
+      };
+
+      pills.forEach(pill => {
+        pill.addEventListener('click', () => {
+          pills.forEach(p => {
+            p.classList.remove('active');
+            p.classList.add('text-zinc-400');
+          });
+          pill.classList.add('active');
+          pill.classList.remove('text-zinc-400');
+
+          const key = pill.getAttribute('data-persona');
+          if (data[key]) {
+            title.textContent = data[key].title;
+            desc.textContent = data[key].desc;
+            stat1.textContent = data[key].s1;
+            stat2.textContent = data[key].s2;
+          }
+        });
+      });
+    })();
+
+    // 3. Subtle Three.js Background Ambient Mesh
+    (function init3D() {
+      const canvas = document.getElementById('three-canvas');
+      if (!canvas || !window.THREE) return;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.set(0, 0, 30);
+
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const count = 600;
+      const geo = new THREE.BufferGeometry();
+      const pos = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        pos[i * 3] = (Math.random() - 0.5) * 50;
+        pos[i * 3 + 1] = (Math.random() - 0.5) * 50;
+        pos[i * 3 + 2] = (Math.random() - 0.5) * 30;
+      }
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+
+      const mat = new THREE.PointsMaterial({
+        size: 0.35,
+        color: 0xff5e00,
+        transparent: true,
+        opacity: 0.5,
+        blending: THREE.AdditiveBlending
+      });
+      const points = new THREE.Points(geo, mat);
+      scene.add(points);
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      function animate() {
+        requestAnimationFrame(animate);
+        points.rotation.y += 0.001;
+        points.rotation.x += 0.0005;
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
+
+    if (typeof VanillaTilt !== 'undefined') {
+      VanillaTilt.init(document.querySelectorAll('.tilt-card'), { max: 4, speed: 400 });
+    }
+  </script>
 
   <!-- Native ES Module Bootstrapper -->
   <script type="module" src="./assets/js/app.js"></script>
-
 </body>
 </html>
+

@@ -384,6 +384,8 @@ export class ChannelsView {
 
     const targetId = page.igId || page.id;
     const targetPlatform = page.igId ? 'instagram' : 'page';
+    const sampleBuyerMsg = page.sampleBuyerMsg || `Hi! Are you open for orders today at ${page.name || 'your store'}?`;
+    const sampleSaraReply = page.sampleSaraReply || `Hello! Thanks for messaging ${page.name || 'us'}. Sara AI is active and happy to help you with your inquiry!`;
 
     // Stage 1: Incoming Webhook Payload
     const payload = {
@@ -395,7 +397,7 @@ export class ChannelsView {
           messaging: [
             {
               sender: { id: '998877665544' },
-              message: { text: page.sampleBuyerMsg }
+              message: { text: sampleBuyerMsg }
             }
           ]
         }
@@ -414,8 +416,8 @@ export class ChannelsView {
     setTimeout(() => {
       if (this.traceDbResult) {
         this.traceDbResult.innerHTML = `
-          <span class="text-zinc-500">SQL &gt;</span> SELECT workspace_id, page_access_token FROM channel_connections WHERE meta_page_id = <span class="text-orange-400">'${this._escape(targetId)}'</span>;<br>
-          <span class="text-emerald-400">MATCHED &gt;</span> workspace_id: <span class="text-white font-semibold">${this._escape(workspaceId)}</span> (${this._escape(page.name)}) | token: <span class="text-zinc-400">EAAGm0PX4ZC...decrypted</span>
+          <span class="text-zinc-500">SQL &gt;</span> SELECT workspace_id, page_access_token FROM channels WHERE meta_page_id = <span class="text-orange-400">'${this._escape(targetId)}'</span>;<br>
+          <span class="text-emerald-400">MATCHED &gt;</span> workspace_id: <span class="text-white font-semibold">${this._escape(workspaceId)}</span> (${this._escape(page.name)}) | token: <span class="text-zinc-400">EAAGm0PX4ZC...active</span>
         `;
       }
       if (this.trace2) this.trace2.classList.remove('opacity-0');
@@ -428,8 +430,8 @@ export class ChannelsView {
         if (isEnabled) {
           this.traceLatency.textContent = 'Total: 58ms';
           this.traceAiReply.innerHTML = `
-            <p class="text-[11px] font-mono text-zinc-400 mb-1.5">Buyer: "${this._escape(page.sampleBuyerMsg)}"</p>
-            <p class="text-white"><span class="text-orange-400 font-semibold">Sara AI:</span> "${this._escape(page.sampleSaraReply)}"</p>
+            <p class="text-[11px] font-mono text-zinc-400 mb-1.5">Buyer: "${this._escape(sampleBuyerMsg)}"</p>
+            <p class="text-white"><span class="text-orange-400 font-semibold">Sara AI:</span> "${this._escape(sampleSaraReply)}"</p>
           `;
         } else {
           this.traceLatency.textContent = 'Skipped (Paused)';

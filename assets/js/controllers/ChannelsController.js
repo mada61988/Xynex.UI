@@ -1,9 +1,11 @@
 /**
  * ChannelsController.js
  * Manages the Channels & Meta Integration workflow, state transitions,
- * mock Graph API interactions, and live webhook routing simulations.
+ * real Meta OAuth popup/redirect exchange, MySQL channel persistence,
+ * and live webhook routing simulations.
  */
 import { ChannelsView } from '../views/ChannelsView.js';
+import { ApiService } from '../services/ApiServices.js';
 
 export class ChannelsController {
   constructor(authModel = null, dashboardModel = null, dashboardView = null) {
@@ -12,44 +14,32 @@ export class ChannelsController {
     this.dashboardView = dashboardView;
 
     this.view = new ChannelsView();
-
-    // Mocked Meta Graph API pages returned by GET /me/accounts
-    this.metaPages = [
-      {
-        id: '104938271625344',
-        name: 'Aura Studio & Skincare',
-        category: 'Beauty & Service Bookings',
-        igHandle: '@aurastudio.eg',
-        igId: '17841405928371',
-        sampleBuyerMsg: 'Hi! Do you have any facial booking slots available tomorrow at 5 PM?',
-        sampleSaraReply: 'Hi there! Yes, Aura Studio has a Hydrafacial slot open tomorrow at 5:00 PM (45 mins, 850 EGP). Would you like me to lock this booking for you?'
-      },
-      {
-        id: '108291048571920',
-        name: 'Kairo Streetwear',
-        category: 'Apparel & Retail',
-        igHandle: '@kairostreetwear',
-        igId: '17841409912044',
-        sampleBuyerMsg: 'Is the Oversized Charcoal Hoodie still in stock in size L? How fast is Cairo shipping?',
-        sampleSaraReply: 'Hey! Good news—we have 4 units of the Oversized Charcoal Hoodie (Size L) in stock for 1,250 EGP. Cairo delivery via Bosta takes 24–48 hours. Ready to order?'
-      },
-      {
-        id: '101129384756102',
-        name: 'Personal Archive',
-        category: 'Personal Blog',
-        igHandle: null,
-        igId: null,
-        sampleBuyerMsg: 'Hello, are you open for collaborations?',
-        sampleSaraReply: 'Hi! Thanks for reaching out to Personal Archive. I have logged your collaboration inquiry and notified the admin team!'
-      }
-    ];
+    this.apiService = new ApiService();
 
     // Application state
     this.selectedPageIndex = 0;
+    this.fetchedMetaPages = [];
     this.connectedPage = null;
     this.autoReplyState = { fb: true, ig: true };
     this.isSimulating = false;
     this.isInitialized = false;
+    this.boundPostMessageListener = null;
+  }
+
+  /**
+   * Resolves the active workspace ID from models or localStorage fallback
+   */
+  getActiveWorkspaceId() {
+    if (this.dashboardModel?.currentSelectedWorkspaceId && this.dashboardModel.currentSelectedWorkspaceId !== 'all') {
+      return this.dashboardModel.currentSelectedWorkspaceId;
+    }
+    const workspaces = this.dashboardModel?.getUserWorkspaces?.() || [];
+    if (workspaces.length > 0 && workspaces[0].id) {
+      return workspaces[0].id;
+    }
+    const stored = localStorage.getItem('activeWorkspaceId') || localStorage.getItem('currentWorkspaceId');
+    if (stored && stored !== 'all') return stored;
+    return '1';
   }
 
   /**
@@ -58,23 +48,115 @@ export class ChannelsController {
   async init() {
     this.view._initElements();
 
-    // If returning to the view, maintain current visual state
-    if (this.isInitialized) {
+    const activeWsId = this.getActiveWorkspaceId();
+
+    // 1. Fetch live channels from backend
+    try {
+      await this.loadWorkspaceChannels(activeWsId);
+    } catch (err) {
+      console.warn('[ChannelsController] Failed to load workspace channels from backend:', err);
       this.syncView();
+    }
+
+    // 2. Check for OAuth callback code in URL (direct redirect fallback)
+    await this.checkForUrlOAuthCode();
+
+    // 3. Guard listeners binding to once only
+    if (this.isInitialized) {
       return;
     }
 
     this.bindEvents();
-    this.syncView();
     this.isInitialized = true;
+  }
+
+  /**
+   * Fetches real channels attached to the active workspace from MySQL
+   */
+  async loadWorkspaceChannels(workspaceId) {
+    if (!workspaceId) return;
+
+    try {
+      const channels = await this.apiService.fetchWorkspaceChannels(workspaceId);
+      const channelList = Array.isArray(channels) ? channels : [];
+
+      const fb = channelList.find(c => c.platform === 'facebook');
+      const ig = channelList.find(c => c.platform === 'instagram');
+
+      if (fb) {
+        this.connectedPage = {
+          id: fb.metaPageId || fb.meta_page_id || 'N/A',
+          name: fb.pageName || fb.page_name || 'Facebook Page',
+          category: 'Connected Business Page',
+          fbChannelId: fb.id,
+          igChannelId: ig ? ig.id : null,
+          igHandle: ig ? (ig.pageName || ig.page_name || `@${fb.pageName || fb.page_name || 'instagram'}`) : null,
+          igId: ig ? (ig.metaPageId || ig.meta_page_id) : null,
+          sampleBuyerMsg: `Hi! Do you have any product stock or booking slots available at ${fb.pageName || fb.page_name || 'your store'}?`,
+          sampleSaraReply: `Hi there! Thanks for reaching out to ${fb.pageName || fb.page_name || 'us'}. Sara AI is active and ready to assist you!`
+        };
+
+        this.autoReplyState = {
+          fb: fb.isActive !== undefined ? Boolean(fb.isActive) : (fb.is_active !== undefined ? Boolean(fb.is_active) : true),
+          ig: ig ? (ig.isActive !== undefined ? Boolean(ig.isActive) : (ig.is_active !== undefined ? Boolean(ig.is_active) : true)) : false
+        };
+
+        this.view.setConnectedState(
+          this.connectedPage,
+          this.autoReplyState,
+          workspaceId,
+          this.handleToggleAutoReply.bind(this),
+          this.handleCopyId.bind(this),
+          this.handleResetConnection.bind(this)
+        );
+      } else {
+        this.connectedPage = null;
+        this.view.setUnconnectedState();
+      }
+    } catch (err) {
+      console.warn('[ChannelsController] loadWorkspaceChannels:', err);
+      this.connectedPage = null;
+      this.view.setUnconnectedState();
+    }
+  }
+
+  /**
+   * Checks if the window was redirected back with ?code=...&state=...
+   */
+  async checkForUrlOAuthCode() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const code = urlParams.get('code');
+    const state = urlParams.get('state');
+
+    if (code) {
+      // Remove query parameters from URL without reloading
+      const cleanUrl = window.location.pathname + window.location.hash;
+      window.history.replaceState({}, document.title, cleanUrl);
+
+      this.view.openModal();
+      this.view.updateProgressSteps(2);
+      this.view.showModalLoading(
+        'Exchanging Meta Token & Fetching Pages...',
+        'GET /v21.0/me/accounts?fields=id,name,instagram_business_account'
+      );
+
+      try {
+        const result = await this.apiService.exchangeMetaOAuthCode(code, state);
+        this.handleMetaPagesReceived(result.pages);
+      } catch (err) {
+        console.error('[ChannelsController] Failed to exchange direct OAuth code:', err);
+        this.view.showToast(err.serverMessage || err.message || 'Failed to exchange Meta code', 'info');
+        this.view.closeModal(Boolean(this.connectedPage));
+      }
+    }
   }
 
   /**
    * Synchronizes the view with the current controller state
    */
   syncView() {
+    const activeWsId = this.getActiveWorkspaceId();
     if (this.connectedPage) {
-      const activeWsId = this.dashboardModel?.currentWorkspaceId || '8921';
       this.view.setConnectedState(
         this.connectedPage,
         this.autoReplyState,
@@ -124,9 +206,9 @@ export class ChannelsController {
       }
     });
 
-    // 3. Step 1 -> 2: Continue with Meta
+    // 3. Step 1 -> 2: Continue with Meta (launches Meta OAuth dialog)
     if (this.view.modalContinueBtn) {
-      this.view.modalContinueBtn.addEventListener('click', () => this.handleStartFetchingPages());
+      this.view.modalContinueBtn.addEventListener('click', () => this.handleStartMetaOAuth());
     }
 
     // 4. Step 2 -> 3: Connect Selected Page & Subscribe
@@ -143,10 +225,16 @@ export class ChannelsController {
     if (this.view.simulateDmBtn) {
       this.view.simulateDmBtn.addEventListener('click', () => this.handleSimulateIncomingDM());
     }
+
+    // 7. Listen for postMessage from the OAuth callback popup window
+    if (!this.boundPostMessageListener) {
+      this.boundPostMessageListener = this.handleOAuthPostMessage.bind(this);
+      window.addEventListener('message', this.boundPostMessageListener);
+    }
   }
 
   /**
-   * Opens the Meta OAuth Modal
+   * Opens the Meta OAuth Modal in permissions overview step
    */
   handleOpenModal() {
     this.view.openModal();
@@ -160,22 +248,98 @@ export class ChannelsController {
   }
 
   /**
-   * Step 1 -> Step 2: Simulates Graph API call to /me/accounts
+   * Initiates Meta OAuth flow: generates auth URL and opens OAuth popup
    */
-  handleStartFetchingPages() {
+  async handleStartMetaOAuth() {
+    const activeWsId = this.getActiveWorkspaceId();
+
     this.view.updateProgressSteps(2);
     this.view.showModalLoading(
-      'Fetching your pages from Meta Graph API...',
-      'GET /v21.0/me/accounts?fields=id,name,instagram_business_account'
+      'Redirecting to Meta for Authorization...',
+      'Opening https://www.facebook.com/v21.0/dialog/oauth'
     );
 
-    setTimeout(() => {
-      this.view.showPagesList(
-        this.metaPages,
-        this.selectedPageIndex,
-        (idx) => this.handleSelectPage(idx)
+    try {
+      const { authUrl } = await this.apiService.getMetaAuthUrl(activeWsId);
+
+      // Open OAuth dialog in centered popup window
+      const width = 620;
+      const height = 750;
+      const left = window.screenX + (window.outerWidth - width) / 2;
+      const top = window.screenY + (window.outerHeight - height) / 2;
+
+      const popup = window.open(
+        authUrl,
+        'xynex_meta_oauth',
+        `width=${width},height=${height},left=${left},top=${top},status=0,menubar=0,toolbar=0,resizable=1`
       );
-    }, 800);
+
+      if (!popup || popup.closed || typeof popup.closed === 'undefined') {
+        // Popup was blocked by browser; fallback to full page redirect
+        console.warn('[ChannelsController] Popup blocked, redirecting in same window');
+        window.location.href = authUrl;
+        return;
+      }
+
+      this.view.showModalLoading(
+        'Waiting for Meta Authorization...',
+        'Please complete login and select permissions in the Meta popup window.'
+      );
+    } catch (err) {
+      console.error('[ChannelsController] Failed to generate Meta Auth URL:', err);
+      this.view.showToast(err.serverMessage || err.message || 'Failed to start Meta OAuth', 'info');
+      this.view.closeModal(Boolean(this.connectedPage));
+    }
+  }
+
+  /**
+   * Handles postMessage payloads emitted by the OAuth callback bridge
+   */
+  handleOAuthPostMessage(event) {
+    // Only handle messages structured from our Meta callback bridge
+    if (!event.data || typeof event.data !== 'object') return;
+
+    if (event.data.type === 'META_OAUTH_SUCCESS') {
+      const rawPages = event.data.pages || [];
+      this.handleMetaPagesReceived(rawPages);
+    } else if (event.data.type === 'META_OAUTH_ERROR') {
+      console.error('[ChannelsController] Meta OAuth error received:', event.data.error);
+      this.view.showToast(event.data.error || 'Meta authorization was cancelled or failed.', 'info');
+      this.view.closeModal(Boolean(this.connectedPage));
+    }
+  }
+
+  /**
+   * Processes received Facebook pages & Instagram accounts and populates the modal list
+   */
+  handleMetaPagesReceived(rawPages) {
+    if (!rawPages || rawPages.length === 0) {
+      this.view.showToast('No Facebook Pages found under this Meta account. Please create or manage a Page first.', 'info');
+      this.view.closeModal(Boolean(this.connectedPage));
+      return;
+    }
+
+    // Normalize for the view template
+    this.fetchedMetaPages = rawPages.map(page => {
+      const ig = page.instagramBusinessAccount || null;
+      return {
+        id: String(page.id),
+        name: page.name,
+        category: page.category || 'Business Page',
+        accessToken: page.accessToken,
+        igHandle: ig ? (ig.username ? `@${ig.username}` : (ig.name || `@${page.name.toLowerCase().replace(/\s+/g, '')}`)) : null,
+        igId: ig ? String(ig.id) : null,
+        instagramBusinessAccount: ig
+      };
+    });
+
+    this.selectedPageIndex = 0;
+    this.view.updateProgressSteps(2);
+    this.view.showPagesList(
+      this.fetchedMetaPages,
+      this.selectedPageIndex,
+      (idx) => this.handleSelectPage(idx)
+    );
   }
 
   /**
@@ -184,7 +348,7 @@ export class ChannelsController {
   handleSelectPage(index) {
     this.selectedPageIndex = index;
     this.view.showPagesList(
-      this.metaPages,
+      this.fetchedMetaPages,
       this.selectedPageIndex,
       (idx) => this.handleSelectPage(idx)
     );
@@ -193,54 +357,80 @@ export class ChannelsController {
   /**
    * Step 2 -> Step 3: Subscribes Webhook and transitions to Connected Bento View
    */
-  handleConnectSelectedPage() {
-    const page = this.metaPages[this.selectedPageIndex];
-    if (!page) return;
+  async handleConnectSelectedPage() {
+    const page = this.fetchedMetaPages[this.selectedPageIndex];
+    if (!page) {
+      this.view.showToast('Please select a Facebook Page to connect.', 'info');
+      return;
+    }
+
+    const activeWsId = this.getActiveWorkspaceId();
 
     this.view.showModalLoading(
-      'Subscribing page to Xynex Webhook...',
+      'Subscribing Webhook & Saving Channel...',
       `POST /v21.0/${page.id}/subscribed_apps`
     );
 
-    setTimeout(() => {
-      this.connectedPage = page;
-      this.autoReplyState = { fb: true, ig: true };
+    try {
+      await this.apiService.connectMetaPage({
+        workspaceId: activeWsId,
+        facebookPage: {
+          id: page.id,
+          name: page.name,
+          accessToken: page.accessToken
+        },
+        instagramAccount: page.instagramBusinessAccount ? {
+          id: page.instagramBusinessAccount.id,
+          username: page.instagramBusinessAccount.username,
+          name: page.instagramBusinessAccount.name
+        } : null
+      });
 
-      const activeWsId = this.dashboardModel?.currentWorkspaceId || '8921';
-      this.view.setConnectedState(
-        this.connectedPage,
-        this.autoReplyState,
-        activeWsId,
-        this.handleToggleAutoReply.bind(this),
-        this.handleCopyId.bind(this),
-        this.handleResetConnection.bind(this)
-      );
+      // Reload real channels from database to guarantee synchronized state
+      await this.loadWorkspaceChannels(activeWsId);
 
       this.view.showToast(`Connected "${page.name}" & subscribed webhooks!`, 'success');
-    }, 900);
+      this.view.closeModal(true);
+    } catch (err) {
+      console.error('[ChannelsController] Failed to connect page:', err);
+      this.view.showToast(err.serverMessage || err.message || 'Failed to save channel connection', 'info');
+      this.view.closeModal(Boolean(this.connectedPage));
+    }
   }
 
   /**
    * Toggles Sara AI Auto-Reply for Facebook or Instagram
    */
-  handleToggleAutoReply(platform) {
-    this.autoReplyState[platform] = !this.autoReplyState[platform];
-    const isEnabled = this.autoReplyState[platform];
+  async handleToggleAutoReply(platform) {
+    const channelId = platform === 'fb' ? this.connectedPage?.fbChannelId : this.connectedPage?.igChannelId;
+    if (!channelId) {
+      this.view.showToast('Channel record not found for toggle.', 'info');
+      return;
+    }
+
+    const newStatus = !this.autoReplyState[platform];
     const label = platform === 'fb' ? 'Facebook Messenger' : 'Instagram DMs';
 
-    const activeWsId = this.dashboardModel?.currentWorkspaceId || '8921';
-    this.view.renderConnectedCards(
-      this.connectedPage,
-      this.autoReplyState,
-      this.handleToggleAutoReply.bind(this),
-      this.handleCopyId.bind(this),
-      this.handleResetConnection.bind(this)
-    );
+    try {
+      await this.apiService.updateChannelStatus(channelId, newStatus);
+      this.autoReplyState[platform] = newStatus;
 
-    this.view.showToast(
-      `Sara AI Auto-Reply ${isEnabled ? 'enabled' : 'paused'} for ${label}.`,
-      isEnabled ? 'orange' : 'info'
-    );
+      this.view.renderConnectedCards(
+        this.connectedPage,
+        this.autoReplyState,
+        this.handleToggleAutoReply.bind(this),
+        this.handleCopyId.bind(this),
+        this.handleResetConnection.bind(this)
+      );
+
+      this.view.showToast(
+        `Sara AI Auto-Reply ${newStatus ? 'enabled' : 'paused'} for ${label}.`,
+        newStatus ? 'orange' : 'info'
+      );
+    } catch (err) {
+      console.error('[ChannelsController] updateChannelStatus error:', err);
+      this.view.showToast(err.serverMessage || 'Failed to update auto-reply status', 'info');
+    }
   }
 
   /**
@@ -288,7 +478,7 @@ export class ChannelsController {
     if (!this.connectedPage || this.isSimulating) return;
     this.isSimulating = true;
 
-    const activeWsId = this.dashboardModel?.currentWorkspaceId || '8921';
+    const activeWsId = this.getActiveWorkspaceId();
     this.view.runWebhookTrace(
       this.connectedPage,
       this.autoReplyState,
@@ -300,13 +490,28 @@ export class ChannelsController {
   }
 
   /**
-   * Resets connection back to the Unconnected State
+   * Resets connection back to the Unconnected State and deletes rows from backend
    */
-  handleResetConnection() {
+  async handleResetConnection() {
+    if (!confirm('Are you sure you want to disconnect this Meta Page and Instagram account?')) {
+      return;
+    }
+
+    try {
+      if (this.connectedPage?.fbChannelId) {
+        await this.apiService.deleteChannel(this.connectedPage.fbChannelId);
+      }
+      if (this.connectedPage?.igChannelId) {
+        await this.apiService.deleteChannel(this.connectedPage.igChannelId);
+      }
+    } catch (err) {
+      console.warn('[ChannelsController] Failed to delete channel on backend:', err);
+    }
+
     this.connectedPage = null;
     this.selectedPageIndex = 0;
     this.autoReplyState = { fb: true, ig: true };
     this.view.setUnconnectedState();
-    this.view.showToast('Channels disconnected. Ready to test onboarding again.', 'info');
+    this.view.showToast('Channels disconnected. Ready to connect a new page.', 'info');
   }
 }

@@ -23,13 +23,83 @@ export class ChannelsController {
     this.autoReplyState = { fb: true, ig: true };
     this.isSimulating = false;
     this.isInitialized = false;
+    this.isModalBound = false;
+    this.activeWorkspaceId = null;
+    this.onChannelsChanged = null;
     this.boundPostMessageListener = null;
+  }
+
+  /**
+   * Mounts the Channels controller for a specific workspace inside Workspace Detail
+   * @param {string|number} workspaceId
+   * @param {Function} onChannelsChanged - Callback to refresh workspace detail channels list
+   */
+  mountForWorkspace(workspaceId, onChannelsChanged) {
+    this.activeWorkspaceId = String(workspaceId);
+    this.onChannelsChanged = onChannelsChanged;
+    this.view._initElements();
+
+    if (!this.isModalBound) {
+      this.bindModalEvents();
+      this.isModalBound = true;
+    }
+  }
+
+  /**
+   * Binds modal interactions once per application lifecycle
+   */
+  bindModalEvents() {
+    // 1. Close modal triggers
+    if (this.view.modalCloseBtn) {
+      this.view.modalCloseBtn.onclick = () => this.handleCloseModal();
+    }
+    if (this.view.modalCancelBtn1) {
+      this.view.modalCancelBtn1.onclick = () => this.handleCloseModal();
+    }
+    if (this.view.modalCancelBtn2) {
+      this.view.modalCancelBtn2.onclick = () => this.handleCloseModal();
+    }
+
+    // Close on backdrop click (outside the modal card)
+    if (this.view.modal) {
+      this.view.modal.onclick = (e) => {
+        if (e.target === this.view.modal) {
+          this.handleCloseModal();
+        }
+      };
+    }
+
+    // Close on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && this.view.modal && !this.view.modal.classList.contains('hidden')) {
+        this.handleCloseModal();
+      }
+    });
+
+    // 2. Step 1 -> 2: Continue with Meta (launches Meta OAuth dialog)
+    if (this.view.modalContinueBtn) {
+      this.view.modalContinueBtn.onclick = () => this.handleStartMetaOAuth();
+    }
+
+    // 3. Step 2 -> 3: Connect Selected Page & Subscribe
+    if (this.view.confirmPageBtn) {
+      this.view.confirmPageBtn.onclick = () => this.handleConnectSelectedPage();
+    }
+
+    // 4. Listen for postMessage from the OAuth callback popup window
+    if (!this.boundPostMessageListener) {
+      this.boundPostMessageListener = this.handleOAuthPostMessage.bind(this);
+      window.addEventListener('message', this.boundPostMessageListener);
+    }
   }
 
   /**
    * Resolves the active workspace ID from models or localStorage fallback
    */
   getActiveWorkspaceId() {
+    if (this.activeWorkspaceId) {
+      return this.activeWorkspaceId;
+    }
     if (this.dashboardModel?.currentSelectedWorkspaceId && this.dashboardModel.currentSelectedWorkspaceId !== 'all') {
       return this.dashboardModel.currentSelectedWorkspaceId;
     }
@@ -386,11 +456,13 @@ export class ChannelsController {
         } : null
       });
 
-      // Reload real channels from database to guarantee synchronized state
-      await this.loadWorkspaceChannels(activeWsId);
-
       this.view.showToast(`Connected "${page.name}" & subscribed webhooks!`, 'success');
       this.view.closeModal(true);
+
+      // Notify workspace detail to refresh channels list
+      if (typeof this.onChannelsChanged === 'function') {
+        await this.onChannelsChanged(activeWsId);
+      }
     } catch (err) {
       console.error('[ChannelsController] Failed to connect page:', err);
       this.view.showToast(err.serverMessage || err.message || 'Failed to save channel connection', 'info');
@@ -399,37 +471,63 @@ export class ChannelsController {
   }
 
   /**
-   * Toggles Sara AI Auto-Reply for Facebook or Instagram
+   * Toggles Sara AI Auto-Reply for a channel
    */
-  async handleToggleAutoReply(platform) {
-    const channelId = platform === 'fb' ? this.connectedPage?.fbChannelId : this.connectedPage?.igChannelId;
+  async handleToggleAutoReply(channelIdOrPlatform, currentStatus) {
+    let channelId = channelIdOrPlatform;
+    let newStatus;
+
+    if (channelIdOrPlatform === 'fb' || channelIdOrPlatform === 'ig') {
+      channelId = channelIdOrPlatform === 'fb' ? this.connectedPage?.fbChannelId : this.connectedPage?.igChannelId;
+      newStatus = !this.autoReplyState[channelIdOrPlatform];
+    } else {
+      newStatus = !currentStatus;
+    }
+
     if (!channelId) {
       this.view.showToast('Channel record not found for toggle.', 'info');
       return;
     }
 
-    const newStatus = !this.autoReplyState[platform];
-    const label = platform === 'fb' ? 'Facebook Messenger' : 'Instagram DMs';
-
     try {
       await this.apiService.updateChannelStatus(channelId, newStatus);
-      this.autoReplyState[platform] = newStatus;
 
-      this.view.renderConnectedCards(
-        this.connectedPage,
-        this.autoReplyState,
-        this.handleToggleAutoReply.bind(this),
-        this.handleCopyId.bind(this),
-        this.handleResetConnection.bind(this)
-      );
+      if (channelIdOrPlatform === 'fb' || channelIdOrPlatform === 'ig') {
+        this.autoReplyState[channelIdOrPlatform] = newStatus;
+      }
 
       this.view.showToast(
-        `Sara AI Auto-Reply ${newStatus ? 'enabled' : 'paused'} for ${label}.`,
+        `Sara AI Auto-Reply ${newStatus ? 'enabled' : 'paused'}.`,
         newStatus ? 'orange' : 'info'
       );
+
+      const activeWsId = this.getActiveWorkspaceId();
+      if (typeof this.onChannelsChanged === 'function') {
+        await this.onChannelsChanged(activeWsId);
+      }
     } catch (err) {
       console.error('[ChannelsController] updateChannelStatus error:', err);
       this.view.showToast(err.serverMessage || 'Failed to update auto-reply status', 'info');
+    }
+  }
+
+  /**
+   * Disconnects a channel from the workspace
+   */
+  async handleDisconnectChannel(channelId) {
+    if (!channelId) return;
+
+    try {
+      await this.apiService.deleteChannel(channelId);
+      this.view.showToast('Channel disconnected successfully.', 'info');
+
+      const activeWsId = this.getActiveWorkspaceId();
+      if (typeof this.onChannelsChanged === 'function') {
+        await this.onChannelsChanged(activeWsId);
+      }
+    } catch (err) {
+      console.error('[ChannelsController] deleteChannel error:', err);
+      this.view.showToast(err.serverMessage || 'Failed to disconnect channel', 'info');
     }
   }
 

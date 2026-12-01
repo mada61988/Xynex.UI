@@ -61,9 +61,8 @@ export class DashboardView {
     this.cachedProducts = [];
     this.cachedProductsHandlers = null;
 
-    // Integrations, Channels, Analytics & Settings sections
+    // Integrations, Analytics & Settings sections
     this.integrationsSection = document.getElementById('section-integrations');
-    this.channelsSection = document.getElementById('section-channels');
     this.analyticsSection = document.getElementById('section-analytics');
     this.settingsSection = document.getElementById('section-settings');
 
@@ -592,7 +591,6 @@ export class DashboardView {
     if (this.conversationsSection) this.conversationsSection.classList.add('hidden');
     if (this.productsSection) this.productsSection.classList.add('hidden');
     if (this.integrationsSection) this.integrationsSection.classList.add('hidden');
-    if (this.channelsSection) this.channelsSection.classList.add('hidden');
     if (this.analyticsSection) this.analyticsSection.classList.add('hidden');
     if (this.settingsSection) this.settingsSection.classList.add('hidden');
 
@@ -632,11 +630,6 @@ export class DashboardView {
       if (this.integrationsSection) this.integrationsSection.classList.remove('hidden');
       this.renderHeaderBreadcrumbs([
         { label: 'Integrations', icon: '<i class="fa-solid fa-plug-circle-bolt text-xs text-zinc-400"></i>' }
-      ]);
-    } else if (sectionName === 'channels') {
-      if (this.channelsSection) this.channelsSection.classList.remove('hidden');
-      this.renderHeaderBreadcrumbs([
-        { label: 'Channels & Meta', icon: '<i class="fa-brands fa-meta text-xs text-orange-400"></i>' }
       ]);
     } else if (sectionName === 'analytics') {
       if (this.analyticsSection) this.analyticsSection.classList.remove('hidden');
@@ -2142,8 +2135,19 @@ export class DashboardView {
     } catch (_) {}
   }
 
-  renderWorkspaceDetailView(workspace, channels, metrics = {}, { onBackToWorkspaces, onConfigureChannel, onOpenEditWorkspace, onOpenCreateChannel }) {
+  renderWorkspaceDetailView(workspace, channels, metrics = {}, callbacks = {}) {
     if (!this.workspaceDetailContent) return;
+
+    const {
+      onBackToWorkspaces,
+      onConfigureChannel,
+      onOpenEditWorkspace,
+      onOpenCreateChannel,
+      onConnectMeta,
+      onToggleStatus,
+      onDisconnect,
+      onCopyId
+    } = callbacks;
 
     const isActive = String(workspace.status || '').toLowerCase() === 'active';
     const channelsList = Array.isArray(channels) ? channels : [];
@@ -2155,53 +2159,7 @@ export class DashboardView {
     ]);
 
     // 2. Channels Cards HTML
-    const channelsHtml = channelsList.length > 0
-      ? channelsList.map(c => {
-          const chPlatform = c.platform || c.channel || 'webchat';
-          const isChActive = Boolean(c.isActive);
-          return `
-            <div class="card-3d bg-[#1A1D24]/90 border border-white/10 border-t border-t-white/20 hover:border-[#FF6B1A]/40 rounded-3xl p-6 flex flex-col justify-between min-h-[190px] shadow-elevation-1 hover:shadow-elevation-2 transition-all backdrop-blur-sm">
-              <div class="flex justify-between items-start mb-6">
-                <div class="flex items-center gap-4">
-                  <div class="w-12 h-12 rounded-2xl bg-[#222630] border border-white/10 flex items-center justify-center text-xl shadow-inner shrink-0 text-[#FF6B1A]">
-                    ${this._getChannelIcon(chPlatform)}
-                  </div>
-                  <div>
-                    <h3 class="font-heading font-bold text-white text-base capitalize">${this._escape(chPlatform)}</h3>
-                    <div class="text-[11px] font-mono text-syncora-slate mt-0.5">Meta Page ID: ${this._escape(c.metaPageId || c.id)}</div>
-                  </div>
-                </div>
-                <span class="text-[10px] font-bold ${isChActive ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-[#222630] text-syncora-slate border border-white/10'} px-2.5 py-1 rounded-full uppercase tracking-wider">
-                  ${isChActive ? 'Active' : 'Offline'}
-                </span>
-              </div>
-              <button 
-                type="button" 
-                class="configure-channel-btn w-full text-center bg-[#222630] hover:bg-[#2A2E3B] text-white text-xs font-semibold py-2.5 rounded-xl border border-white/10 hover:border-white/20 transition-all active:scale-[0.98] cursor-pointer shadow-sm"
-                data-channel-id="${c.id}"
-              >
-                Configure Channel <i class="fa-solid fa-gear ml-1"></i>
-              </button>
-            </div>
-          `;
-        }).join('')
-      : `
-        <div class="col-span-full bg-[#1A1D24]/90 border border-white/10 rounded-3xl p-10 flex flex-col items-center justify-center text-center text-syncora-slate shadow-elevation-1">
-          <div class="w-14 h-14 rounded-2xl bg-[#222630] border border-white/10 flex items-center justify-center text-[#FF6B1A] mb-3 shadow-inner text-2xl">
-            <i class="fa-solid fa-circle-nodes"></i>
-          </div>
-          <p class="text-base font-semibold font-heading text-white">No channels configured</p>
-          <p class="text-xs text-syncora-slate mt-0.5 mb-4 font-sans">There are no messaging platforms currently connected to this workspace.</p>
-          <button 
-            type="button" 
-            class="btn-create-channel-empty inline-flex items-center gap-2 bg-[#FF6B1A] hover:bg-[#E55A0E] text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-orange-glow-sm hover:shadow-orange-glow active:scale-[0.98] cursor-pointer"
-            data-workspace-id="${workspace.id}"
-          >
-            <i class="fa-solid fa-plus text-xs"></i>
-            <span>Create Channel</span>
-          </button>
-        </div>
-      `;
+    const channelsHtml = this._generateWorkspaceChannelsHtml(workspace, channelsList);
 
     // 3. Workspace Detail Master Content with Hero Data Banner & Channels
     this.workspaceDetailContent.innerHTML = `
@@ -2332,7 +2290,7 @@ export class DashboardView {
               <h2 class="text-xl font-heading font-bold text-white tracking-tight flex items-center gap-2">
                 <span>Connected Channels</span>
               </h2>
-              <p class="text-xs text-syncora-slate mt-0.5 font-sans">Integrations routing conversations and checkout events for this storefront.</p>
+              <p class="text-xs text-syncora-slate mt-0.5 font-sans">Integrations routing customer messages, orders, and Sara AI webhooks for this storefront.</p>
             </div>
             <div class="flex items-center gap-3">
               <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1A1D24] border border-white/10 text-xs text-syncora-silver font-mono shadow-elevation-1">
@@ -2341,12 +2299,12 @@ export class DashboardView {
               </span>
               <button 
                 type="button" 
-                id="btn-create-channel"
+                id="btn-connect-meta"
                 class="inline-flex items-center gap-2 bg-[#FF6B1A] hover:bg-[#E55A0E] text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-orange-glow-sm hover:shadow-orange-glow active:scale-[0.98] cursor-pointer"
                 data-workspace-id="${workspace.id}"
               >
-                <i class="fa-solid fa-plus text-xs"></i>
-                <span>Create Channel</span>
+                <i class="fa-brands fa-meta text-sm"></i>
+                <span>Connect Facebook & Instagram</span>
               </button>
             </div>
           </div>
@@ -2365,29 +2323,248 @@ export class DashboardView {
       editBtn.addEventListener('click', () => onOpenEditWorkspace());
     }
 
-    const createChannelBtn = document.getElementById('btn-create-channel');
-    if (createChannelBtn && onOpenCreateChannel) {
-      createChannelBtn.addEventListener('click', () => onOpenCreateChannel(workspace));
+    this._bindWorkspaceDetailChannelActions(workspace, channelsList, callbacks);
+
+    try {
+      init3DEffects();
+    } catch (_) {}
+  }
+
+  _generateWorkspaceChannelsHtml(workspace, channelsList) {
+    if (!channelsList || channelsList.length === 0) {
+      return `
+        <div class="col-span-full bg-[#1A1D24]/90 border border-white/10 rounded-3xl p-10 flex flex-col items-center justify-center text-center text-syncora-slate shadow-elevation-1">
+          <div class="w-14 h-14 rounded-2xl bg-[#222630] border border-white/10 flex items-center justify-center text-[#FF6B1A] mb-3 shadow-inner text-2xl">
+            <i class="fa-brands fa-meta"></i>
+          </div>
+          <p class="text-base font-semibold font-heading text-white">No channels connected yet</p>
+          <p class="text-xs text-syncora-slate mt-0.5 mb-5 font-sans max-w-sm">Connect your Facebook Page and linked Instagram Business account to route customer messages, orders, and Sara AI webhooks.</p>
+          <button 
+            type="button" 
+            id="btn-connect-meta-empty"
+            class="inline-flex items-center gap-2 bg-[#FF6B1A] hover:bg-[#E55A0E] text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-orange-glow-sm hover:shadow-orange-glow active:scale-[0.98] cursor-pointer"
+            data-workspace-id="${workspace.id}"
+          >
+            <i class="fa-brands fa-meta text-sm"></i>
+            <span>Connect Facebook & Instagram</span>
+          </button>
+        </div>
+      `;
     }
 
-    this.workspaceDetailContent.querySelectorAll('.btn-create-channel-empty').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (onOpenCreateChannel) onOpenCreateChannel(workspace);
-      });
-    });
+    return channelsList.map(c => {
+      const chPlatform = String(c.platform || c.channel || 'webchat').toLowerCase();
+      const isChActive = c.isActive !== undefined ? Boolean(c.isActive) : (c.is_active !== undefined ? Boolean(c.is_active) : true);
+      const pageName = c.pageName || c.page_name || (chPlatform === 'facebook' ? 'Facebook Page' : (chPlatform === 'instagram' ? 'Instagram Business' : chPlatform));
+      const pageId = c.metaPageId || c.meta_page_id || c.id || 'N/A';
+      const idLabel = chPlatform === 'facebook' ? 'Facebook Page ID' : (chPlatform === 'instagram' ? 'Instagram Business ID' : 'Channel ID');
+      const platformTitle = chPlatform === 'facebook' ? 'Facebook Messenger' : (chPlatform === 'instagram' ? 'Instagram DMs' : chPlatform);
 
-    this.workspaceDetailContent.querySelectorAll('.configure-channel-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const channelId = Number(btn.dataset.channelId);
-        if (onConfigureChannel) {
-          onConfigureChannel(channelId);
+      const iconBg = chPlatform === 'facebook'
+        ? 'bg-blue-500/15 border-blue-500/30 text-blue-400'
+        : (chPlatform === 'instagram'
+          ? 'bg-pink-500/15 border-pink-500/30 text-pink-400'
+          : 'bg-[#222630] border-white/10 text-[#FF6B1A]');
+
+      return `
+        <div class="card-3d bg-[#1A1D24]/90 border border-white/10 border-t border-t-white/20 hover:border-[#FF6B1A]/40 rounded-3xl p-6 flex flex-col justify-between gap-5 shadow-elevation-1 hover:shadow-elevation-2 transition-all backdrop-blur-sm" data-channel-id="${c.id}">
+          
+          <!-- Top Row: Icon, Platform Name, Page Name & Live Status Badge -->
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-12 h-12 rounded-2xl ${iconBg} border flex items-center justify-center text-xl shadow-inner shrink-0">
+                ${this._getChannelIcon(chPlatform)}
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-medium text-syncora-slate font-sans capitalize">${this._escape(platformTitle)}</p>
+                <h3 class="font-heading font-bold text-white text-base tracking-tight truncate" title="${this._escape(pageName)}">${this._escape(pageName)}</h3>
+              </div>
+            </div>
+
+            <!-- Webhook Active / Paused Status Badge -->
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full ${isChActive ? 'bg-emerald-500/10 border border-emerald-500/25 text-emerald-400' : 'bg-[#222630] border border-white/10 text-syncora-slate'} text-[11px] font-semibold shrink-0">
+              ${isChActive ? `
+                <span class="relative flex h-2 w-2">
+                  <span class="status-pulse-ring absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                Webhook Active
+              ` : `
+                <span class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>
+                Paused
+              `}
+            </span>
+          </div>
+
+          <!-- Auto-Captured ID Pill with Copy button -->
+          <div class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-black/40 border border-white/10">
+            <div class="min-w-0">
+              <span class="text-[10px] uppercase tracking-wider text-syncora-slate block font-sans">${idLabel}</span>
+              <span class="text-xs font-mono text-syncora-silver truncate block">${this._escape(String(pageId))}</span>
+            </div>
+            <button 
+              type="button" 
+              class="btn-copy-channel-id p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-syncora-slate hover:text-white transition-colors cursor-pointer shrink-0" 
+              data-id="${this._escape(String(pageId))}" 
+              data-label="${idLabel}" 
+              title="Copy ID"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            </button>
+          </div>
+
+          <!-- Sara AI Auto-Reply Toggle Switch -->
+          <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-4">
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-white font-sans">Sara AI Auto-Reply</p>
+              <p class="text-[11px] text-syncora-slate truncate">${isChActive ? 'Autonomous replies enabled' : 'Paused — manual inbox only'}</p>
+            </div>
+            <button 
+              type="button" 
+              class="btn-toggle-channel-autoreply relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer shrink-0 ${isChActive ? 'bg-[#FF6B1A] shadow-orange-glow-sm' : 'bg-zinc-700'}" 
+              data-channel-id="${c.id}" 
+              data-current-status="${isChActive}" 
+              role="switch" 
+              aria-checked="${isChActive}"
+              title="Toggle Sara AI Auto-Reply"
+            >
+              <span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${isChActive ? 'translate-x-6' : 'translate-x-1'}"></span>
+            </button>
+          </div>
+
+          <!-- Bottom Action Buttons: Settings & Disconnect -->
+          <div class="pt-2 border-t border-white/5 flex items-center justify-between">
+            <button 
+              type="button" 
+              class="configure-channel-btn text-xs text-syncora-slate hover:text-white font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              data-channel-id="${c.id}"
+            >
+              <i class="fa-solid fa-gear text-[11px] text-[#FF6B1A]"></i>
+              <span>Settings</span>
+            </button>
+            <button 
+              type="button" 
+              class="btn-disconnect-channel text-xs text-rose-400 hover:text-rose-300 font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              data-channel-id="${c.id}"
+              data-platform="${this._escape(chPlatform)}"
+              data-name="${this._escape(pageName)}"
+            >
+              <i class="fa-solid fa-trash-can text-[11px]"></i>
+              <span>Disconnect</span>
+            </button>
+          </div>
+
+        </div>
+      `;
+    }).join('');
+  }
+
+  _bindWorkspaceDetailChannelActions(workspace, channelsList, callbacks = {}) {
+    const { onConnectMeta, onToggleStatus, onDisconnect, onCopyId, onConfigureChannel } = callbacks;
+
+    // Connect Meta buttons (header and empty state)
+    const connectMetaBtn = document.getElementById('btn-connect-meta');
+    if (connectMetaBtn && onConnectMeta) {
+      connectMetaBtn.onclick = () => onConnectMeta();
+    }
+    const emptyConnectMetaBtn = document.getElementById('btn-connect-meta-empty');
+    if (emptyConnectMetaBtn && onConnectMeta) {
+      emptyConnectMetaBtn.onclick = () => onConnectMeta();
+    }
+
+    // Delegated safeguard on #section-workspace-detail for connect buttons
+    const wsDetailSection = document.getElementById('section-workspace-detail');
+    if (wsDetailSection && !wsDetailSection.dataset.connectMetaBound) {
+      wsDetailSection.dataset.connectMetaBound = 'true';
+      wsDetailSection.addEventListener('click', (e) => {
+        const btn = e.target.closest('#btn-connect-meta, #btn-connect-meta-empty');
+        if (btn && typeof this._lastConnectMetaCallback === 'function') {
+          this._lastConnectMetaCallback();
         }
       });
+    }
+    if (onConnectMeta) {
+      this._lastConnectMetaCallback = onConnectMeta;
+    }
+
+    // Copy ID buttons
+    const copyBtns = wsDetailSection?.querySelectorAll('.btn-copy-channel-id') || [];
+    copyBtns.forEach(btn => {
+      btn.onclick = () => {
+        const text = btn.dataset.id;
+        const label = btn.dataset.label || 'Channel ID';
+        if (onCopyId) onCopyId(text, label);
+      };
+    });
+
+    // Auto-reply toggle buttons
+    const toggleBtns = wsDetailSection?.querySelectorAll('.btn-toggle-channel-autoreply') || [];
+    toggleBtns.forEach(btn => {
+      btn.onclick = () => {
+        const channelId = btn.dataset.channelId;
+        const currentStatus = btn.dataset.currentStatus === 'true';
+        if (onToggleStatus) onToggleStatus(channelId, currentStatus);
+      };
+    });
+
+    // Disconnect buttons (with delete confirmation modal safeguard)
+    const disconnectBtns = wsDetailSection?.querySelectorAll('.btn-disconnect-channel') || [];
+    disconnectBtns.forEach(btn => {
+      btn.onclick = () => {
+        const channelId = btn.dataset.channelId;
+        const platform = btn.dataset.platform;
+        const name = btn.dataset.name;
+        const targetChannel = (channelsList || []).find(c => Number(c.id) === Number(channelId)) || {
+          id: channelId,
+          platform,
+          pageName: name,
+          metaPageId: channelId
+        };
+
+        this.showDeleteChannelModal({
+          workspace,
+          channel: targetChannel,
+          onConfirm: async (chId) => {
+            if (onDisconnect) {
+              await onDisconnect(chId, targetChannel);
+            }
+          }
+        });
+      };
+    });
+
+    // Settings / Configure channel buttons
+    const configBtns = wsDetailSection?.querySelectorAll('.configure-channel-btn') || [];
+    configBtns.forEach(btn => {
+      btn.onclick = () => {
+        const channelId = Number(btn.dataset.channelId);
+        if (onConfigureChannel) onConfigureChannel(channelId);
+      };
     });
 
     try {
       init3DEffects();
     } catch (_) {}
+  }
+
+  updateWorkspaceDetailChannels(workspace, channels, callbacks = {}) {
+    const channelsList = Array.isArray(channels) ? channels : [];
+    
+    // Update count badge
+    const countText = document.getElementById('workspace-channels-count-text');
+    if (countText) {
+      countText.textContent = `${channelsList.length} ${channelsList.length === 1 ? 'Channel' : 'Channels'}`;
+    }
+
+    // Update channels grid
+    const grid = document.getElementById('workspace-channels-grid');
+    if (grid) {
+      grid.innerHTML = this._generateWorkspaceChannelsHtml(workspace, channelsList);
+      this._bindWorkspaceDetailChannelActions(workspace, channelsList, callbacks);
+      if (typeof this.flashUpdate === 'function') {
+        this.flashUpdate(grid);
+      }
+    }
   }
 
   _formatDate(dateStr) {

@@ -611,11 +611,6 @@ export class DashboardController {
       }
     } else if (section === 'integrations') {
       this.view.showSection('integrations');
-    } else if (section === 'channels') {
-      this.view.showSection('channels');
-      if (this.channelsController) {
-        await this.channelsController.init();
-      }
     } else if (section === 'analytics') {
       this.view.showSection('analytics');
     } else if (section === 'settings') {
@@ -782,23 +777,51 @@ export class DashboardController {
 
       this.currentDetailWorkspace = workspace;
       this.view.showSection('workspace-detail');
-      this.view.renderWorkspaceDetailView(workspace, channels, metrics, {
+
+      const buildChannelCallbacks = (currentChannelsList) => ({
         onBackToWorkspaces: () => {
           this.handleNavigation('workspaces');
         },
+        onConnectMeta: () => {
+          this.channelsController.handleStartMetaOAuth();
+        },
+        onToggleStatus: (channelId, status) => {
+          this.channelsController.handleToggleAutoReply(channelId, status);
+        },
+        onDisconnect: (channelId, info) => {
+          this.channelsController.handleDisconnectChannel(channelId, info);
+        },
+        onCopyId: (text, label) => {
+          this.channelsController.handleCopyId(text, label);
+        },
         onConfigureChannel: (channelId) => {
-          const channel = (channels || []).find(c => Number(c.id) === Number(channelId)) || {
+          const channel = (currentChannelsList || []).find(c => Number(c.id) === Number(channelId)) || {
             id: channelId,
             platform: 'channel',
             isActive: true
           };
-          this.openChannelConfig(workspace, channel, channels);
+          this.openChannelConfig(workspace, channel, currentChannelsList);
         },
         onOpenEditWorkspace: () => {
-          this.openEditWorkspace(workspace, channels);
+          this.openEditWorkspace(workspace, currentChannelsList);
         },
         onOpenCreateChannel: (ws) => {
           this.openCreateChannel(ws || workspace);
+        }
+      });
+
+      this.view.renderWorkspaceDetailView(workspace, channels, metrics, buildChannelCallbacks(channels));
+
+      // Mount ChannelsController scoped to this active workspace
+      this.channelsController.mountForWorkspace(workspace.id, async () => {
+        try {
+          const refreshedData = await this.model.fetchWorkspaceChannels(workspace.id);
+          const updatedChannels = refreshedData?.channels || (Array.isArray(refreshedData) ? refreshedData : []);
+          this.view.updateWorkspaceDetailChannels(workspace, updatedChannels, buildChannelCallbacks(updatedChannels));
+          // Refresh background caches
+          this.loadProfilesMetric().catch(() => {});
+        } catch (refreshErr) {
+          console.warn('[DashboardController] Error refreshing workspace channels:', refreshErr);
         }
       });
     } catch (err) {

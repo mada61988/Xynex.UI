@@ -180,25 +180,25 @@
 
         <!-- Current Workspaces Indicator -->
         <div id="navbar-workspaces-container" class="flex items-center gap-2.5">
-          <span class="text-xs uppercase font-bold text-zinc-500 tracking-wider hidden sm:inline">Workspaces:</span>
+          <span class="text-xs uppercase font-bold text-syncora-slate tracking-wider hidden sm:inline font-sans">Workspaces:</span>
           <div class="relative" id="workspaces-dropdown-wrapper">
             <button 
               type="button" 
               id="workspaces-dropdown-btn" 
-              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#1A1D24] border border-zinc-800 hover:border-zinc-700 text-xs sm:text-sm font-semibold text-white shadow-sm transition cursor-pointer"
+              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#1A1D24] border border-white/10 hover:border-white/20 text-xs sm:text-sm font-semibold text-white shadow-elevation-1 transition-all cursor-pointer"
             >
-              <span id="selected-workspace-icon"><i class="fa-solid fa-layer-group text-zinc-300"></i></span>
+              <span id="selected-workspace-icon"><i class="fa-solid fa-layer-group text-[#FF6B1A]"></i></span>
               <span id="selected-workspace-name" class="truncate max-w-[130px] sm:max-w-[180px]">All Workspaces</span>
-              <i class="fa-solid fa-chevron-down text-[10px] text-zinc-500 ml-1"></i>
+              <i class="fa-solid fa-chevron-down text-[10px] text-syncora-slate ml-1"></i>
             </button>
 
             <!-- Workspaces Dropdown Menu Popover -->
             <div 
               id="workspaces-dropdown-menu" 
-              class="hidden absolute left-0 mt-2 w-60 sm:w-72 rounded-2xl bg-[#1A1D24] border border-zinc-800 shadow-2xl p-1.5 z-50 backdrop-blur-xl"
+              class="hidden absolute left-0 mt-2 w-60 sm:w-72 rounded-2xl bg-[#1A1D24] border border-white/10 border-t border-t-white/20 shadow-elevation-3 p-1.5 z-50 backdrop-blur-xl"
             >
               <div id="workspaces-dropdown-list" class="max-h-60 overflow-y-auto no-scrollbar space-y-1">
-                <div class="px-3 py-2 text-xs text-zinc-500">Loading workspaces...</div>
+                <div class="px-3 py-2 text-xs text-syncora-slate font-sans">Loading workspaces...</div>
               </div>
             </div>
           </div>
@@ -773,11 +773,13 @@
         <!-- WORKSPACES TITLE & ACTIONS HEADER -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white flex items-center gap-3">
-              <i class="fa-solid fa-briefcase text-zinc-400 text-2xl"></i>
+            <h1 class="text-2xl sm:text-3xl font-heading font-extrabold tracking-tight text-white flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-[#222630] border border-white/10 flex items-center justify-center text-[#FF6B1A] shadow-inner shrink-0">
+                <i class="fa-solid fa-briefcase text-lg"></i>
+              </div>
               <span>Workspaces</span>
             </h1>
-            <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+            <p class="text-xs sm:text-sm text-syncora-slate mt-1 font-sans">
               Connected multi-channel storefront workspaces, integrations, and operational states.
             </p>
           </div>
@@ -785,13 +787,13 @@
           <!-- Workspaces Header Actions -->
           <div class="flex items-center gap-3">
             <!-- Total Count Badge -->
-            <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#1A1D24] border border-zinc-800 text-xs text-zinc-300 font-medium shadow-sm">
+            <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#1A1D24] border border-white/10 text-xs text-syncora-silver font-medium shadow-elevation-1">
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
               <span id="workspaces-count-badge">Loading workspaces...</span>
             </div>
 
             <!-- Add Workspace Button -->
-            <button type="button" id="btn-add-workspace" class="inline-flex items-center gap-2 bg-white hover:bg-zinc-200 text-black px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition transform hover:scale-[1.02] shadow-sm cursor-pointer">
+            <button type="button" id="btn-add-workspace" class="inline-flex items-center gap-2 bg-[#FF6B1A] hover:bg-[#E55A0E] text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-orange-glow-sm hover:shadow-orange-glow active:scale-[0.98] cursor-pointer">
               <i class="fa-solid fa-plus text-xs"></i>
               <span>Add Workspace</span>
             </button>
@@ -806,31 +808,33 @@
       <section id="section-create-workspace" class="p-6 md:p-8 space-y-8 max-w-7xl mx-auto w-full hidden">
         <!-- Back Link & Title Header -->
         <div class="flex flex-col gap-2">
-          <a href="#workspaces" id="back-to-workspaces-btn" class="inline-flex items-center gap-2 text-xs font-semibold text-zinc-400 hover:text-white transition w-fit cursor-pointer group">
+          <a href="#workspaces" id="back-to-workspaces-btn" class="inline-flex items-center gap-2 text-xs font-semibold text-syncora-slate hover:text-white transition w-fit cursor-pointer group">
             <i class="fa-solid fa-arrow-left text-xs transition-transform group-hover:-translate-x-1"></i>
             <span>Back to Workspaces</span>
           </a>
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-2">
             <div>
-              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white flex items-center gap-3">
-                <i class="fa-solid fa-square-plus text-white text-2xl"></i>
+              <h1 class="text-2xl sm:text-3xl font-heading font-extrabold tracking-tight text-white flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-[#222630] border border-white/10 flex items-center justify-center text-[#FF6B1A] shadow-inner shrink-0">
+                  <i class="fa-solid fa-square-plus text-lg"></i>
+                </div>
                 <span>Create Workspace</span>
               </h1>
-              <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+              <p class="text-xs sm:text-sm text-syncora-slate mt-1 font-sans">
                 Configure your Meta application credentials, currency, and commerce model.
               </p>
             </div>
-            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#1A1D24] border border-zinc-800 text-xs text-zinc-400">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#1A1D24] border border-white/10 text-xs text-syncora-silver font-medium shadow-elevation-1">
               <i class="fa-solid fa-shield-halved text-emerald-400"></i>
               <span>AES-256 Meta Credential Isolation</span>
             </div>
           </div>
         </div>
 
-        <!-- Luxury Bento Card Form -->
-        <div class="bento-card rounded-3xl p-6 sm:p-10 relative overflow-hidden max-w-3xl">
+        <!-- Static Bento Card Form (No mouse tilt) -->
+        <div class="bg-[#1A1D24]/95 border border-white/10 border-t border-t-white/20 rounded-3xl p-6 sm:p-10 relative overflow-hidden max-w-3xl shadow-elevation-2 backdrop-blur-sm">
           <!-- Ambient Glow Accent -->
-          <div class="absolute -top-24 -right-24 w-80 h-80 bg-white/[0.03] rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute -top-24 -right-24 w-80 h-80 bg-[#FF6B1A]/[0.05] rounded-full blur-3xl pointer-events-none"></div>
 
           <form id="form-create-workspace" class="space-y-6 relative" autocomplete="off">
             <!-- Feedback / Error Banner Container -->
@@ -838,11 +842,11 @@
 
             <!-- Field 1: Workspace Name -->
             <div>
-              <label for="create-workspace-name" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-2">
+              <label for="create-workspace-name" class="block text-xs font-semibold uppercase tracking-wider text-syncora-silver mb-2">
                 Workspace Name <span class="text-rose-400">*</span>
               </label>
               <div class="relative">
-                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-syncora-slate">
                   <i class="fa-solid fa-briefcase text-xs"></i>
                 </div>
                 <input 
@@ -851,21 +855,21 @@
                   name="name" 
                   required 
                   placeholder="e.g. Luxe Apparel Store" 
-                  class="w-full bg-[#222630] border border-zinc-800 rounded-xl pl-9 pr-4 py-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition"
+                  class="w-full bg-[#222630] border border-white/10 rounded-xl pl-9 pr-4 py-3 text-sm text-white placeholder-syncora-slate focus:outline-none focus:border-[#FF6B1A] focus:ring-1 focus:ring-[#FF6B1A] transition shadow-inner font-sans"
                 >
               </div>
-              <p class="text-[11px] text-zinc-500 mt-1.5">Brand or store name for this autonomous commerce profile.</p>
+              <p class="text-[11px] text-syncora-slate mt-1.5 font-sans">Brand or store name for this autonomous commerce profile.</p>
             </div>
 
             <!-- 2-Column Row: Meta App Credentials -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
               <!-- Field 2: Meta App ID -->
               <div>
-                <label for="create-workspace-meta-id" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-2">
+                <label for="create-workspace-meta-id" class="block text-xs font-semibold uppercase tracking-wider text-syncora-silver mb-2">
                   Meta App ID <span class="text-rose-400">*</span>
                 </label>
                 <div class="relative">
-                  <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
+                  <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-syncora-slate">
                     <i class="fa-brands fa-meta text-xs"></i>
                   </div>
                   <input 
@@ -874,19 +878,19 @@
                     name="metaAppId" 
                     required 
                     placeholder="e.g. 109283746501928" 
-                    class="w-full bg-[#222630] border border-zinc-800 rounded-xl pl-9 pr-4 py-3 text-sm text-white font-mono placeholder-zinc-600 focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition"
+                    class="w-full bg-[#222630] border border-white/10 rounded-xl pl-9 pr-4 py-3 text-sm text-white font-mono placeholder-syncora-slate focus:outline-none focus:border-[#FF6B1A] focus:ring-1 focus:ring-[#FF6B1A] transition shadow-inner"
                   >
                 </div>
-                <p class="text-[11px] text-zinc-500 mt-1.5">From Meta for Developers App Dashboard.</p>
+                <p class="text-[11px] text-syncora-slate mt-1.5 font-sans">From Meta for Developers App Dashboard.</p>
               </div>
 
               <!-- Field 3: Meta App Secret -->
               <div>
-                <label for="create-workspace-meta-secret" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-2">
+                <label for="create-workspace-meta-secret" class="block text-xs font-semibold uppercase tracking-wider text-syncora-silver mb-2">
                   Meta App Secret <span class="text-rose-400">*</span>
                 </label>
                 <div class="relative">
-                  <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
+                  <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-syncora-slate">
                     <i class="fa-solid fa-key text-xs"></i>
                   </div>
                   <input 
@@ -895,18 +899,18 @@
                     name="metaAppSecret" 
                     required 
                     placeholder="••••••••••••••••••••••••" 
-                    class="w-full bg-[#222630] border border-zinc-800 rounded-xl pl-9 pr-10 py-3 text-sm text-white font-mono placeholder-zinc-600 focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition"
+                    class="w-full bg-[#222630] border border-white/10 rounded-xl pl-9 pr-10 py-3 text-sm text-white font-mono placeholder-syncora-slate focus:outline-none focus:border-[#FF6B1A] focus:ring-1 focus:ring-[#FF6B1A] transition shadow-inner"
                   >
                   <button 
                     type="button" 
                     id="toggle-secret-visibility-btn" 
-                    class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-zinc-500 hover:text-zinc-300 transition cursor-pointer"
+                    class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-syncora-slate hover:text-white transition cursor-pointer"
                     aria-label="Toggle secret visibility"
                   >
                     <i class="fa-regular fa-eye text-xs"></i>
                   </button>
                 </div>
-                <p class="text-[11px] text-zinc-500 mt-1.5">Encrypted with server-side vault security.</p>
+                <p class="text-[11px] text-syncora-slate mt-1.5 font-sans">Encrypted with server-side vault security.</p>
               </div>
             </div>
 
@@ -914,67 +918,67 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
               <!-- Field 4: Service Type Dropdown -->
               <div>
-                <label for="create-workspace-service-type" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-2">
+                <label for="create-workspace-service-type" class="block text-xs font-semibold uppercase tracking-wider text-syncora-silver mb-2">
                   Service Type <span class="text-rose-400">*</span>
                 </label>
                 <div class="relative">
-                  <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
+                  <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-syncora-slate">
                     <i class="fa-solid fa-shapes text-xs"></i>
                   </div>
                   <select 
                     id="create-workspace-service-type" 
                     name="serviceType" 
                     required 
-                    class="w-full bg-[#222630] border border-zinc-800 rounded-xl pl-9 pr-8 py-3 text-sm text-white focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition appearance-none cursor-pointer"
+                    class="w-full bg-[#222630] border border-white/10 rounded-xl pl-9 pr-8 py-3 text-sm text-white focus:outline-none focus:border-[#FF6B1A] focus:ring-1 focus:ring-[#FF6B1A] transition appearance-none cursor-pointer shadow-inner font-sans"
                   >
                     <option value="" disabled selected>Select service type...</option>
                     <option value="service_based">Service-Based / Booking</option>
                     <option value="product_based">Product-Based Commerce</option>
                   </select>
-                  <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-zinc-500">
+                  <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-syncora-slate">
                     <i class="fa-solid fa-chevron-down text-xs"></i>
                   </div>
                 </div>
-                <p class="text-[11px] text-zinc-500 mt-1.5">Defines AI conversation checkout flows.</p>
+                <p class="text-[11px] text-syncora-slate mt-1.5 font-sans">Defines AI conversation checkout flows.</p>
               </div>
 
               <!-- Field 5: Currency Code Dropdown -->
               <div>
-                <label for="create-workspace-currency" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-2">
+                <label for="create-workspace-currency" class="block text-xs font-semibold uppercase tracking-wider text-syncora-silver mb-2">
                   Currency Code <span class="text-rose-400">*</span>
                 </label>
                 <div class="relative">
-                  <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
+                  <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-syncora-slate">
                     <i class="fa-solid fa-coins text-xs"></i>
                   </div>
                   <select 
                     id="create-workspace-currency" 
                     name="currencyCode" 
                     required 
-                    class="w-full bg-[#222630] border border-zinc-800 rounded-xl pl-9 pr-8 py-3 text-sm text-white focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition appearance-none cursor-pointer"
+                    class="w-full bg-[#222630] border border-white/10 rounded-xl pl-9 pr-8 py-3 text-sm text-white focus:outline-none focus:border-[#FF6B1A] focus:ring-1 focus:ring-[#FF6B1A] transition appearance-none cursor-pointer shadow-inner font-sans"
                   >
                     <option value="" disabled selected>Select currency...</option>
                     <option value="EGP">EGP - Egyptian Pound (E£)</option>
                     <option value="USD">USD - US Dollar ($)</option>
                     <option value="SAR">SAR - Saudi Riyal (﷼)</option>
                   </select>
-                  <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-zinc-500">
+                  <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-syncora-slate">
                     <i class="fa-solid fa-chevron-down text-xs"></i>
                   </div>
                 </div>
-                <p class="text-[11px] text-zinc-500 mt-1.5">Primary pricing and checkout currency.</p>
+                <p class="text-[11px] text-syncora-slate mt-1.5 font-sans">Primary pricing and checkout currency.</p>
               </div>
             </div>
 
             <!-- Field 6: Create Workspace Submit Button -->
-            <div class="pt-4 border-t border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <span class="text-xs text-zinc-500">
+            <div class="pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <span class="text-xs text-syncora-slate font-sans">
                 <i class="fa-solid fa-asterisk text-[9px] text-rose-400 mr-1"></i> All fields are required to activate workspace
               </span>
               <button 
                 type="submit" 
                 id="create-workspace-submit-btn" 
-                class="w-full sm:w-auto px-7 py-3 rounded-xl font-semibold bg-zinc-800 text-zinc-500 opacity-40 cursor-not-allowed border border-zinc-700 text-xs sm:text-sm transition flex items-center justify-center gap-2"
+                class="w-full sm:w-auto px-7 py-3 rounded-xl font-semibold bg-[#222630] text-syncora-slate opacity-40 cursor-not-allowed border border-white/10 text-xs sm:text-sm transition-all flex items-center justify-center gap-2"
                 disabled
               >
                 <i class="fa-solid fa-plus text-xs"></i>
@@ -1000,31 +1004,33 @@
       <section id="section-create-channel" class="p-6 md:p-8 space-y-8 max-w-7xl mx-auto w-full hidden">
         <!-- Back Link & Title Header -->
         <div class="flex flex-col gap-2">
-          <button type="button" id="back-to-workspace-detail-btn" class="inline-flex items-center gap-2 text-xs font-semibold text-zinc-400 hover:text-white transition w-fit cursor-pointer group">
+          <button type="button" id="back-to-workspace-detail-btn" class="inline-flex items-center gap-2 text-xs font-semibold text-syncora-slate hover:text-white transition w-fit cursor-pointer group">
             <i class="fa-solid fa-arrow-left text-xs transition-transform group-hover:-translate-x-1"></i>
             <span id="back-to-workspace-detail-label">Back to Workspace</span>
           </button>
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-2">
             <div>
-              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white flex items-center gap-3">
-                <i class="fa-solid fa-circle-nodes text-white text-2xl"></i>
+              <h1 class="text-2xl sm:text-3xl font-heading font-extrabold tracking-tight text-white flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-[#222630] border border-white/10 flex items-center justify-center text-[#FF6B1A] shadow-inner shrink-0">
+                  <i class="fa-solid fa-circle-nodes text-lg"></i>
+                </div>
                 <span>Create Channel</span>
               </h1>
-              <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+              <p class="text-xs sm:text-sm text-syncora-slate mt-1 font-sans">
                 Attach a messaging platform and Meta webhook endpoint to this storefront workspace.
               </p>
             </div>
-            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#1A1D24] border border-zinc-800 text-xs text-zinc-400">
-              <i class="fa-solid fa-bolt text-amber-400"></i>
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#1A1D24] border border-white/10 text-xs text-syncora-silver font-medium shadow-elevation-1">
+              <i class="fa-solid fa-bolt text-[#FF6B1A]"></i>
               <span>Live Webhook Integration</span>
             </div>
           </div>
         </div>
 
-        <!-- Luxury Bento Card Form -->
-        <div class="bento-card rounded-3xl p-6 sm:p-10 relative overflow-hidden max-w-3xl">
+        <!-- Static Bento Card Form (No mouse tilt) -->
+        <div class="bg-[#1A1D24]/95 border border-white/10 border-t border-t-white/20 rounded-3xl p-6 sm:p-10 relative overflow-hidden max-w-3xl shadow-elevation-2 backdrop-blur-sm">
           <!-- Ambient Glow Accent -->
-          <div class="absolute -top-24 -right-24 w-80 h-80 bg-white/[0.03] rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute -top-24 -right-24 w-80 h-80 bg-[#FF6B1A]/[0.05] rounded-full blur-3xl pointer-events-none"></div>
 
           <form id="form-create-channel" class="space-y-6 relative" autocomplete="off">
             <input type="hidden" id="create-channel-workspace-id" name="workspaceId" value="">
@@ -1034,18 +1040,18 @@
 
             <!-- Field 1: Platform Dropdown Menu with Live Icon Display -->
             <div>
-              <label for="create-channel-platform" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-2">
+              <label for="create-channel-platform" class="block text-xs font-semibold uppercase tracking-wider text-syncora-silver mb-2">
                 Platform <span class="text-rose-400">*</span>
               </label>
               <div class="relative">
                 <div id="create-channel-platform-icon" class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-base">
-                  <i class="fa-solid fa-circle-nodes text-zinc-400"></i>
+                  <i class="fa-solid fa-circle-nodes text-syncora-slate"></i>
                 </div>
                 <select 
                   id="create-channel-platform" 
                   name="platform" 
                   required 
-                  class="w-full bg-[#222630] border border-zinc-800 rounded-xl pl-10 pr-8 py-3 text-sm text-white focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition appearance-none cursor-pointer"
+                  class="w-full bg-[#222630] border border-white/10 rounded-xl pl-10 pr-8 py-3 text-sm text-white focus:outline-none focus:border-[#FF6B1A] focus:ring-1 focus:ring-[#FF6B1A] transition appearance-none cursor-pointer shadow-inner font-sans"
                 >
                   <option value="" disabled selected>Select messaging platform...</option>
                   <option value="facebook">Facebook</option>
@@ -1054,20 +1060,20 @@
                   <option value="telegram">Telegram</option>
                   <option value="webchat">Webchat</option>
                 </select>
-                <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-zinc-500">
+                <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-syncora-slate">
                   <i class="fa-solid fa-chevron-down text-xs"></i>
                 </div>
               </div>
-              <p class="text-[11px] text-zinc-500 mt-1.5">Supported: Facebook, Instagram, WhatsApp, Telegram, Webchat.</p>
+              <p class="text-[11px] text-syncora-slate mt-1.5 font-sans">Supported: Facebook, Instagram, WhatsApp, Telegram, Webchat.</p>
             </div>
 
             <!-- Field 2: Meta Page ID Text Field -->
             <div>
-              <label for="create-channel-page-id" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-2">
+              <label for="create-channel-page-id" class="block text-xs font-semibold uppercase tracking-wider text-syncora-silver mb-2">
                 Meta Page ID <span class="text-rose-400">*</span>
               </label>
               <div class="relative">
-                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-syncora-slate">
                   <i class="fa-solid fa-hashtag text-xs"></i>
                 </div>
                 <input 
@@ -1076,19 +1082,19 @@
                   name="metaPageId" 
                   required 
                   placeholder="e.g. 109283746501928" 
-                  class="w-full bg-[#222630] border border-zinc-800 rounded-xl pl-9 pr-4 py-3 text-sm text-white font-mono placeholder-zinc-600 focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition"
+                  class="w-full bg-[#222630] border border-white/10 rounded-xl pl-9 pr-4 py-3 text-sm text-white font-mono placeholder-syncora-slate focus:outline-none focus:border-[#FF6B1A] focus:ring-1 focus:ring-[#FF6B1A] transition shadow-inner"
                 >
               </div>
-              <p class="text-[11px] text-zinc-500 mt-1.5">Meta Page ID linked to your Instagram or Facebook business account.</p>
+              <p class="text-[11px] text-syncora-slate mt-1.5 font-sans">Meta Page ID linked to your Instagram or Facebook business account.</p>
             </div>
 
             <!-- Field 3: Page Access Token Text Field -->
             <div>
-              <label for="create-channel-access-token" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-2">
+              <label for="create-channel-access-token" class="block text-xs font-semibold uppercase tracking-wider text-syncora-silver mb-2">
                 Page Access Token <span class="text-rose-400">*</span>
               </label>
               <div class="relative">
-                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-syncora-slate">
                   <i class="fa-solid fa-key text-xs"></i>
                 </div>
                 <input 
@@ -1097,29 +1103,29 @@
                   name="pageAccessToken" 
                   required 
                   placeholder="••••••••••••••••••••••••" 
-                  class="w-full bg-[#222630] border border-zinc-800 rounded-xl pl-9 pr-10 py-3 text-sm text-white font-mono placeholder-zinc-600 focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition"
+                  class="w-full bg-[#222630] border border-white/10 rounded-xl pl-9 pr-10 py-3 text-sm text-white font-mono placeholder-syncora-slate focus:outline-none focus:border-[#FF6B1A] focus:ring-1 focus:ring-[#FF6B1A] transition shadow-inner"
                 >
                 <button 
                   type="button" 
                   id="toggle-channel-token-visibility-btn" 
-                  class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-zinc-500 hover:text-zinc-300 transition cursor-pointer"
+                  class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-syncora-slate hover:text-white transition cursor-pointer"
                   aria-label="Toggle token visibility"
                 >
                   <i class="fa-regular fa-eye text-xs"></i>
                 </button>
               </div>
-              <p class="text-[11px] text-zinc-500 mt-1.5">Long-lived Graph API Page Access Token with messaging permissions.</p>
+              <p class="text-[11px] text-syncora-slate mt-1.5 font-sans">Long-lived Graph API Page Access Token with messaging permissions.</p>
             </div>
 
             <!-- Form Footer with Submit Button -->
-            <div class="pt-4 border-t border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <span class="text-xs text-zinc-500">
+            <div class="pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <span class="text-xs text-syncora-slate font-sans">
                 <i class="fa-solid fa-asterisk text-[9px] text-rose-400 mr-1"></i> All fields are required to create channel
               </span>
               <button 
                 type="submit" 
                 id="create-channel-submit-btn" 
-                class="w-full sm:w-auto px-7 py-3 rounded-xl font-semibold bg-zinc-800 text-zinc-500 opacity-40 cursor-not-allowed border border-zinc-700 text-xs sm:text-sm transition flex items-center justify-center gap-2"
+                class="w-full sm:w-auto px-7 py-3 rounded-xl font-semibold bg-[#222630] text-syncora-slate opacity-40 cursor-not-allowed border border-white/10 text-xs sm:text-sm transition-all flex items-center justify-center gap-2"
                 disabled
               >
                 <i class="fa-solid fa-plus text-xs"></i>

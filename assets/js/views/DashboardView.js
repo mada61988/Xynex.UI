@@ -141,10 +141,10 @@ export class DashboardView {
 
       if (isValid && !submitBtn.dataset.loading) {
         submitBtn.disabled = false;
-        submitBtn.className = "w-full sm:w-auto px-7 py-3 rounded-xl font-semibold bg-white hover:bg-zinc-200 text-black text-xs sm:text-sm transition transform hover:scale-[1.02] shadow-lg flex items-center justify-center gap-2 cursor-pointer";
+        submitBtn.className = "w-full sm:w-auto px-7 py-3 rounded-xl font-semibold bg-[#FF6B1A] hover:bg-[#E55A0E] text-white text-xs sm:text-sm transition-all shadow-orange-glow-sm hover:shadow-orange-glow active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer";
       } else {
         submitBtn.disabled = true;
-        submitBtn.className = "w-full sm:w-auto px-7 py-3 rounded-xl font-semibold bg-zinc-800 text-zinc-500 opacity-40 cursor-not-allowed border border-zinc-700 text-xs sm:text-sm transition flex items-center justify-center gap-2";
+        submitBtn.className = "w-full sm:w-auto px-7 py-3 rounded-xl font-semibold bg-[#222630] text-syncora-slate opacity-40 cursor-not-allowed border border-white/10 text-xs sm:text-sm transition-all flex items-center justify-center gap-2";
       }
     };
 
@@ -193,7 +193,7 @@ export class DashboardView {
     if (isLoading) {
       submitBtn.dataset.loading = "true";
       submitBtn.disabled = true;
-      submitBtn.className = "w-full sm:w-auto px-7 py-3 rounded-xl font-semibold bg-zinc-800 text-white opacity-80 cursor-wait border border-zinc-700 text-xs sm:text-sm transition flex items-center justify-center gap-2";
+      submitBtn.className = "w-full sm:w-auto px-7 py-3 rounded-xl font-semibold bg-[#222630] text-white opacity-80 cursor-wait border border-white/10 text-xs sm:text-sm transition-all flex items-center justify-center gap-2";
       submitBtn.innerHTML = `
         <svg class="animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -244,7 +244,7 @@ export class DashboardView {
     if (submitBtn) {
       delete submitBtn.dataset.loading;
       submitBtn.disabled = true;
-      submitBtn.className = "w-full sm:w-auto px-7 py-3 rounded-xl font-semibold bg-zinc-800 text-zinc-500 opacity-40 cursor-not-allowed border border-zinc-700 text-xs sm:text-sm transition flex items-center justify-center gap-2";
+      submitBtn.className = "w-full sm:w-auto px-7 py-3 rounded-xl font-semibold bg-[#222630] text-syncora-slate opacity-40 cursor-not-allowed border border-white/10 text-xs sm:text-sm transition-all flex items-center justify-center gap-2";
       submitBtn.innerHTML = `
         <i class="fa-solid fa-plus text-xs"></i>
         <span>Create Workspace</span>
@@ -332,10 +332,10 @@ export class DashboardView {
 
       if (isValid && !submitBtn.dataset.loading) {
         submitBtn.disabled = false;
-        submitBtn.className = "w-full sm:w-auto px-7 py-3 rounded-xl font-semibold bg-white hover:bg-zinc-200 text-black text-xs sm:text-sm transition transform hover:scale-[1.02] shadow-lg flex items-center justify-center gap-2 cursor-pointer";
+        submitBtn.className = "w-full sm:w-auto px-7 py-3 rounded-xl font-semibold bg-[#FF6B1A] hover:bg-[#E55A0E] text-white text-xs sm:text-sm transition-all shadow-orange-glow-sm hover:shadow-orange-glow active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer";
       } else {
         submitBtn.disabled = true;
-        submitBtn.className = "w-full sm:w-auto px-7 py-3 rounded-xl font-semibold bg-zinc-800 text-zinc-500 opacity-40 cursor-not-allowed border border-zinc-700 text-xs sm:text-sm transition flex items-center justify-center gap-2";
+        submitBtn.className = "w-full sm:w-auto px-7 py-3 rounded-xl font-semibold bg-[#222630] text-syncora-slate opacity-40 cursor-not-allowed border border-white/10 text-xs sm:text-sm transition-all flex items-center justify-center gap-2";
       }
     };
 
@@ -389,7 +389,7 @@ export class DashboardView {
     if (isLoading) {
       submitBtn.dataset.loading = "true";
       submitBtn.disabled = true;
-      submitBtn.className = "w-full sm:w-auto px-7 py-3 rounded-xl font-semibold bg-zinc-800 text-white opacity-80 cursor-wait border border-zinc-700 text-xs sm:text-sm transition flex items-center justify-center gap-2";
+      submitBtn.className = "w-full sm:w-auto px-7 py-3 rounded-xl font-semibold bg-[#222630] text-white opacity-80 cursor-wait border border-white/10 text-xs sm:text-sm transition-all flex items-center justify-center gap-2";
       submitBtn.innerHTML = `
         <svg class="animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
           <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -436,13 +436,13 @@ export class DashboardView {
     if (fb) fb.classList.add('hidden');
 
     const icon = document.getElementById('create-channel-platform-icon');
-    if (icon) icon.innerHTML = `<i class="fa-solid fa-circle-nodes text-zinc-400"></i>`;
+    if (icon) icon.innerHTML = `<i class="fa-solid fa-circle-nodes text-syncora-slate"></i>`;
 
     const submitBtn = document.getElementById('create-channel-submit-btn');
     if (submitBtn) {
       delete submitBtn.dataset.loading;
       submitBtn.disabled = true;
-      submitBtn.className = "w-full sm:w-auto px-7 py-3 rounded-xl font-semibold bg-zinc-800 text-zinc-500 opacity-40 cursor-not-allowed border border-zinc-700 text-xs sm:text-sm transition flex items-center justify-center gap-2";
+      submitBtn.className = "w-full sm:w-auto px-7 py-3 rounded-xl font-semibold bg-[#222630] text-syncora-slate opacity-40 cursor-not-allowed border border-white/10 text-xs sm:text-sm transition-all flex items-center justify-center gap-2";
       submitBtn.innerHTML = `
         <i class="fa-solid fa-plus text-xs"></i>
         <span>Create Channel</span>
@@ -889,11 +889,11 @@ export class DashboardView {
 
     if (errorMessage || !profiles || profiles.length === 0) {
       if (this.selectedWorkspaceIcon) {
-        this.selectedWorkspaceIcon.innerHTML = `<i class="fa-solid fa-layer-group text-zinc-500"></i>`;
+        this.selectedWorkspaceIcon.innerHTML = `<i class="fa-solid fa-layer-group text-syncora-slate"></i>`;
       }
       this.selectedWorkspaceName.textContent = errorMessage ? 'Workspace Error' : 'No Workspaces';
       this.workspacesList.innerHTML = `
-        <div class="px-3 py-2 text-xs text-zinc-500 text-center">
+        <div class="px-3 py-2 text-xs text-syncora-slate text-center font-sans">
           ${this._escape(errorMessage || 'No workspaces available')}
         </div>
       `;
@@ -909,20 +909,20 @@ export class DashboardView {
 
     if (isAllSelected) {
       if (this.selectedWorkspaceIcon) {
-        this.selectedWorkspaceIcon.innerHTML = `<i class="fa-solid fa-layer-group text-zinc-300"></i>`;
+        this.selectedWorkspaceIcon.innerHTML = `<i class="fa-solid fa-layer-group text-[#FF6B1A]"></i>`;
       }
       this.selectedWorkspaceName.textContent = 'All Workspaces';
     } else {
       selectedProfile = profiles.find(p => p.id === this.selectedWorkspaceId);
       if (selectedProfile) {
         if (this.selectedWorkspaceIcon) {
-          this.selectedWorkspaceIcon.innerHTML = `<i class="fa-solid fa-briefcase text-zinc-300"></i>`;
+          this.selectedWorkspaceIcon.innerHTML = `<i class="fa-solid fa-briefcase text-[#FF6B1A]"></i>`;
         }
         this.selectedWorkspaceName.textContent = selectedProfile.name || `Profile #${selectedProfile.id}`;
       } else {
         this.selectedWorkspaceId = 'all';
         if (this.selectedWorkspaceIcon) {
-          this.selectedWorkspaceIcon.innerHTML = `<i class="fa-solid fa-layer-group text-zinc-300"></i>`;
+          this.selectedWorkspaceIcon.innerHTML = `<i class="fa-solid fa-layer-group text-[#FF6B1A]"></i>`;
         }
         this.selectedWorkspaceName.textContent = 'All Workspaces';
       }
@@ -932,24 +932,24 @@ export class DashboardView {
     const allOptionHtml = `
       <button 
         type="button" 
-        class="workspace-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs hover:bg-zinc-800/70 transition text-left cursor-pointer ${isAllSelected ? 'bg-zinc-800/90 text-white font-semibold' : 'text-zinc-300'}"
+        class="workspace-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs hover:bg-[#222630] transition text-left cursor-pointer ${isAllSelected ? 'bg-[#222630] text-white font-semibold border border-white/10' : 'text-syncora-silver'}"
         data-workspace-id="all"
         data-name="All Workspaces"
       >
         <div class="flex items-center gap-2.5 min-w-0 pr-2">
-          <span class="text-sm shrink-0"><i class="fa-solid fa-layer-group text-zinc-300"></i></span>
+          <span class="text-sm shrink-0"><i class="fa-solid fa-layer-group ${isAllSelected ? 'text-[#FF6B1A]' : 'text-syncora-slate'}"></i></span>
           <div class="truncate">
-            <div class="truncate text-white font-medium">All Workspaces</div>
-            <div class="text-[10px] text-zinc-500">Overall profiles view</div>
+            <div class="truncate text-white font-medium font-sans">All Workspaces</div>
+            <div class="text-[10px] text-syncora-slate font-sans">Overall profiles view</div>
           </div>
         </div>
         <div class="shrink-0">
-          <span class="text-[10px] font-semibold text-zinc-300 bg-zinc-800 px-1.5 py-0.5 rounded border border-zinc-700">
+          <span class="text-[10px] font-semibold text-syncora-silver bg-[#1A1D24] px-1.5 py-0.5 rounded border border-white/10">
             ${profiles.length} Total
           </span>
         </div>
       </button>
-      <div class="border-t border-zinc-800/80 my-1"></div>
+      <div class="border-t border-white/10 my-1"></div>
     `;
 
     // 2. Individual profile workspace options
@@ -959,22 +959,22 @@ export class DashboardView {
       const isActiveStatus = String(p.status || '').toLowerCase() === 'active';
       const statusBadge = isActiveStatus
         ? `<span class="inline-flex items-center gap-1 text-[10px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20 font-semibold"><span class="w-1 h-1 rounded-full bg-emerald-400 animate-pulse"></span>Active</span>`
-        : `<span class="inline-flex items-center gap-1 text-[10px] text-zinc-500 bg-zinc-800/80 px-1.5 py-0.5 rounded border border-zinc-700/60"><span class="w-1 h-1 rounded-full bg-zinc-500"></span>Offline</span>`;
+        : `<span class="inline-flex items-center gap-1 text-[10px] text-syncora-slate bg-[#1A1D24] px-1.5 py-0.5 rounded border border-white/10"><span class="w-1 h-1 rounded-full bg-zinc-500"></span>Offline</span>`;
 
       const channelCount = Array.isArray(p.channels) ? p.channels.length : 0;
 
       return `
         <button 
           type="button" 
-          class="workspace-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs hover:bg-zinc-800/70 transition text-left cursor-pointer ${isSelected ? 'bg-zinc-800/90 text-white font-semibold' : 'text-zinc-300'}"
+          class="workspace-item w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs hover:bg-[#222630] transition text-left cursor-pointer ${isSelected ? 'bg-[#222630] text-white font-semibold border border-white/10' : 'text-syncora-silver'}"
           data-workspace-id="${p.id}"
           data-name="${this._escape(name)}"
         >
           <div class="flex items-center gap-2.5 min-w-0 pr-2">
-            <span class="text-sm shrink-0"><i class="fa-solid fa-briefcase text-zinc-400"></i></span>
+            <span class="text-sm shrink-0"><i class="fa-solid fa-briefcase ${isSelected ? 'text-[#FF6B1A]' : 'text-syncora-slate'}"></i></span>
             <div class="truncate">
-              <div class="truncate text-white font-medium">${this._escape(name)}</div>
-              <div class="text-[10px] text-zinc-500">${channelCount} ${channelCount === 1 ? 'Channel' : 'Channels'}</div>
+              <div class="truncate text-white font-medium font-sans">${this._escape(name)}</div>
+              <div class="text-[10px] text-syncora-slate font-sans">${channelCount} ${channelCount === 1 ? 'Channel' : 'Channels'}</div>
             </div>
           </div>
           <div class="shrink-0">
@@ -985,8 +985,8 @@ export class DashboardView {
     }).join('');
 
     const addWorkspaceFooterHtml = `
-      <div class="pt-1.5 mt-1 border-t border-zinc-800/80">
-        <button type="button" data-action="add-workspace" class="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-xs font-semibold text-white transition cursor-pointer">
+      <div class="pt-1.5 mt-1 border-t border-white/10">
+        <button type="button" data-action="add-workspace" class="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#FF6B1A] hover:bg-[#E55A0E] text-xs font-semibold text-white transition-all shadow-orange-glow-sm hover:shadow-orange-glow active:scale-[0.98] cursor-pointer">
           <i class="fa-solid fa-plus text-xs"></i>
           <span>Add Workspace</span>
         </button>
@@ -2031,13 +2031,13 @@ export class DashboardView {
     }
     if (this.workspacesCardsContainer) {
       this.workspacesCardsContainer.innerHTML = `
-        <div class="bento-card rounded-3xl p-12 flex flex-col items-center justify-center gap-4 text-center">
-          <svg class="animate-spin h-8 w-8 text-white" fill="none" viewBox="0 0 24 24">
+        <div class="bg-[#1A1D24]/90 border border-white/10 rounded-3xl p-12 flex flex-col items-center justify-center gap-4 text-center shadow-elevation-1">
+          <svg class="animate-spin h-8 w-8 text-[#FF6B1A]" fill="none" viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
           </svg>
-          <div class="text-sm font-semibold text-zinc-300">Fetching workspace directory...</div>
-          <div class="text-xs text-zinc-500">Querying /workspaces/ endpoint</div>
+          <div class="text-sm font-semibold text-white font-heading">Fetching workspace directory...</div>
+          <div class="text-xs text-syncora-slate font-sans">Querying /workspaces/ endpoint</div>
         </div>
       `;
     }
@@ -2061,10 +2061,12 @@ export class DashboardView {
 
     if (!Array.isArray(workspaces) || workspaces.length === 0) {
       this.workspacesCardsContainer.innerHTML = `
-        <div class="bento-card rounded-3xl p-12 flex flex-col items-center justify-center text-center text-zinc-400">
-          <i class="fa-solid fa-briefcase text-3xl mb-3 text-zinc-600"></i>
-          <p class="text-sm font-semibold">No workspaces found.</p>
-          <p class="text-xs text-zinc-500 mt-1">Create or connect a workspace to see it listed here.</p>
+        <div class="bg-[#1A1D24]/90 border border-white/10 rounded-3xl p-12 flex flex-col items-center justify-center text-center text-syncora-slate shadow-elevation-1">
+          <div class="w-14 h-14 rounded-2xl bg-[#222630] border border-white/10 flex items-center justify-center text-[#FF6B1A] mb-3 shadow-inner text-2xl">
+            <i class="fa-solid fa-briefcase"></i>
+          </div>
+          <p class="text-base font-semibold font-heading text-white">No workspaces found</p>
+          <p class="text-xs text-syncora-slate mt-1 font-sans">Create or connect a workspace to see it listed here.</p>
         </div>
       `;
       return;
@@ -2078,45 +2080,33 @@ export class DashboardView {
         .map(w => w.charAt(0).toUpperCase() + w.slice(1))
         .join(' ');
 
-      const channelPills = channels.length > 0 
-        ? channels.map(c => {
-            const chName = c.platform || c.channel || 'channel';
-            return `
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#1A1D24] border border-zinc-800 text-[11px] text-zinc-300 font-medium">
-                ${this._getChannelIcon(chName)}
-                <span class="capitalize">${this._escape(chName)}</span>
-                ${c.isActive ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>' : '<span class="w-1.5 h-1.5 rounded-full bg-zinc-600"></span>'}
-              </span>
-            `;
-          }).join('')
-        : `<span class="text-xs text-zinc-500 italic">No channels linked</span>`;
-
       return `
-        <div class="bento-card rounded-3xl p-6 flex flex-col justify-between h-[220px]">
+        <div class="card-3d group relative bg-[#1A1D24]/90 border border-white/10 border-t border-t-white/20 hover:border-[#FF6B1A]/40 rounded-3xl p-6 flex flex-col justify-between h-[230px] shadow-elevation-1 hover:shadow-elevation-2 transition-all duration-300 backdrop-blur-sm">
           <div>
             <div class="flex justify-between items-start mb-4">
-              <div class="w-12 h-12 bg-zinc-800 rounded-xl flex items-center justify-center border border-zinc-700 text-white font-bold text-lg">
+              <div class="w-12 h-12 bg-[#222630] rounded-2xl flex items-center justify-center border border-white/10 text-white font-heading font-extrabold text-base shadow-inner group-hover:border-[#FF6B1A]/40 transition-colors">
                 ${this._getInitials(ws.name)}
               </div>
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full ${isActive ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-400' : 'bg-zinc-800 border border-zinc-700 text-zinc-400'} text-[10px] font-bold uppercase tracking-wider">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full ${isActive ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-400' : 'bg-[#222630] border border-white/10 text-syncora-slate'} text-[10px] font-bold uppercase tracking-wider">
                 ${isActive ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Active' : 'Offline'}
               </span>
             </div>
-            <h2 class="text-xl font-bold text-white tracking-tight truncate" title="${this._escape(ws.name || `Workspace #${ws.id}`)}">
+            <h2 class="text-xl font-heading font-bold text-white tracking-tight truncate group-hover:text-[#FF6B1A] transition-colors" title="${this._escape(ws.name || `Workspace #${ws.id}`)}">
               ${this._escape(ws.name || `Workspace #${ws.id}`)}
             </h2>
-            <p class="text-xs text-zinc-400 mt-1 capitalize">${this._escape(ws.serviceType || 'product_based')}</p>
+            <p class="text-xs text-syncora-slate mt-1 font-sans capitalize">${this._escape(serviceTypeFormatted)}</p>
           </div>
-          <div class="flex items-center justify-between border-t border-zinc-800 pt-4 mt-4">
-            <div class="flex items-center gap-2 text-xs text-zinc-400 font-medium">
-              <i class="fa-solid fa-circle-nodes"></i> ${(ws.channels || []).length} Channels
+          <div class="flex items-center justify-between border-t border-white/10 pt-4 mt-4">
+            <div class="flex items-center gap-2 text-xs text-syncora-slate font-medium font-sans">
+              <i class="fa-solid fa-circle-nodes text-[#FF6B1A]"></i> <span>${(ws.channels || []).length} ${(ws.channels || []).length === 1 ? 'Channel' : 'Channels'}</span>
             </div>
             <button 
               type="button" 
-              class="manage-workspace-btn text-xs font-semibold bg-white text-black px-4 py-2 rounded-lg transition hover:bg-zinc-200 cursor-pointer shadow-sm"
+              class="manage-workspace-btn text-xs font-semibold bg-[#FF6B1A] hover:bg-[#E55A0E] text-white px-4 py-2 rounded-xl transition-all shadow-orange-glow-sm hover:shadow-orange-glow active:scale-[0.98] cursor-pointer flex items-center gap-1.5"
               data-workspace-id="${ws.id}"
             >
-              Manage <i class="fa-solid fa-arrow-right ml-1 text-[10px]"></i>
+              <span>Manage</span>
+              <i class="fa-solid fa-arrow-right text-[10px] transition-transform group-hover:translate-x-0.5"></i>
             </button>
           </div>
         </div>
@@ -2146,6 +2136,10 @@ export class DashboardView {
     if (animate && this.workspacesCardsContainer) {
       this.flashUpdate(this.workspacesCardsContainer);
     }
+
+    try {
+      init3DEffects();
+    } catch (_) {}
   }
 
   renderWorkspaceDetailView(workspace, channels, metrics = {}, { onBackToWorkspaces, onConfigureChannel, onOpenEditWorkspace, onOpenCreateChannel }) {
@@ -2156,7 +2150,7 @@ export class DashboardView {
 
     // 1. Dynamic Breadcrumbs In Top Header: Workspaces / [Workspace Name]
     this.renderHeaderBreadcrumbs([
-      { label: 'Workspaces', target: 'workspaces', action: 'workspaces', icon: '<i class="fa-solid fa-layer-group text-xs text-zinc-400"></i>' },
+      { label: 'Workspaces', target: 'workspaces', action: 'workspaces', icon: '<i class="fa-solid fa-layer-group text-xs text-syncora-slate"></i>' },
       { label: workspace.name || `Workspace #${workspace.id}` }
     ]);
 
@@ -2166,24 +2160,24 @@ export class DashboardView {
           const chPlatform = c.platform || c.channel || 'webchat';
           const isChActive = Boolean(c.isActive);
           return `
-            <div class="bento-card rounded-3xl p-6 flex flex-col justify-between min-h-[190px]">
+            <div class="card-3d bg-[#1A1D24]/90 border border-white/10 border-t border-t-white/20 hover:border-[#FF6B1A]/40 rounded-3xl p-6 flex flex-col justify-between min-h-[190px] shadow-elevation-1 hover:shadow-elevation-2 transition-all backdrop-blur-sm">
               <div class="flex justify-between items-start mb-6">
                 <div class="flex items-center gap-4">
-                  <div class="w-12 h-12 rounded-2xl bg-[#222630] border border-zinc-800 flex items-center justify-center text-xl shadow-inner shrink-0">
+                  <div class="w-12 h-12 rounded-2xl bg-[#222630] border border-white/10 flex items-center justify-center text-xl shadow-inner shrink-0 text-[#FF6B1A]">
                     ${this._getChannelIcon(chPlatform)}
                   </div>
                   <div>
-                    <h3 class="font-bold text-white text-base capitalize">${this._escape(chPlatform)}</h3>
-                    <div class="text-[11px] font-mono text-zinc-500 mt-0.5">Meta Page ID: ${this._escape(c.metaPageId || c.id)}</div>
+                    <h3 class="font-heading font-bold text-white text-base capitalize">${this._escape(chPlatform)}</h3>
+                    <div class="text-[11px] font-mono text-syncora-slate mt-0.5">Meta Page ID: ${this._escape(c.metaPageId || c.id)}</div>
                   </div>
                 </div>
-                <span class="text-[10px] font-bold ${isChActive ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-zinc-800 text-zinc-400 border border-zinc-700'} px-2 py-1 rounded-md uppercase">
+                <span class="text-[10px] font-bold ${isChActive ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-[#222630] text-syncora-slate border border-white/10'} px-2.5 py-1 rounded-full uppercase tracking-wider">
                   ${isChActive ? 'Active' : 'Offline'}
                 </span>
               </div>
               <button 
                 type="button" 
-                class="configure-channel-btn w-full text-center bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-semibold py-2.5 rounded-xl transition cursor-pointer"
+                class="configure-channel-btn w-full text-center bg-[#222630] hover:bg-[#2A2E3B] text-white text-xs font-semibold py-2.5 rounded-xl border border-white/10 hover:border-white/20 transition-all active:scale-[0.98] cursor-pointer shadow-sm"
                 data-channel-id="${c.id}"
               >
                 Configure Channel <i class="fa-solid fa-gear ml-1"></i>
@@ -2192,13 +2186,15 @@ export class DashboardView {
           `;
         }).join('')
       : `
-        <div class="col-span-full bento-card rounded-2xl p-10 flex flex-col items-center justify-center text-center text-zinc-400">
-          <i class="fa-solid fa-circle-nodes text-3xl mb-2 text-zinc-600"></i>
-          <p class="text-sm font-semibold">No channels configured</p>
-          <p class="text-xs text-zinc-500 mt-0.5 mb-4">There are no messaging platforms currently connected to this workspace.</p>
+        <div class="col-span-full bg-[#1A1D24]/90 border border-white/10 rounded-3xl p-10 flex flex-col items-center justify-center text-center text-syncora-slate shadow-elevation-1">
+          <div class="w-14 h-14 rounded-2xl bg-[#222630] border border-white/10 flex items-center justify-center text-[#FF6B1A] mb-3 shadow-inner text-2xl">
+            <i class="fa-solid fa-circle-nodes"></i>
+          </div>
+          <p class="text-base font-semibold font-heading text-white">No channels configured</p>
+          <p class="text-xs text-syncora-slate mt-0.5 mb-4 font-sans">There are no messaging platforms currently connected to this workspace.</p>
           <button 
             type="button" 
-            class="btn-create-channel-empty inline-flex items-center gap-2 bg-white hover:bg-zinc-200 text-black px-4 py-2 rounded-xl text-xs font-semibold transition transform hover:scale-[1.02] cursor-pointer"
+            class="btn-create-channel-empty inline-flex items-center gap-2 bg-[#FF6B1A] hover:bg-[#E55A0E] text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-orange-glow-sm hover:shadow-orange-glow active:scale-[0.98] cursor-pointer"
             data-workspace-id="${workspace.id}"
           >
             <i class="fa-solid fa-plus text-xs"></i>
@@ -2211,62 +2207,59 @@ export class DashboardView {
     this.workspaceDetailContent.innerHTML = `
       <div class="space-y-8 animate-in fade-in duration-200">
         <!-- Hero Workspace Data Banner with Metrics -->
-        <div class="bento-card rounded-3xl p-6 sm:p-8 relative overflow-hidden flex flex-col gap-6 border border-zinc-800 shadow-2xl">
-          <div class="absolute -top-16 -right-16 w-48 h-48 ${isActive ? 'bg-emerald-500/10' : 'bg-zinc-700/5'} rounded-full blur-3xl pointer-events-none"></div>
+        <div class="card-3d bg-[#1A1D24]/90 rounded-3xl p-6 sm:p-8 relative overflow-hidden flex flex-col gap-6 border border-white/10 border-t border-t-white/20 shadow-elevation-2 backdrop-blur-sm">
+          <div class="absolute -top-16 -right-16 w-56 h-56 ${isActive ? 'bg-emerald-500/10' : 'bg-[#FF6B1A]/5'} rounded-full blur-3xl pointer-events-none"></div>
 
           <!-- Top Row: Avatar, Info, Status, Edit Button -->
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div class="flex items-start gap-4 sm:gap-5 min-w-0">
-              <div class="w-14 h-14 bg-zinc-800 rounded-2xl flex items-center justify-center border border-zinc-700 text-white font-bold text-xl shadow-inner shrink-0">
+              <div class="w-14 h-14 bg-[#222630] rounded-2xl flex items-center justify-center border border-white/10 text-white font-heading font-extrabold text-xl shadow-inner shrink-0">
                 ${this._getInitials(workspace.name)}
               </div>
 
               <div class="min-w-0 space-y-1.5">
                 <div class="flex items-center gap-3 flex-wrap">
-                  <h1 id="workspace-hero-name" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white truncate" title="${this._escape(workspace.name || `Workspace #${workspace.id}`)}">
+                  <h1 id="workspace-hero-name" class="text-2xl sm:text-3xl font-heading font-extrabold tracking-tight text-white truncate" title="${this._escape(workspace.name || `Workspace #${workspace.id}`)}">
                     ${this._escape(workspace.name || `Workspace #${workspace.id}`)}
                   </h1>
-                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full ${isActive ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-400' : 'bg-zinc-800 border border-zinc-700 text-zinc-400'} text-[10px] font-bold uppercase tracking-wider">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full ${isActive ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-400' : 'bg-[#222630] border border-white/10 text-syncora-slate'} text-[10px] font-bold uppercase tracking-wider">
                     ${isActive ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Active' : 'Offline'}
                   </span>
                 </div>
 
-                <!-- Metadata Details Row: Created, Service Type, Currency, Meta App ID, Meta App Secret, ID -->
-                <div class="flex flex-wrap items-center gap-3 text-xs text-zinc-400 font-mono">
-                  <div class="flex items-center gap-1.5 text-zinc-300">
-                    <i class="fa-solid fa-calendar-days text-[11px] text-zinc-500"></i>
+                <!-- Metadata Details Row: Created, Service Type, Currency, Meta App ID, Meta App Secret -->
+                <div class="flex flex-wrap items-center gap-3 text-xs text-syncora-slate font-mono">
+                  <div class="flex items-center gap-1.5 text-syncora-silver font-sans">
+                    <i class="fa-solid fa-calendar-days text-[11px] text-syncora-slate"></i>
                     <span id="workspace-hero-created">Created ${this._formatDate(workspace.createdAt)}</span>
                   </div>
                   <span>·</span>
                   <div class="flex items-center gap-1.5">
-                    <span class="text-zinc-500 font-sans">Type:</span>
-                    <span id="workspace-hero-service-type" class="px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-200 border border-zinc-700 text-[11px] font-semibold capitalize font-sans">
+                    <span class="text-syncora-slate font-sans">Type:</span>
+                    <span id="workspace-hero-service-type" class="px-2 py-0.5 rounded-lg bg-[#222630] text-syncora-silver border border-white/10 text-[11px] font-semibold capitalize font-sans">
                       ${this._formatServiceType(workspace.serviceType)}
                     </span>
                   </div>
                   <span>·</span>
                   <div class="flex items-center gap-1.5">
-                    <span class="text-zinc-500 font-sans">Currency:</span>
-                    <span id="workspace-hero-currency" class="px-2 py-0.5 rounded-md bg-zinc-800 text-emerald-400 border border-zinc-700 text-[11px] font-bold uppercase">
+                    <span class="text-syncora-slate font-sans">Currency:</span>
+                    <span id="workspace-hero-currency" class="px-2 py-0.5 rounded-lg bg-[#222630] text-emerald-400 border border-white/10 text-[11px] font-bold uppercase font-sans">
                       ${this._escape(workspace.currencyCode || 'USD')}
                     </span>
                   </div>
-                 
-
-                  <!-- <span>·</span> --!>
-                  <!-- <span class="text-zinc-500">ID #${workspace.id}</span> --!>
                 </div>
-                 <div class="flex flex-wrap items-center gap-3 text-xs text-zinc-400 font-mono">
-                                   <div class="flex items-center gap-1.5">
-                    <span class="text-zinc-500 font-sans">Meta App ID:</span>
-                    <span class="text-zinc-300">${this._escape(workspace.metaAppId || 'N/A')}</span>
+
+                <div class="flex flex-wrap items-center gap-3 text-xs text-syncora-slate font-mono">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-syncora-slate font-sans">Meta App ID:</span>
+                    <span class="text-syncora-silver">${this._escape(workspace.metaAppId || 'N/A')}</span>
                   </div>
                   <span>·</span>
                   <div class="flex items-center gap-1.5">
-                    <span class="text-zinc-500 font-sans">Meta App Secret:</span>
-                    <span class="text-zinc-300">${workspace.metaAppSecret ? '••••••••' + this._escape(workspace.metaAppSecret).slice(-4) : 'N/A'}</span>
+                    <span class="text-syncora-slate font-sans">Meta App Secret:</span>
+                    <span class="text-syncora-silver">${workspace.metaAppSecret ? '••••••••' + this._escape(workspace.metaAppSecret).slice(-4) : 'N/A'}</span>
                   </div>
-                 </div>
+                </div>
               </div>
             </div>
 
@@ -2275,58 +2268,58 @@ export class DashboardView {
               <button 
                 type="button" 
                 id="open-edit-workspace-btn"
-                class="inline-flex items-center gap-2 bg-white hover:bg-zinc-200 text-black px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition transform hover:scale-[1.02] shadow-sm cursor-pointer"
+                class="inline-flex items-center gap-2 bg-[#222630] hover:bg-[#2A2E3B] text-white border border-white/10 hover:border-white/20 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-elevation-1 active:scale-[0.98] cursor-pointer"
               >
-                <i class="fa-solid fa-pen-to-square text-xs"></i>
+                <i class="fa-solid fa-pen-to-square text-xs text-[#FF6B1A]"></i>
                 <span>Edit Workspace</span>
               </button>
             </div>
           </div>
 
           <!-- Divider -->
-          <div class="border-t border-zinc-800/80"></div>
+          <div class="border-t border-white/10"></div>
 
           <!-- Bottom Row: 4 Metric Cards for This Workspace -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 z-10 relative">
             
             <!-- 1. Total Sales -->
-            <div class="p-4 rounded-2xl bg-[#222630]/80 border border-zinc-800/80 flex flex-col justify-between">
-              <div class="flex items-center justify-between text-zinc-400 mb-2">
+            <div class="card-3d p-4 rounded-2xl bg-[#222630]/90 border border-white/10 border-t border-t-white/20 flex flex-col justify-between shadow-elevation-1">
+              <div class="flex items-center justify-between text-syncora-slate mb-2">
                 <span class="text-[11px] font-semibold uppercase tracking-wider">Total Sales</span>
                 <i class="fa-solid fa-sack-dollar text-xs text-emerald-400"></i>
               </div>
-              <div class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">${metrics.totalSales || '—'}</div>
-              <div class="text-[10px] text-zinc-500 mt-1">${metrics.currency || workspace.currencyCode || 'USD'} revenue</div>
+              <div class="text-xl sm:text-2xl font-heading font-extrabold text-white tracking-tight">${metrics.totalSales || '—'}</div>
+              <div class="text-[10px] text-syncora-slate mt-1 font-sans">${metrics.currency || workspace.currencyCode || 'USD'} revenue</div>
             </div>
 
             <!-- 2. Total Messages Count -->
-            <div class="p-4 rounded-2xl bg-[#222630]/80 border border-zinc-800/80 flex flex-col justify-between">
-              <div class="flex items-center justify-between text-zinc-400 mb-2">
+            <div class="card-3d p-4 rounded-2xl bg-[#222630]/90 border border-white/10 border-t border-t-white/20 flex flex-col justify-between shadow-elevation-1">
+              <div class="flex items-center justify-between text-syncora-slate mb-2">
                 <span class="text-[11px] font-semibold uppercase tracking-wider">Total Messages</span>
-                <i class="fa-solid fa-comments text-xs text-zinc-300"></i>
+                <i class="fa-solid fa-comments text-xs text-[#FF6B1A]"></i>
               </div>
-              <div class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">${metrics.messagesCount !== undefined ? metrics.messagesCount : '—'}</div>
-              <div class="text-[10px] text-zinc-500 mt-1">Processed messages</div>
+              <div class="text-xl sm:text-2xl font-heading font-extrabold text-white tracking-tight">${metrics.messagesCount !== undefined ? metrics.messagesCount : '—'}</div>
+              <div class="text-[10px] text-syncora-slate mt-1 font-sans">Processed messages</div>
             </div>
 
             <!-- 3. DM to Checkouts -->
-            <div class="p-4 rounded-2xl bg-[#222630]/80 border border-zinc-800/80 flex flex-col justify-between">
-              <div class="flex items-center justify-between text-zinc-400 mb-2">
+            <div class="card-3d p-4 rounded-2xl bg-[#222630]/90 border border-white/10 border-t border-t-white/20 flex flex-col justify-between shadow-elevation-1">
+              <div class="flex items-center justify-between text-syncora-slate mb-2">
                 <span class="text-[11px] font-semibold uppercase tracking-wider">DM-to-Checkout</span>
-                <i class="fa-solid fa-bag-shopping text-xs text-zinc-300"></i>
+                <i class="fa-solid fa-bag-shopping text-xs text-amber-400"></i>
               </div>
-              <div class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">${metrics.dmToCheckout || '—'}</div>
-              <div class="text-[10px] text-zinc-500 mt-1">Conversion rate</div>
+              <div class="text-xl sm:text-2xl font-heading font-extrabold text-white tracking-tight">${metrics.dmToCheckout || '—'}</div>
+              <div class="text-[10px] text-syncora-slate mt-1 font-sans">Conversion rate</div>
             </div>
 
             <!-- 4. Total Orders Placed -->
-            <div class="p-4 rounded-2xl bg-[#222630]/80 border border-zinc-800/80 flex flex-col justify-between">
-              <div class="flex items-center justify-between text-zinc-400 mb-2">
+            <div class="card-3d p-4 rounded-2xl bg-[#222630]/90 border border-white/10 border-t border-t-white/20 flex flex-col justify-between shadow-elevation-1">
+              <div class="flex items-center justify-between text-syncora-slate mb-2">
                 <span class="text-[11px] font-semibold uppercase tracking-wider">Orders Placed</span>
                 <i class="fa-solid fa-cart-check text-xs text-blue-400"></i>
               </div>
-              <div class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">${metrics.placedOrdersCount !== undefined ? metrics.placedOrdersCount : '—'}</div>
-              <div class="text-[10px] text-zinc-500 mt-1">Fulfilled orders</div>
+              <div class="text-xl sm:text-2xl font-heading font-extrabold text-white tracking-tight">${metrics.placedOrdersCount !== undefined ? metrics.placedOrdersCount : '—'}</div>
+              <div class="text-[10px] text-syncora-slate mt-1 font-sans">Fulfilled orders</div>
             </div>
 
           </div>
@@ -2336,20 +2329,20 @@ export class DashboardView {
         <div class="space-y-4">
           <div class="flex items-center justify-between pb-1 flex-wrap gap-3">
             <div>
-              <h2 class="text-xl font-bold text-white tracking-tight flex items-center gap-2">
+              <h2 class="text-xl font-heading font-bold text-white tracking-tight flex items-center gap-2">
                 <span>Connected Channels</span>
               </h2>
-              <p class="text-xs text-zinc-400 mt-0.5">Integrations routing conversations and checkout events for this storefront.</p>
+              <p class="text-xs text-syncora-slate mt-0.5 font-sans">Integrations routing conversations and checkout events for this storefront.</p>
             </div>
             <div class="flex items-center gap-3">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1A1D24] border border-zinc-800 text-xs text-zinc-300 font-mono">
-                <i class="fa-solid fa-circle-nodes text-xs text-zinc-400"></i>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1A1D24] border border-white/10 text-xs text-syncora-silver font-mono shadow-elevation-1">
+                <i class="fa-solid fa-circle-nodes text-xs text-[#FF6B1A]"></i>
                 <span id="workspace-channels-count-text">${channelsList.length} ${channelsList.length === 1 ? 'Channel' : 'Channels'}</span>
               </span>
               <button 
                 type="button" 
                 id="btn-create-channel"
-                class="inline-flex items-center gap-2 bg-white hover:bg-zinc-200 text-black px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition transform hover:scale-[1.02] shadow-sm cursor-pointer"
+                class="inline-flex items-center gap-2 bg-[#FF6B1A] hover:bg-[#E55A0E] text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-orange-glow-sm hover:shadow-orange-glow active:scale-[0.98] cursor-pointer"
                 data-workspace-id="${workspace.id}"
               >
                 <i class="fa-solid fa-plus text-xs"></i>
@@ -2391,6 +2384,10 @@ export class DashboardView {
         }
       });
     });
+
+    try {
+      init3DEffects();
+    } catch (_) {}
   }
 
   _formatDate(dateStr) {
@@ -2418,31 +2415,31 @@ export class DashboardView {
 
     // 1. Dynamic Breadcrumbs In Top Header: Workspaces / [Workspace Name] / Edit Workspace
     this.renderHeaderBreadcrumbs([
-      { label: 'Workspaces', target: 'workspaces', action: 'workspaces', icon: '<i class="fa-solid fa-layer-group text-xs text-zinc-400"></i>' },
+      { label: 'Workspaces', target: 'workspaces', action: 'workspaces', icon: '<i class="fa-solid fa-layer-group text-xs text-syncora-slate"></i>' },
       { label: workspace.name || `Workspace #${workspace.id}`, target: 'workspace-detail', action: 'workspace-detail', workspaceId: workspace.id },
-      { label: 'Edit Workspace', icon: '<i class="fa-solid fa-pen-to-square text-xs text-zinc-400"></i>' }
+      { label: 'Edit Workspace', icon: '<i class="fa-solid fa-pen-to-square text-xs text-syncora-slate"></i>' }
     ]);
 
-    // 2. Edit Workspace Form View following UiUxInspiration/workspaces.html
+    // 2. Edit Workspace Form View (Static card container - no mouse tilt)
     this.workspaceDetailContent.innerHTML = `
       <div class="space-y-8 animate-in fade-in duration-200">
         <div class="max-w-3xl">
-          <div class="bento-card rounded-3xl overflow-hidden border border-zinc-800 shadow-2xl">
+          <div class="bg-[#1A1D24]/95 border border-white/10 border-t border-t-white/20 rounded-3xl overflow-hidden shadow-elevation-2 backdrop-blur-sm">
             
             <!-- Header -->
-            <div class="p-6 sm:p-8 border-b border-zinc-800 bg-[#222630] flex items-center justify-between gap-4">
+            <div class="p-6 sm:p-8 border-b border-white/10 bg-[#222630] flex items-center justify-between gap-4">
               <div class="flex items-center gap-4">
-                <div class="w-12 h-12 bg-zinc-800 rounded-xl flex items-center justify-center border border-zinc-700 text-white font-bold text-lg shadow-inner shrink-0">
+                <div class="w-12 h-12 bg-[#1A1D24] rounded-2xl flex items-center justify-center border border-white/10 text-white font-heading font-bold text-lg shadow-inner shrink-0">
                   ${this._getInitials(workspace.name)}
                 </div>
                 <div>
-                  <h2 class="text-xl font-bold text-white tracking-tight flex items-center gap-2">
+                  <h2 class="text-xl font-heading font-bold text-white tracking-tight flex items-center gap-2">
                     <span>Edit Workspace</span>
-                    <span class="text-xs px-2.5 py-0.5 rounded-full border border-zinc-700 bg-zinc-800 text-zinc-400 font-mono">
+                    <span class="text-xs px-2.5 py-0.5 rounded-full border border-white/10 bg-[#1A1D24] text-syncora-silver font-mono">
                       ID #${workspace.id}
                     </span>
                   </h2>
-                  <p class="text-xs text-zinc-400 mt-0.5">Update storefront metadata, service type model, and manage integrations.</p>
+                  <p class="text-xs text-syncora-slate mt-0.5 font-sans">Update storefront metadata, service type model, and manage integrations.</p>
                 </div>
               </div>
             </div>
@@ -2452,7 +2449,7 @@ export class DashboardView {
               
               <!-- Workspace Name -->
               <div>
-                <label for="edit-page-ws-name" class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-2">
+                <label for="edit-page-ws-name" class="block text-xs font-semibold text-syncora-silver uppercase tracking-wider mb-2 font-sans">
                   Workspace Name
                 </label>
                 <input 
@@ -2461,33 +2458,33 @@ export class DashboardView {
                   value="${this._escape(workspace.name || '')}" 
                   required 
                   placeholder="e.g. Syncora Store"
-                  class="w-full bg-[#222630] border border-zinc-700 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 rounded-xl px-4 py-2.5 text-sm text-white font-medium transition"
+                  class="w-full bg-[#222630] border border-white/10 focus:border-[#FF6B1A] focus:ring-1 focus:ring-[#FF6B1A] rounded-xl px-4 py-2.5 text-sm text-white font-medium transition shadow-inner font-sans"
                 />
               </div>
 
               <!-- Service Type Dropdown Menu (2 options) -->
               <div>
-                <label for="edit-page-ws-service-type" class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-2">
+                <label for="edit-page-ws-service-type" class="block text-xs font-semibold text-syncora-silver uppercase tracking-wider mb-2 font-sans">
                   Service Type
                 </label>
                 <div class="relative">
                   <select 
                     id="edit-page-ws-service-type" 
-                    class="w-full appearance-none bg-[#222630] border border-zinc-700 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 rounded-xl px-4 py-2.5 text-sm text-white font-medium transition pr-10 cursor-pointer"
+                    class="w-full appearance-none bg-[#222630] border border-white/10 focus:border-[#FF6B1A] focus:ring-1 focus:ring-[#FF6B1A] rounded-xl px-4 py-2.5 text-sm text-white font-medium transition pr-10 cursor-pointer shadow-inner font-sans"
                   >
                     <option value="product_based" ${workspace.serviceType === 'product_based' ? 'selected' : ''}>1- product_based (Product Based E-Commerce)</option>
                     <option value="service_based" ${workspace.serviceType === 'service_based' ? 'selected' : ''}>2- service_based (Service & Consultation Based)</option>
                   </select>
-                  <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-zinc-400">
+                  <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-syncora-slate">
                     <i class="fa-solid fa-chevron-down text-xs"></i>
                   </div>
                 </div>
-                <p class="text-[11px] text-zinc-500 mt-1.5">Select whether this storefront processes product SKU checkouts or booking services.</p>
+                <p class="text-[11px] text-syncora-slate mt-1.5 font-sans">Select whether this storefront processes product SKU checkouts or booking services.</p>
               </div>
 
               <!-- Currency Code -->
               <div>
-                <label for="edit-page-ws-currency" class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-2">
+                <label for="edit-page-ws-currency" class="block text-xs font-semibold text-syncora-silver uppercase tracking-wider mb-2 font-sans">
                   Currency Code
                 </label>
                 <input 
@@ -2497,14 +2494,14 @@ export class DashboardView {
                   maxlength="5" 
                   required 
                   placeholder="USD"
-                  class="w-full bg-[#222630] border border-zinc-700 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 rounded-xl px-4 py-2.5 text-sm text-white font-mono uppercase transition"
+                  class="w-full bg-[#222630] border border-white/10 focus:border-[#FF6B1A] focus:ring-1 focus:ring-[#FF6B1A] rounded-xl px-4 py-2.5 text-sm text-white font-mono uppercase transition shadow-inner"
                 />
-                <p class="text-[11px] text-zinc-500 mt-1.5">The ISO currency code for orders and checkouts (e.g. USD, EUR, GBP).</p>
+                <p class="text-[11px] text-syncora-slate mt-1.5 font-sans">The ISO currency code for orders and checkouts (e.g. USD, EUR, GBP).</p>
               </div>
 
               <!-- Meta App ID -->
               <div>
-                <label for="edit-page-ws-meta-appid" class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-2">
+                <label for="edit-page-ws-meta-appid" class="block text-xs font-semibold text-syncora-silver uppercase tracking-wider mb-2 font-sans">
                   Meta App ID
                 </label>
                 <input 
@@ -2512,14 +2509,14 @@ export class DashboardView {
                   id="edit-page-ws-meta-appid" 
                   value="${this._escape(workspace.metaAppId || '')}" 
                   placeholder="e.g. 1029384756"
-                  class="w-full bg-[#222630] border border-zinc-700 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 rounded-xl px-4 py-2.5 text-sm text-white font-mono transition"
+                  class="w-full bg-[#222630] border border-white/10 focus:border-[#FF6B1A] focus:ring-1 focus:ring-[#FF6B1A] rounded-xl px-4 py-2.5 text-sm text-white font-mono transition shadow-inner"
                 />
-                <p class="text-[11px] text-zinc-500 mt-1.5">Enter the Meta App ID associated with this workspace's integrations.</p>
+                <p class="text-[11px] text-syncora-slate mt-1.5 font-sans">Enter the Meta App ID associated with this workspace's integrations.</p>
               </div>
 
               <!-- Meta App Secret -->
               <div>
-                <label for="edit-page-ws-meta-appsecret" class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-2">
+                <label for="edit-page-ws-meta-appsecret" class="block text-xs font-semibold text-syncora-silver uppercase tracking-wider mb-2 font-sans">
                   Meta App Secret
                 </label>
                 <input 
@@ -2527,35 +2524,35 @@ export class DashboardView {
                   id="edit-page-ws-meta-appsecret" 
                   value="${this._escape(workspace.metaAppSecret || '')}" 
                   placeholder="e.g. 5f4dcc3b5aa765d61d8327deb882cf99"
-                  class="w-full bg-[#222630] border border-zinc-700 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 rounded-xl px-4 py-2.5 text-sm text-white font-mono transition"
+                  class="w-full bg-[#222630] border border-white/10 focus:border-[#FF6B1A] focus:ring-1 focus:ring-[#FF6B1A] rounded-xl px-4 py-2.5 text-sm text-white font-mono transition shadow-inner"
                 />
-                <p class="text-[11px] text-zinc-500 mt-1.5">Enter the Meta App Secret. This is required for secure Webhook integration.</p>
+                <p class="text-[11px] text-syncora-slate mt-1.5 font-sans">Enter the Meta App Secret. This is required for secure Webhook integration.</p>
               </div>
 
               <!-- Connected Channels Section (Delete Channel) -->
-              <div class="pt-4 border-t border-zinc-800">
+              <div class="pt-4 border-t border-white/10">
                 <div class="flex items-center justify-between mb-3">
-                  <label class="text-xs font-semibold text-zinc-300 uppercase tracking-wider">
+                  <label class="text-xs font-semibold text-syncora-silver uppercase tracking-wider font-sans">
                     Connected Channels (<span id="edit-page-channels-count">${channelsList.length}</span>)
                   </label>
-                  <span class="text-[11px] text-zinc-500">Manage integrations linked to this workspace</span>
+                  <span class="text-[11px] text-syncora-slate font-sans">Manage integrations linked to this workspace</span>
                 </div>
 
                 <div id="edit-page-channels-list" class="space-y-2.5">
                   ${channelsList.length > 0 ? channelsList.map(c => `
-                    <div class="flex items-center justify-between p-3 rounded-2xl bg-[#222630] border border-zinc-800 text-xs" id="channel-row-${c.id}">
+                    <div class="flex items-center justify-between p-3 rounded-2xl bg-[#222630] border border-white/10 text-xs" id="channel-row-${c.id}">
                       <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-9 h-9 rounded-xl bg-zinc-800 flex items-center justify-center shrink-0">
+                        <div class="w-9 h-9 rounded-xl bg-[#1A1D24] border border-white/10 flex items-center justify-center shrink-0 text-[#FF6B1A]">
                           ${this._getChannelIcon(c.platform || c.channel)}
                         </div>
                         <div>
-                          <div class="font-semibold text-white capitalize">${this._escape(c.platform || c.channel || 'channel')} Channel</div>
-                          <div class="text-zinc-500 font-mono text-[11px]">ID: #${c.id} ${c.metaPageId ? `· Meta: ${this._escape(c.metaPageId)}` : ''}</div>
+                          <div class="font-heading font-semibold text-white capitalize">${this._escape(c.platform || c.channel || 'channel')} Channel</div>
+                          <div class="text-syncora-slate font-mono text-[11px]">ID: #${c.id} ${c.metaPageId ? `· Meta: ${this._escape(c.metaPageId)}` : ''}</div>
                         </div>
                       </div>
                       <button 
                         type="button" 
-                        class="delete-channel-page-btn inline-flex items-center gap-1.5 text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 px-3 py-1.5 rounded-xl border border-rose-500/20 text-xs font-medium transition cursor-pointer"
+                        class="delete-channel-page-btn inline-flex items-center gap-1.5 text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 px-3 py-1.5 rounded-xl border border-rose-500/20 text-xs font-medium transition-all active:scale-[0.98] cursor-pointer"
                         data-channel-id="${c.id}"
                         data-platform="${this._escape(c.platform || c.channel || 'channel')}"
                       >
@@ -2563,7 +2560,7 @@ export class DashboardView {
                         <span>Delete</span>
                       </button>
                     </div>
-                  `).join('') : '<p class="text-xs text-zinc-500 italic p-3 rounded-xl bg-[#222630] border border-zinc-800">No channels linked to this workspace.</p>'}
+                  `).join('') : '<p class="text-xs text-syncora-slate italic p-3 rounded-xl bg-[#222630] border border-white/10 font-sans">No channels linked to this workspace.</p>'}
                 </div>
               </div>
 
@@ -2571,11 +2568,11 @@ export class DashboardView {
               <div id="edit-workspace-page-error" class="hidden p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs font-medium"></div>
 
               <!-- Form Actions -->
-              <div class="pt-4 border-t border-zinc-800 flex items-center justify-between">
+              <div class="pt-4 border-t border-white/10 flex items-center justify-between">
                 <button 
                   type="button" 
                   id="cancel-edit-page-btn" 
-                  class="px-4 py-2.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white transition cursor-pointer flex items-center gap-2"
+                  class="px-4 py-2.5 rounded-xl text-xs font-semibold text-syncora-slate hover:text-white transition cursor-pointer flex items-center gap-2 font-sans"
                 >
                   <i class="fa-solid fa-arrow-left text-xs"></i>
                   <span>Back to Workspace</span>
@@ -2583,10 +2580,10 @@ export class DashboardView {
                 <button 
                   type="submit" 
                   id="save-edit-page-btn" 
-                  class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-zinc-700 bg-zinc-800 text-zinc-500 opacity-40 cursor-not-allowed"
+                  class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-white/10 bg-[#222630] text-syncora-slate opacity-40 cursor-not-allowed"
                   disabled
                 >
-                  <span id="save-page-spinner" class="hidden w-3.5 h-3.5 border-2 border-black border-t-transparent rounded-full animate-spin"></span>
+                  <span id="save-page-spinner" class="hidden w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
                   <span>Save Changes</span>
                 </button>
               </div>
@@ -2640,10 +2637,10 @@ export class DashboardView {
 
         if (hasChanged) {
           saveBtn.disabled = false;
-          saveBtn.className = "inline-flex items-center gap-2 bg-white hover:bg-zinc-200 text-black px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition transform hover:scale-[1.02] shadow-sm cursor-pointer border border-white";
+          saveBtn.className = "inline-flex items-center gap-2 bg-[#FF6B1A] hover:bg-[#E55A0E] text-white px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-orange-glow-sm hover:shadow-orange-glow active:scale-[0.98] cursor-pointer";
         } else {
           saveBtn.disabled = true;
-          saveBtn.className = "inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-zinc-700 bg-zinc-800 text-zinc-500 opacity-40 cursor-not-allowed";
+          saveBtn.className = "inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-white/10 bg-[#222630] text-syncora-slate opacity-40 cursor-not-allowed";
         }
       };
 
@@ -2738,44 +2735,44 @@ export class DashboardView {
 
     this.modalContainer.innerHTML = `
       <div id="delete-channel-modal-backdrop" class="fixed inset-0 bg-black/75 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
-        <div class="bento-card w-full max-w-md rounded-3xl p-6 sm:p-8 relative overflow-hidden border border-rose-500/20 shadow-2xl animate-in zoom-in-95 duration-200">
+        <div class="bg-[#1A1D24] border border-white/10 border-t border-t-white/20 w-full max-w-md rounded-3xl p-6 sm:p-8 relative overflow-hidden shadow-elevation-3 modal-scale-in">
           
           <!-- Ambient Glow Accent -->
           <div class="absolute -top-20 -right-20 w-44 h-44 bg-rose-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
           <!-- Danger Header Icon -->
-          <div class="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 mb-4 shadow-inner">
-            <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+          <div class="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 mb-4 shadow-inner text-xl">
+            <i class="fa-solid fa-triangle-exclamation"></i>
           </div>
 
           <!-- Title & Prompt -->
-          <h3 class="text-lg sm:text-xl font-bold text-white tracking-tight mb-2">
+          <h3 class="text-lg sm:text-xl font-heading font-bold text-white tracking-tight mb-2">
             Delete Channel?
           </h3>
-          <p class="text-xs sm:text-sm text-zinc-400 mb-5 leading-relaxed">
+          <p class="text-xs sm:text-sm text-syncora-slate mb-5 leading-relaxed font-sans">
             Are you sure you want to delete this channel? Active conversation webhooks will be disconnected.
           </p>
 
           <!-- Channel & Workspace Metadata Callout Card -->
-          <div class="bg-[#222630] border border-zinc-800 rounded-2xl p-4 space-y-2.5 mb-6 text-xs">
-            <div class="flex items-center justify-between pb-2 border-b border-zinc-800/80">
-              <span class="text-zinc-500 font-medium">Channel</span>
-              <span class="text-white font-semibold flex items-center gap-1.5 capitalize">
+          <div class="bg-[#222630] border border-white/10 rounded-2xl p-4 space-y-2.5 mb-6 text-xs">
+            <div class="flex items-center justify-between pb-2 border-b border-white/10">
+              <span class="text-syncora-slate font-medium font-sans">Channel</span>
+              <span class="text-white font-semibold flex items-center gap-1.5 capitalize font-sans">
                 ${this._getChannelIcon(chPlatform)}
                 <span>${this._escape(chPlatform)}</span>
               </span>
             </div>
-            <div class="flex items-center justify-between pb-2 border-b border-zinc-800/80">
-              <span class="text-zinc-500 font-medium">Workspace</span>
-              <span class="text-white font-semibold flex items-center gap-1.5">
-                <i class="fa-solid fa-briefcase text-xs text-zinc-400"></i>
+            <div class="flex items-center justify-between pb-2 border-b border-white/10">
+              <span class="text-syncora-slate font-medium font-sans">Workspace</span>
+              <span class="text-white font-semibold flex items-center gap-1.5 font-sans">
+                <i class="fa-solid fa-briefcase text-xs text-syncora-slate"></i>
                 <span class="truncate max-w-[200px]">${this._escape(wsName)}</span>
               </span>
             </div>
             <div class="flex items-center justify-between">
-              <span class="text-zinc-500 font-medium">Meta Page ID</span>
-              <span class="font-mono text-zinc-300 font-semibold flex items-center gap-1">
-                <i class="fa-solid fa-hashtag text-[11px] text-zinc-500"></i>
+              <span class="text-syncora-slate font-medium font-sans">Meta Page ID</span>
+              <span class="font-mono text-syncora-silver font-semibold flex items-center gap-1">
+                <i class="fa-solid fa-hashtag text-[11px] text-syncora-slate"></i>
                 <span>${this._escape(pageId)}</span>
               </span>
             </div>
@@ -2784,19 +2781,19 @@ export class DashboardView {
           <!-- Error Feedback Container -->
           <div id="modal-delete-channel-error" class="hidden mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-400 font-medium"></div>
 
-          <!-- Actions: Cancel and Yes -->
+          <!-- Actions: Cancel and Yes (Destructive action kept in red/rose per UX guidelines) -->
           <div class="flex items-center justify-end gap-3 pt-2">
             <button 
               type="button" 
               id="modal-cancel-delete-channel-btn" 
-              class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition cursor-pointer"
+              class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#222630] hover:bg-[#2A2E3B] text-syncora-silver border border-white/10 transition cursor-pointer font-sans"
             >
               Cancel
             </button>
             <button 
               type="button" 
               id="modal-confirm-delete-channel-btn" 
-              class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-rose-950/40"
+              class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-rose-950/40 active:scale-[0.98]"
             >
               <i class="fa-solid fa-trash-can text-xs"></i>
               <span>Yes</span>

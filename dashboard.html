@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard | Xynex AI Command Center</title>
+  <title>Dashboard | SYNCORA Operations Platform</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="./assets/images/syncora_icon_transparent.png">
+  <link rel="apple-touch-icon" href="./assets/images/syncora_icon_transparent.png">
   
   <!-- Tailwind CSS & Configuration -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -15,10 +19,10 @@
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
   
-  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <!-- Google Fonts: Inter, Sora & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
   <!-- Clerk Vanilla JS SDK -->
   <script>
@@ -32,13 +36,13 @@
     type="text/javascript">
   </script>
 </head>
-<body class="min-h-screen flex antialiased overflow-x-hidden bg-[#09090b] text-[#f4f4f5]">
+<body class="min-h-screen flex antialiased overflow-x-hidden bg-[#0E1015] text-[#FFFFFF]">
 
   <!-- MOBILE SIDEBAR BACKDROP -->
   <div id="sidebar-backdrop" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden lg:hidden"></div>
 
   <!-- WORKSPACE SWITCHING SPINNER OVERLAY -->
-  <div id="page-loading-overlay" class="fixed inset-0 bg-[#09090b]/80 backdrop-blur-md z-50 flex flex-col items-center justify-center gap-4 transition-all duration-300 hidden">
+  <div id="page-loading-overlay" class="fixed inset-0 bg-[#0E1015]/80 backdrop-blur-md z-50 flex flex-col items-center justify-center gap-4 transition-all duration-300 hidden">
     <div class="relative flex items-center justify-center">
       <div class="w-14 h-14 rounded-full border-2 border-zinc-800 border-t-white animate-spin"></div>
       <div class="absolute w-2.5 h-2.5 bg-white rounded-full animate-pulse"></div>
@@ -50,28 +54,22 @@
   </div>
 
   <!-- LEFT-HAND VERTICAL SIDEBAR -->
-  <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-[#111114] border-r border-[#27272a] flex flex-col justify-between p-6 -translate-x-full lg:translate-x-0 transition-transform duration-300">
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-[#1A1D24] border-r border-[#222630] flex flex-col justify-between p-6 -translate-x-full lg:translate-x-0 transition-transform duration-300">
     <div>
       <!-- Brand & Status -->
-      <div class="flex items-center justify-between pb-6 border-b border-zinc-800">
-        <a href="index.html" class="flex flex-col group">
-          <div class="flex items-center gap-2.5">
-            <div class="w-6 h-6 bg-white rounded-md flex items-center justify-center transition-colors shrink-0">
-              <div class="w-2.5 h-2.5 bg-black rounded-full animate-pulse"></div>
-            </div>
-            <span class="font-bold text-lg tracking-tight text-white leading-tight">Xynex</span>
-          </div>
-          <div class="text-[10px] text-zinc-400 font-medium tracking-wide mt-1">Dashboard</div>
+      <div class="flex items-center justify-between pb-6 border-b border-[#222630]">
+        <a href="index.html" class="flex items-center group py-0.5">
+          <img src="syncora_logo_original.png" alt="SYNCORA" class="h-9 w-auto max-w-[200px] object-contain transition-transform group-hover:scale-[1.02] duration-200">
         </a>
 
         <!-- Mobile close button -->
-        <button id="close-sidebar-btn" class="lg:hidden text-zinc-400 hover:text-white p-1">
+        <button id="close-sidebar-btn" class="lg:hidden text-syncora-slate hover:text-white p-1">
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
 
       <!-- Live Meta API Tag -->
-      <div class="mt-4 px-3 py-2 rounded-xl bg-[#0d0d10] border border-zinc-800/80 flex items-center justify-between">
+      <div class="mt-4 px-3 py-2 rounded-xl bg-[#222630] border border-zinc-800/80 flex items-center justify-between">
         <div class="flex items-center gap-2 text-xs font-medium text-zinc-300">
           <span class="relative flex h-2 w-2">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -84,59 +82,26 @@
 
       <!-- Navigation Links -->
       <nav class="mt-8 space-y-1.5">
-        <div class="px-3 pb-2 text-[11px] font-bold uppercase tracking-wider text-zinc-500">Navigation</div>
+        <div class="px-3 pb-2 text-[11px] font-bold uppercase tracking-wider text-syncora-slate">Navigation</div>
         
-        <a href="#overview" class="sidebar-link active flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-semibold text-white">
+        <a href="#overview" class="sidebar-link active flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold">
           <div class="flex items-center gap-3">
-            <i class="fa-solid fa-chart-pie w-4 text-zinc-400"></i>
-            <span>Overview</span>
+            <i class="fa-solid fa-house w-4 text-white"></i>
+            <span>Dashboard</span>
           </div>
-          <span class="text-[10px] font-bold bg-white text-black px-1.5 py-0.5 rounded">Active</span>
         </a>
 
-        <a href="#conversations" class="sidebar-link flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-medium text-zinc-400 hover:text-white">
+        <a href="#conversations" class="sidebar-link flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-syncora-slate hover:text-white">
           <div class="flex items-center gap-3">
-            <i class="fa-solid fa-comments w-4 text-zinc-400"></i>
-            <span>Conversations</span>
+            <i class="fa-solid fa-comments w-4 text-syncora-slate"></i>
+            <span>Messages</span>
           </div>
-          <span class="text-[10px] font-bold bg-zinc-800 text-zinc-400 px-1.5 py-0.5 rounded-full border border-zinc-700">Inbox</span>
+          <span class="text-[10px] font-bold bg-[#222630] text-syncora-slate px-2 py-0.5 rounded-full border border-[#2A2E3B]">Inbox</span>
         </a>
 
-        <a href="#users" class="sidebar-link flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-medium text-zinc-400 hover:text-white">
+        <a href="#channels" class="sidebar-link flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-syncora-slate hover:text-white">
           <div class="flex items-center gap-3">
-            <i class="fa-solid fa-user w-4 text-zinc-400"></i>
-            <span>Users</span>
-          </div>
-          <!-- <span class="text-xs bg-zinc-800 px-2 py-0.5 rounded-full text-zinc-300 font-semibold border border-zinc-700">3 Online</span> -->
-        </a>
-
-        <a href="#workspaces" class="sidebar-link flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-medium text-zinc-400 hover:text-white">
-          <div class="flex items-center gap-3">
-            <i class="fa-solid fa-briefcase w-4 text-zinc-400"></i>
-            <span>Workspaces</span>
-          </div>
-          <!-- <span class="text-xs bg-zinc-800 px-2 py-0.5 rounded-full text-zinc-400 font-medium border border-zinc-700">Explore</span> -->
-        </a>
-
-        <a href="#products" class="sidebar-link flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-medium text-zinc-400 hover:text-white">
-          <div class="flex items-center gap-3">
-            <i class="fa-solid fa-boxes-stacked w-4 text-zinc-400"></i>
-            <span>Products</span>
-          </div>
-          <span class="text-[10px] font-bold bg-zinc-800 text-zinc-400 px-1.5 py-0.5 rounded-full border border-zinc-700">Catalog</span>
-        </a>
-
-        <a href="#integrations" class="sidebar-link flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-medium text-zinc-400 hover:text-white">
-          <div class="flex items-center gap-3">
-            <i class="fa-solid fa-plug-circle-bolt w-4 text-zinc-400"></i>
-            <span>Integrations</span>
-          </div>
-          <span class="text-xs text-emerald-400 font-medium">Syncing</span>
-        </a>
-
-        <a href="#channels" class="sidebar-link flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-medium text-zinc-400 hover:text-white">
-          <div class="flex items-center gap-3">
-            <i class="fa-brands fa-meta w-4 text-zinc-400"></i>
+            <i class="fa-brands fa-meta w-4 text-syncora-slate"></i>
             <span>Channels & Meta</span>
           </div>
           <span class="flex items-center gap-1.5">
@@ -144,13 +109,36 @@
           </span>
         </a>
 
-        <a href="#analytics" class="sidebar-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-medium text-zinc-400 hover:text-white">
-          <i class="fa-solid fa-chart-line w-4 text-zinc-400"></i>
-          <span>Analytics & Logs</span>
+        <a href="#products" class="sidebar-link flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-syncora-slate hover:text-white">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-cart-shopping w-4 text-syncora-slate"></i>
+            <span>Orders & Products</span>
+          </div>
+          <span class="text-[10px] font-bold bg-[#222630] text-syncora-slate px-2 py-0.5 rounded-full border border-[#2A2E3B]">Catalog</span>
         </a>
 
-        <a href="#settings" class="sidebar-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-medium text-zinc-400 hover:text-white">
-          <i class="fa-solid fa-sliders w-4 text-zinc-400"></i>
+        <a href="#workspaces" class="sidebar-link flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-syncora-slate hover:text-white">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-briefcase w-4 text-syncora-slate"></i>
+            <span>Workspaces</span>
+          </div>
+        </a>
+
+        <a href="#integrations" class="sidebar-link flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-syncora-slate hover:text-white">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-truck-fast w-4 text-syncora-slate"></i>
+            <span>Delivery & Fulfillment</span>
+          </div>
+          <span class="text-[10px] text-emerald-400 font-semibold bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">Syncing</span>
+        </a>
+
+        <a href="#analytics" class="sidebar-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-syncora-slate hover:text-white">
+          <i class="fa-solid fa-chart-line w-4 text-syncora-slate"></i>
+          <span>Sales & Reports</span>
+        </a>
+
+        <a href="#settings" class="sidebar-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-syncora-slate hover:text-white">
+          <i class="fa-solid fa-sliders w-4 text-syncora-slate"></i>
           <span>Settings</span>
         </a>
       </nav>
@@ -161,7 +149,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-600 via-pink-600 to-amber-500 p-0.5 shadow-md">
-            <div class="w-full h-full bg-[#111114] rounded-[10px] flex items-center justify-center font-bold text-xs text-white">
+            <div class="w-full h-full bg-[#1A1D24] rounded-[10px] flex items-center justify-center font-bold text-xs text-white">
               SJ
             </div>
           </div>
@@ -183,7 +171,7 @@
   <div class="flex-1 lg:pl-72 flex flex-col min-w-0">
 
     <!-- TOP NAVBAR -->
-    <header class="sticky top-0 z-30 bg-[#09090b]/80 backdrop-blur-xl border-b border-[#27272a] px-6 py-4 flex items-center justify-between">
+    <header class="sticky top-0 z-30 bg-[#0E1015]/80 backdrop-blur-xl border-b border-[#222630] px-6 py-4 flex items-center justify-between">
       <div class="flex items-center gap-4">
         <!-- Mobile Sidebar Toggle -->
         <button id="open-sidebar-btn" type="button" aria-label="Open sidebar" class="lg:hidden text-zinc-400 hover:text-white p-2 rounded-lg border border-zinc-800 bg-zinc-900">
@@ -197,7 +185,7 @@
             <button 
               type="button" 
               id="workspaces-dropdown-btn" 
-              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#111114] border border-zinc-800 hover:border-zinc-700 text-xs sm:text-sm font-semibold text-white shadow-sm transition cursor-pointer"
+              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#1A1D24] border border-zinc-800 hover:border-zinc-700 text-xs sm:text-sm font-semibold text-white shadow-sm transition cursor-pointer"
             >
               <span id="selected-workspace-icon"><i class="fa-solid fa-layer-group text-zinc-300"></i></span>
               <span id="selected-workspace-name" class="truncate max-w-[130px] sm:max-w-[180px]">All Workspaces</span>
@@ -207,7 +195,7 @@
             <!-- Workspaces Dropdown Menu Popover -->
             <div 
               id="workspaces-dropdown-menu" 
-              class="hidden absolute left-0 mt-2 w-60 sm:w-72 rounded-2xl bg-[#111114] border border-zinc-800 shadow-2xl p-1.5 z-50 backdrop-blur-xl"
+              class="hidden absolute left-0 mt-2 w-60 sm:w-72 rounded-2xl bg-[#1A1D24] border border-zinc-800 shadow-2xl p-1.5 z-50 backdrop-blur-xl"
             >
               <div id="workspaces-dropdown-list" class="max-h-60 overflow-y-auto no-scrollbar space-y-1">
                 <div class="px-3 py-2 text-xs text-zinc-500">Loading workspaces...</div>
@@ -217,29 +205,41 @@
         </div>
 
         <!-- Dynamic Header Breadcrumbs (Visible on all tabs EXCEPT Overview) -->
-        <nav id="navbar-breadcrumbs-container" aria-label="Breadcrumb" class="hidden items-center gap-2 text-xs sm:text-sm font-medium text-zinc-400">
+        <nav id="navbar-breadcrumbs-container" aria-label="Breadcrumb" class="hidden items-center gap-2 text-xs sm:text-sm font-medium text-syncora-slate">
           <!-- Injected dynamically by DashboardView -->
         </nav>
       </div>
 
+      <!-- Center Search Bar (From Brand Identity Guidelines Mockup) -->
+      <div class="hidden md:flex items-center flex-1 max-w-md mx-6">
+        <div class="relative w-full">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-syncora-slate text-xs"></i>
+          <input 
+            type="text" 
+            placeholder="Search anything..." 
+            class="w-full bg-[#1A1D24] text-white placeholder-syncora-slate text-xs rounded-xl pl-9 pr-4 py-2 border border-[#222630] focus:outline-none focus:border-syncora-orange/60 focus:ring-1 focus:ring-syncora-orange/40 transition"
+          >
+        </div>
+      </div>
+
       <!-- Right Header Actions -->
       <div class="flex items-center gap-3">
+        <!-- Notification Bell -->
+        <button type="button" aria-label="Notifications" class="w-8 h-8 rounded-full bg-[#1A1D24] border border-[#222630] flex items-center justify-center text-syncora-slate hover:text-white transition relative">
+          <i class="fa-regular fa-bell text-xs"></i>
+          <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-syncora-orange ring-2 ring-[#1A1D24]"></span>
+        </button>
+
         <!-- Latency Badge -->
-        <div class="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#111114] border border-zinc-800 text-xs text-zinc-300">
-          <i class="fa-solid fa-bolt text-amber-400 text-[11px]"></i>
-          <span>0.82s LLM Latency</span>
+        <div class="hidden lg:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#1A1D24] border border-[#222630] text-xs text-syncora-slate">
+          <i class="fa-solid fa-bolt text-syncora-orange text-[11px]"></i>
+          <span class="text-zinc-300">0.82s LLM Latency</span>
         </div>
 
-        <!-- Deploy Bot Primary Action -->
-        <!-- <button type="button" class="inline-flex items-center gap-2 bg-white hover:bg-zinc-200 text-black px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition transform hover:scale-[1.02] shadow-sm">
-          <i class="fa-solid fa-plus text-xs"></i>
-          <span class="hidden sm:inline">Deploy Bot</span>
-          <span class="sm:hidden">Deploy</span>
-        </button> -->
-
         <!-- Clerk User Button -->
-        <div id="user-button" class="ml-1 w-8 h-8 flex items-center justify-center rounded-full bg-zinc-800 border border-zinc-700">
-          <!-- <i class="fa-regular fa-user text-xs text-zinc-400"></i> -->
+        <div id="user-button" class="ml-1 w-8 h-8 flex items-center justify-center rounded-full bg-[#222630] border border-[#2A2E3B] text-white font-bold text-xs">
+          <!-- Fallback user avatar "M" matching mockup if Clerk not yet initialized -->
+          <span>M</span>
         </div>
       </div>
     </header>
@@ -253,90 +253,261 @@
       <!-- DASHBOARD TITLE & TIMEFRAME HEADER -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-            Dashboard Engine
+          <h1 class="text-2xl sm:text-3xl font-heading font-extrabold tracking-tight text-white">
+            Sales & Operations Overview
           </h1>
-          <p class="text-xs sm:text-sm text-zinc-400 mt-1">
-            Real-time telemetry and conversation analytics for automated sales.
+          <p class="text-xs sm:text-sm text-syncora-slate mt-1">
+            Your Business. All in One Place. Connect. Manage. Grow.
           </p>
         </div>
 
         <!-- Filter Pill -->
-        <div class="inline-flex items-center self-start sm:self-auto gap-1 bg-[#111114] p-1 rounded-xl border border-zinc-800 text-xs text-zinc-400 font-medium">
-          <button class="timeframe-btn px-3 py-1 rounded-lg text-white font-semibold bg-zinc-800 shadow-sm">30 Days</button>
-          <button class="timeframe-btn px-3 py-1 rounded-lg hover:text-white transition">7 Days</button>
-          <button class="timeframe-btn px-3 py-1 rounded-lg hover:text-white transition">24h</button>
+        <div class="inline-flex items-center self-start sm:self-auto gap-1 bg-[#1A1D24] p-1 rounded-xl border border-[#222630] text-xs text-syncora-slate font-medium">
+          <button class="timeframe-btn px-3.5 py-1.5 rounded-lg text-white font-semibold bg-[#222630] border border-[#2A2E3B] shadow-sm">Last 30 Days</button>
+          <button class="timeframe-btn px-3 py-1.5 rounded-lg hover:text-white transition">7 Days</button>
+          <button class="timeframe-btn px-3 py-1.5 rounded-lg hover:text-white transition">24h</button>
         </div>
       </div>
 
-      <!-- BENTO GRID SECTION: 4 KEY STATS CARDS -->
+      <!-- KEY STATS CARDS (4 BENTO CARDS MATCHING BRAND IDENTITY MOCKUP) -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         
-        <!-- Metric Card 1: Channels -->
-        <div id="card-metric-channels" class="bento-card rounded-2xl p-6 relative overflow-hidden group transition duration-300">
-          <div class="flex items-center justify-between text-zinc-400 mb-4">
-            <span class="text-xs font-semibold uppercase tracking-wider">Channels</span>
-            <div id="icon-metric-channels" class="w-8 h-8 rounded-lg bg-zinc-800/80 border border-zinc-700/60 flex items-center justify-center text-white transition">
-              <i class="fa-solid fa-circle-nodes text-xs"></i>
-            </div>
-          </div>
-          <div id="metric-channels-count" class="text-3xl font-extrabold text-white tracking-tight mb-2">—</div>
-          <div class="flex items-center gap-2 text-xs">
-            <span id="metric-channels-percentage" class="text-zinc-500 font-medium flex items-center gap-1">
-              Syncing status...
-            </span>
-            <span id="metric-channels-subtext" class="text-zinc-600">· API query</span>
-          </div>
-        </div>
-
-        <!-- Metric Card 2: Messages Processed -->
-        <div id="card-metric-messages" class="bento-card rounded-2xl p-6 relative overflow-hidden group transition duration-300">
-          <div class="flex items-center justify-between text-zinc-400 mb-4">
-            <span class="text-xs font-semibold uppercase tracking-wider">Messages Handled</span>
-            <div id="icon-metric-messages" class="w-8 h-8 rounded-lg bg-zinc-800/80 border border-zinc-700/60 flex items-center justify-center text-white transition">
+        <!-- Metric Card 1: New Messages -->
+        <div id="card-metric-messages" class="card-3d bento-card rounded-2xl p-6 relative overflow-hidden group">
+          <div class="flex items-center justify-between text-syncora-slate mb-3">
+            <span class="text-xs font-semibold tracking-wide text-syncora-slate">New Messages</span>
+            <div id="icon-metric-messages" class="w-8 h-8 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 transition">
               <i class="fa-solid fa-comments text-xs"></i>
             </div>
           </div>
-          <div id="metric-messages-handled" class="text-3xl font-extrabold text-white tracking-tight mb-2">—</div>
+          <div id="metric-messages-handled" class="text-3xl font-heading font-extrabold text-white tracking-tight mb-2">2,480</div>
           <div class="flex items-center gap-1.5 text-xs flex-wrap">
-            <span id="metric-messages-trend" class="text-zinc-500 font-medium flex items-center gap-1">
-              Syncing count...
+            <span id="metric-messages-trend" class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400">
+              <i class="fa-solid fa-arrow-up text-[10px]"></i> 12%
             </span>
-            <span id="metric-messages-last-synced" class="text-zinc-500 font-mono text-[11px]"></span>
+            <span id="metric-messages-last-synced" class="text-syncora-slate font-sans text-xs">vs last month</span>
           </div>
         </div>
 
-        <!-- Metric Card 3: Conversion Rate -->
-        <div id="card-metric-conversion" class="bento-card rounded-2xl p-6 relative overflow-hidden group transition duration-300">
-          <div class="flex items-center justify-between text-zinc-400 mb-4">
-            <span class="text-xs font-semibold uppercase tracking-wider">DM-to-Checkout</span>
-            <div id="icon-metric-conversion" class="w-8 h-8 rounded-lg bg-zinc-800/80 border border-zinc-700/60 flex items-center justify-center text-white transition">
-              <i class="fa-solid fa-bag-shopping text-xs"></i>
+        <!-- Metric Card 2: Orders -->
+        <div id="card-metric-conversion" class="card-3d bento-card rounded-2xl p-6 relative overflow-hidden group">
+          <div class="flex items-center justify-between text-syncora-slate mb-3">
+            <span class="text-xs font-semibold tracking-wide text-syncora-slate">Orders</span>
+            <div id="icon-metric-conversion" class="w-8 h-8 rounded-xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center text-syncora-orange transition">
+              <i class="fa-solid fa-cart-shopping text-xs"></i>
             </div>
           </div>
-          <div id="metric-conversion-rate" class="text-3xl font-extrabold text-white tracking-tight mb-2">—</div>
+          <div id="metric-conversion-rate" class="text-3xl font-heading font-extrabold text-white tracking-tight mb-2">1,250</div>
           <div class="flex items-center gap-2 text-xs">
-            <span id="metric-conversion-trend" class="text-zinc-500 font-medium flex items-center gap-1">
-              Syncing rate...
+            <span id="metric-conversion-trend" class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400">
+              <i class="fa-solid fa-arrow-up text-[10px]"></i> 18%
             </span>
-            <span id="metric-conversion-subtext" class="text-zinc-600">· API query</span>
+            <span id="metric-conversion-subtext" class="text-syncora-slate">vs last month</span>
           </div>
         </div>
 
-        <!-- Metric Card 4: Total Sales -->
-        <div id="card-metric-sales" class="bento-card rounded-2xl p-6 relative overflow-hidden group transition duration-300">
-          <div class="flex items-center justify-between text-zinc-400 mb-4">
-            <span class="text-xs font-semibold uppercase tracking-wider">Total Sales</span>
-            <div id="icon-metric-sales" class="w-8 h-8 rounded-lg bg-zinc-800/80 border border-zinc-700/60 flex items-center justify-center text-white transition">
-              <i class="fa-solid fa-sack-dollar text-xs text-emerald-400"></i>
+        <!-- Metric Card 3: Sales -->
+        <div id="card-metric-sales" class="card-3d bento-card rounded-2xl p-6 relative overflow-hidden group">
+          <div class="flex items-center justify-between text-syncora-slate mb-3">
+            <span class="text-xs font-semibold tracking-wide text-syncora-slate">Sales</span>
+            <div id="icon-metric-sales" class="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 transition">
+              <i class="fa-solid fa-chart-simple text-xs"></i>
             </div>
           </div>
-          <div id="metric-total-sales" class="text-3xl font-extrabold text-white tracking-tight mb-2">—</div>
+          <div id="metric-total-sales" class="text-3xl font-heading font-extrabold text-white tracking-tight mb-2">EGP 785K</div>
           <div class="flex items-center gap-2 text-xs">
-            <span id="metric-sales-trend" class="text-zinc-500 font-medium flex items-center gap-1">
-              Syncing sales...
+            <span id="metric-sales-trend" class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400">
+              <i class="fa-solid fa-arrow-up text-[10px]"></i> 22%
             </span>
-            <span id="metric-sales-subtext" class="text-zinc-600">· API query</span>
+            <span id="metric-sales-subtext" class="text-syncora-slate">vs last month</span>
+          </div>
+        </div>
+
+        <!-- Metric Card 4: Delivered -->
+        <div id="card-metric-channels" class="card-3d bento-card rounded-2xl p-6 relative overflow-hidden group">
+          <div class="flex items-center justify-between text-syncora-slate mb-3">
+            <span class="text-xs font-semibold tracking-wide text-syncora-slate">Delivered</span>
+            <div id="icon-metric-channels" class="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 transition">
+              <i class="fa-solid fa-truck-fast text-xs"></i>
+            </div>
+          </div>
+          <div id="metric-channels-count" class="text-3xl font-heading font-extrabold text-white tracking-tight mb-2">1,210</div>
+          <div class="flex items-center gap-2 text-xs">
+            <span id="metric-channels-percentage" class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400">
+              <i class="fa-solid fa-arrow-up text-[10px]"></i> 20%
+            </span>
+            <span id="metric-channels-subtext" class="text-syncora-slate">vs last month</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- MAIN CHARTS ROW (SALES OVERVIEW & TARGET GAUGE MATCHING GUIDELINE PAGE 1) -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Left 2-Columns: Sales Overview Line Chart -->
+        <div class="card-3d bento-card lg:col-span-2 rounded-3xl p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+          <div>
+            <!-- Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#222630] gap-3">
+              <div>
+                <h2 class="text-lg font-heading font-bold text-white tracking-tight flex items-center gap-2">
+                  <i class="fa-solid fa-chart-line text-syncora-orange text-sm"></i>
+                  <span>Sales Overview</span>
+                </h2>
+                <p class="text-xs text-syncora-slate mt-0.5">Revenue momentum and customer transaction pacing across channels</p>
+              </div>
+
+              <!-- Timeframe Dropdown -->
+              <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#222630] border border-[#2A2E3B] text-xs font-semibold text-white shadow-sm cursor-pointer hover:bg-[#2A2E3B] transition">
+                <span>Last 30 Days</span>
+                <i class="fa-solid fa-chevron-down text-[10px] text-syncora-slate ml-1"></i>
+              </div>
+            </div>
+
+            <!-- Chart Canvas Container -->
+            <div class="relative w-full mt-6 h-64 sm:h-72">
+              <!-- Floating Tooltip Badge over Peak -->
+              <div class="absolute right-[8%] sm:right-[10%] top-[8%] z-10 flex items-center gap-2 px-3 py-1 rounded-xl bg-[#1A1D24] border border-syncora-orange/40 shadow-elevation-2 shadow-orange-500/20 text-xs font-bold text-white">
+                <span class="w-2 h-2 rounded-full bg-syncora-orange shadow-[0_0_8px_#FF6B1A]"></span>
+                <span class="font-heading">EGP 785K</span>
+              </div>
+
+              <!-- Responsive SVG Line Chart -->
+              <svg class="w-full h-full" viewBox="0 0 760 220" preserveAspectRatio="none">
+                <defs>
+                  <!-- Glowing orange fill gradient -->
+                  <linearGradient id="sales-area-gradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#FF6B1A" stop-opacity="0.32" />
+                    <stop offset="60%" stop-color="#FF6B1A" stop-opacity="0.08" />
+                    <stop offset="100%" stop-color="#FF6B1A" stop-opacity="0.0" />
+                  </linearGradient>
+
+                  <!-- Filter for glowing stroke -->
+                  <filter id="orange-stroke-glow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#FF6B1A" flood-opacity="0.45" />
+                  </filter>
+                </defs>
+
+                <!-- Gridlines & Y-Axis Labels -->
+                <g class="text-[11px] font-medium fill-[#737D8D]" text-anchor="start">
+                  <text x="0" y="24">750K</text>
+                  <line x1="45" y1="20" x2="760" y2="20" stroke="#222630" stroke-width="1" stroke-dasharray="3 3" />
+
+                  <text x="0" y="74">500K</text>
+                  <line x1="45" y1="70" x2="760" y2="70" stroke="#222630" stroke-width="1" stroke-dasharray="3 3" />
+
+                  <text x="0" y="124">250K</text>
+                  <line x1="45" y1="120" x2="760" y2="120" stroke="#222630" stroke-width="1" stroke-dasharray="3 3" />
+
+                  <text x="0" y="174">0</text>
+                  <line x1="45" y1="170" x2="760" y2="170" stroke="#222630" stroke-width="1" />
+                </g>
+
+                <!-- Glowing Area Fill -->
+                <path 
+                  d="M 60,148 C 140,140 180,118 240,112 C 300,106 340,126 410,120 C 480,114 520,58 590,48 C 640,40 670,25 720,22 L 720,170 L 60,170 Z" 
+                  fill="url(#sales-area-gradient)" 
+                />
+
+                <!-- Vibrant Orange Line Curve -->
+                <path 
+                  d="M 60,148 C 140,140 180,118 240,112 C 300,106 340,126 410,120 C 480,114 520,58 590,48 C 640,40 670,25 720,22" 
+                  fill="none" 
+                  stroke="#FF6B1A" 
+                  stroke-width="3.5" 
+                  stroke-linecap="round"
+                  filter="url(#orange-stroke-glow)" 
+                />
+
+                <!-- Data point circles -->
+                <circle cx="240" cy="112" r="3.5" fill="#FF6B1A" />
+                <circle cx="410" cy="120" r="3.5" fill="#FF6B1A" />
+                <circle cx="590" cy="48" r="4" fill="#FF6B1A" />
+                <circle cx="720" cy="22" r="5" fill="#FFFFFF" stroke="#FF6B1A" stroke-width="3" />
+              </svg>
+
+              <!-- X-Axis Labels -->
+              <div class="flex justify-between items-center text-[11px] font-medium text-syncora-slate pl-11 pr-4 pt-2 border-t border-[#222630]/60">
+                <span>1 Nov</span>
+                <span>8 Nov</span>
+                <span>15 Nov</span>
+                <span>22 Nov</span>
+                <span>30 Nov</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-[#222630] flex flex-wrap justify-between items-center text-xs text-syncora-slate gap-2">
+            <span class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span>All 5 connected channels active and receiving orders</span>
+            </span>
+            <span class="font-heading font-semibold text-white">Gross Revenue: EGP 785,240</span>
+          </div>
+        </div>
+
+        <!-- Right 1-Column: 98% On Track Donut Progress Gauge -->
+        <div class="card-3d bento-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between items-center text-center relative overflow-hidden">
+          <div class="w-full">
+            <div class="flex items-center justify-between pb-4 border-b border-[#222630] w-full text-left">
+              <h2 class="text-lg font-heading font-bold text-white tracking-tight">Fulfillment Pacing</h2>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20">Optimal</span>
+            </div>
+            <p class="text-xs text-syncora-slate mt-2 text-left">Monthly operational delivery goal</p>
+
+            <!-- Circular Progress Donut -->
+            <div class="my-6 relative flex items-center justify-center">
+              <svg class="w-44 h-44 -rotate-90 transform" viewBox="0 0 160 160">
+                <!-- Outer Track -->
+                <circle 
+                  cx="80" 
+                  cy="80" 
+                  r="62" 
+                  fill="transparent" 
+                  stroke="#222630" 
+                  stroke-width="12" 
+                />
+                <!-- Glowing Progress Arc (98% of 2*PI*62 = 389.5 => dashoffset = 8) -->
+                <circle 
+                  cx="80" 
+                  cy="80" 
+                  r="62" 
+                  fill="transparent" 
+                  stroke="#FF6B1A" 
+                  stroke-width="12" 
+                  stroke-dasharray="389.5" 
+                  stroke-dashoffset="8" 
+                  stroke-linecap="round"
+                  class="transition-all duration-1000 ease-out"
+                  style="filter: drop-shadow(0 0 8px rgba(255, 107, 26, 0.45));"
+                />
+              </svg>
+
+              <!-- Donut Center Labels -->
+              <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                <span class="text-4xl font-heading font-extrabold text-white tracking-tight">98%</span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-syncora-slate mt-0.5">On Track</span>
+              </div>
+            </div>
+
+            <!-- Target Summary -->
+            <div class="w-full space-y-2 text-xs">
+              <div class="flex justify-between items-center py-1.5 border-b border-[#222630]">
+                <span class="text-syncora-slate">Target Orders:</span>
+                <span class="font-heading font-bold text-white">1,250</span>
+              </div>
+              <div class="flex justify-between items-center py-1.5 border-b border-[#222630]">
+                <span class="text-syncora-slate">Delivered in Sync:</span>
+                <span class="font-heading font-bold text-emerald-400">1,210 (+20%)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="w-full mt-4 pt-3 border-t border-[#222630]">
+            <a href="#channels" class="w-full block text-center py-2.5 rounded-xl border border-[#2A2E3B] bg-[#222630] hover:bg-[#2A2E3B] text-xs font-semibold text-white transition">
+              View Connected Channels
+            </a>
           </div>
         </div>
 
@@ -346,7 +517,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
         <!-- Large Card: Placed Orders (2 Columns) -->
-        <div id="card-placed-orders" class="bento-card lg:col-span-2 rounded-3xl p-6 sm:p-8 flex flex-col justify-between transition duration-300">
+        <div id="card-placed-orders" class="card-3d bento-card lg:col-span-2 rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
           <div>
             <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-zinc-800 gap-3">
               <div>
@@ -429,7 +600,7 @@
               </div>
 
               <!-- System Snapshot Pill -->
-              <div class="p-4 rounded-2xl bg-[#0d0d10] border border-zinc-800/80 mt-6">
+              <div class="p-4 rounded-2xl bg-[#222630] border border-zinc-800/80 mt-6">
                 <div class="flex items-center gap-2 text-xs font-semibold text-white mb-1">
                   <i class="fa-solid fa-microchip text-zinc-400"></i>
                   <span>Dedicated GPU Cluster</span>
@@ -466,7 +637,7 @@
           </div>
 
           <!-- Total Count Badge -->
-          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#111114] border border-zinc-800 text-xs text-zinc-300 font-medium">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#1A1D24] border border-zinc-800 text-xs text-zinc-300 font-medium">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
             <span id="users-count-badge">Loading users...</span>
           </div>
@@ -477,10 +648,10 @@
       </section>
 
       <!-- SECTION: CONVERSATIONS (OMNICHANNEL INBOX) -->
-      <section id="section-conversations" class="hidden -m-6 md:-m-8 h-[calc(100vh-4.5rem)] flex flex-col min-w-0 bg-[#09090b] overflow-hidden relative">
+      <section id="section-conversations" class="hidden -m-6 md:-m-8 h-[calc(100vh-4.5rem)] flex flex-col min-w-0 bg-[#0E1015] overflow-hidden relative">
         
         <!-- TOP SCOPE FILTER BAR (Responsive on Mobile) -->
-        <header class="border-b border-[#27272a] bg-[#111114] px-4 sm:px-6 py-2.5 sm:py-0 sm:h-14 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
+        <header class="border-b border-[#222630] bg-[#1A1D24] px-4 sm:px-6 py-2.5 sm:py-0 sm:h-14 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
           <div class="flex items-center justify-between sm:justify-start gap-3 sm:gap-4 w-full sm:w-auto">
             <h1 class="text-xs sm:text-base font-bold text-white tracking-tight flex items-center gap-2">
               <i class="fa-solid fa-inbox text-zinc-400 text-sm"></i>
@@ -499,18 +670,18 @@
           <!-- Scope Controls: Workspace & Channel Pickers (Fully visible and responsive on mobile) -->
           <div class="flex items-center gap-2 w-full sm:w-auto overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
             <!-- 1. Workspace Selector -->
-            <div class="flex-1 sm:flex-initial flex items-center gap-1.5 bg-[#0d0d10] border border-zinc-800 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs min-w-0">
+            <div class="flex-1 sm:flex-initial flex items-center gap-1.5 bg-[#222630] border border-zinc-800 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs min-w-0">
               <span class="text-zinc-500 font-medium text-[10px] sm:text-xs shrink-0">Workspace:</span>
               <select id="filter-workspace" class="bg-transparent text-white font-semibold focus:outline-none cursor-pointer text-xs truncate w-full sm:w-auto sm:max-w-[160px]">
-                <option value="all" class="bg-[#111114] text-white">All Workspaces</option>
+                <option value="all" class="bg-[#1A1D24] text-white">All Workspaces</option>
               </select>
             </div>
 
             <!-- 2. Channel Selector -->
-            <div class="flex-1 sm:flex-initial flex items-center gap-1.5 bg-[#0d0d10] border border-zinc-800 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs min-w-0">
+            <div class="flex-1 sm:flex-initial flex items-center gap-1.5 bg-[#222630] border border-zinc-800 rounded-xl px-2.5 sm:px-3 py-1.5 text-xs min-w-0">
               <span class="text-zinc-500 font-medium text-[10px] sm:text-xs shrink-0">Channel:</span>
               <select id="filter-channel" class="bg-transparent text-white font-semibold focus:outline-none cursor-pointer text-xs truncate w-full sm:w-auto sm:max-w-[160px]">
-                <option value="all" class="bg-[#111114] text-white">All Channels</option>
+                <option value="all" class="bg-[#1A1D24] text-white">All Channels</option>
               </select>
             </div>
           </div>
@@ -526,11 +697,11 @@
         <div class="flex-1 flex overflow-hidden min-h-0 relative">
 
           <!-- PANE 1: THREAD LIST (Left - 100% on mobile, 320px on desktop) -->
-          <aside id="chats-sidebar-pane" class="w-full md:w-80 border-r border-[#27272a] bg-[#0d0d10] flex flex-col shrink-0 transition-all duration-200">
+          <aside id="chats-sidebar-pane" class="w-full md:w-80 border-r border-[#222630] bg-[#222630] flex flex-col shrink-0 transition-all duration-200">
             <div class="p-3.5 border-b border-zinc-800">
               <div class="relative">
                 <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-xs text-zinc-500"></i>
-                <input type="text" id="chat-search-input" placeholder="Search chats, SKUs, or handles..." class="w-full bg-[#111114] border border-zinc-800 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-700">
+                <input type="text" id="chat-search-input" placeholder="Search chats, SKUs, or handles..." class="w-full bg-[#1A1D24] border border-zinc-800 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-700">
               </div>
             </div>
 
@@ -550,7 +721,7 @@
           </aside>
 
           <!-- PANE 2: LIVE CHAT TIMELINE (Middle - Hidden on mobile initially, 100% when active, flex-1 on desktop) -->
-          <main id="active-chat-container" class="hidden md:flex flex-1 flex-col bg-[#111114] min-w-0 w-full transition-all duration-200">
+          <main id="active-chat-container" class="hidden md:flex flex-1 flex-col bg-[#1A1D24] min-w-0 w-full transition-all duration-200">
             <div class="flex-1 flex flex-col items-center justify-center p-8 text-center text-zinc-500">
               <i class="fa-solid fa-inbox text-3xl mb-3 text-zinc-700"></i>
               <p class="text-xs font-semibold text-zinc-400">Select a conversation</p>
@@ -559,7 +730,7 @@
           </main>
 
           <!-- PANE 3: CONTEXT & METADATA (Right - Hidden on mobile/tablet, visible on XL screens) -->
-          <aside id="active-chat-context" class="w-72 border-l border-[#27272a] bg-[#0d0d10] p-5 shrink-0 space-y-6 overflow-y-auto no-scrollbar hidden xl:block">
+          <aside id="active-chat-context" class="w-72 border-l border-[#222630] bg-[#222630] p-5 shrink-0 space-y-6 overflow-y-auto no-scrollbar hidden xl:block">
             <div class="p-4 text-center text-zinc-600 text-xs">
               No conversation context selected
             </div>
@@ -568,9 +739,9 @@
         </div>
 
         <!-- MOBILE CONTEXT & ACTIVE ORDER DRAWER (Slide-over on mobile/tablet) -->
-        <div id="mobile-chat-context-drawer" class="fixed inset-y-0 right-0 w-full sm:w-96 bg-[#0d0d10] border-l border-zinc-800 z-50 transform translate-x-full transition-transform duration-300 flex flex-col xl:hidden shadow-2xl">
+        <div id="mobile-chat-context-drawer" class="fixed inset-y-0 right-0 w-full sm:w-96 bg-[#222630] border-l border-zinc-800 z-50 transform translate-x-full transition-transform duration-300 flex flex-col xl:hidden shadow-2xl">
           <!-- Drawer Header -->
-          <div class="h-14 border-b border-zinc-800 px-5 flex items-center justify-between shrink-0 bg-[#111114]">
+          <div class="h-14 border-b border-zinc-800 px-5 flex items-center justify-between shrink-0 bg-[#1A1D24]">
             <div class="flex items-center gap-2">
               <i class="fa-solid fa-cart-shopping text-emerald-400 text-sm"></i>
               <span class="text-sm font-bold text-white tracking-tight">Active Order & Context</span>
@@ -614,7 +785,7 @@
           <!-- Workspaces Header Actions -->
           <div class="flex items-center gap-3">
             <!-- Total Count Badge -->
-            <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#111114] border border-zinc-800 text-xs text-zinc-300 font-medium shadow-sm">
+            <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#1A1D24] border border-zinc-800 text-xs text-zinc-300 font-medium shadow-sm">
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
               <span id="workspaces-count-badge">Loading workspaces...</span>
             </div>
@@ -649,7 +820,7 @@
                 Configure your Meta application credentials, currency, and commerce model.
               </p>
             </div>
-            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#111114] border border-zinc-800 text-xs text-zinc-400">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#1A1D24] border border-zinc-800 text-xs text-zinc-400">
               <i class="fa-solid fa-shield-halved text-emerald-400"></i>
               <span>AES-256 Meta Credential Isolation</span>
             </div>
@@ -680,7 +851,7 @@
                   name="name" 
                   required 
                   placeholder="e.g. Luxe Apparel Store" 
-                  class="w-full bg-[#0d0d10] border border-zinc-800 rounded-xl pl-9 pr-4 py-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition"
+                  class="w-full bg-[#222630] border border-zinc-800 rounded-xl pl-9 pr-4 py-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition"
                 >
               </div>
               <p class="text-[11px] text-zinc-500 mt-1.5">Brand or store name for this autonomous commerce profile.</p>
@@ -703,7 +874,7 @@
                     name="metaAppId" 
                     required 
                     placeholder="e.g. 109283746501928" 
-                    class="w-full bg-[#0d0d10] border border-zinc-800 rounded-xl pl-9 pr-4 py-3 text-sm text-white font-mono placeholder-zinc-600 focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition"
+                    class="w-full bg-[#222630] border border-zinc-800 rounded-xl pl-9 pr-4 py-3 text-sm text-white font-mono placeholder-zinc-600 focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition"
                   >
                 </div>
                 <p class="text-[11px] text-zinc-500 mt-1.5">From Meta for Developers App Dashboard.</p>
@@ -724,7 +895,7 @@
                     name="metaAppSecret" 
                     required 
                     placeholder="••••••••••••••••••••••••" 
-                    class="w-full bg-[#0d0d10] border border-zinc-800 rounded-xl pl-9 pr-10 py-3 text-sm text-white font-mono placeholder-zinc-600 focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition"
+                    class="w-full bg-[#222630] border border-zinc-800 rounded-xl pl-9 pr-10 py-3 text-sm text-white font-mono placeholder-zinc-600 focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition"
                   >
                   <button 
                     type="button" 
@@ -754,7 +925,7 @@
                     id="create-workspace-service-type" 
                     name="serviceType" 
                     required 
-                    class="w-full bg-[#0d0d10] border border-zinc-800 rounded-xl pl-9 pr-8 py-3 text-sm text-white focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition appearance-none cursor-pointer"
+                    class="w-full bg-[#222630] border border-zinc-800 rounded-xl pl-9 pr-8 py-3 text-sm text-white focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition appearance-none cursor-pointer"
                   >
                     <option value="" disabled selected>Select service type...</option>
                     <option value="service_based">Service-Based / Booking</option>
@@ -780,7 +951,7 @@
                     id="create-workspace-currency" 
                     name="currencyCode" 
                     required 
-                    class="w-full bg-[#0d0d10] border border-zinc-800 rounded-xl pl-9 pr-8 py-3 text-sm text-white focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition appearance-none cursor-pointer"
+                    class="w-full bg-[#222630] border border-zinc-800 rounded-xl pl-9 pr-8 py-3 text-sm text-white focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition appearance-none cursor-pointer"
                   >
                     <option value="" disabled selected>Select currency...</option>
                     <option value="EGP">EGP - Egyptian Pound (E£)</option>
@@ -843,7 +1014,7 @@
                 Attach a messaging platform and Meta webhook endpoint to this storefront workspace.
               </p>
             </div>
-            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#111114] border border-zinc-800 text-xs text-zinc-400">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#1A1D24] border border-zinc-800 text-xs text-zinc-400">
               <i class="fa-solid fa-bolt text-amber-400"></i>
               <span>Live Webhook Integration</span>
             </div>
@@ -874,7 +1045,7 @@
                   id="create-channel-platform" 
                   name="platform" 
                   required 
-                  class="w-full bg-[#0d0d10] border border-zinc-800 rounded-xl pl-10 pr-8 py-3 text-sm text-white focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition appearance-none cursor-pointer"
+                  class="w-full bg-[#222630] border border-zinc-800 rounded-xl pl-10 pr-8 py-3 text-sm text-white focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition appearance-none cursor-pointer"
                 >
                   <option value="" disabled selected>Select messaging platform...</option>
                   <option value="facebook">Facebook</option>
@@ -905,7 +1076,7 @@
                   name="metaPageId" 
                   required 
                   placeholder="e.g. 109283746501928" 
-                  class="w-full bg-[#0d0d10] border border-zinc-800 rounded-xl pl-9 pr-4 py-3 text-sm text-white font-mono placeholder-zinc-600 focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition"
+                  class="w-full bg-[#222630] border border-zinc-800 rounded-xl pl-9 pr-4 py-3 text-sm text-white font-mono placeholder-zinc-600 focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition"
                 >
               </div>
               <p class="text-[11px] text-zinc-500 mt-1.5">Meta Page ID linked to your Instagram or Facebook business account.</p>
@@ -926,7 +1097,7 @@
                   name="pageAccessToken" 
                   required 
                   placeholder="••••••••••••••••••••••••" 
-                  class="w-full bg-[#0d0d10] border border-zinc-800 rounded-xl pl-9 pr-10 py-3 text-sm text-white font-mono placeholder-zinc-600 focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition"
+                  class="w-full bg-[#222630] border border-zinc-800 rounded-xl pl-9 pr-10 py-3 text-sm text-white font-mono placeholder-zinc-600 focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition"
                 >
                 <button 
                   type="button" 
@@ -975,7 +1146,7 @@
 
           <div class="flex items-center gap-3 flex-wrap">
             <!-- View Mode Switcher: Table / Grid -->
-            <div class="flex items-center bg-[#111114] border border-zinc-800 p-1 rounded-xl shadow-sm">
+            <div class="flex items-center bg-[#1A1D24] border border-zinc-800 p-1 rounded-xl shadow-sm">
               <button 
                 type="button" 
                 id="products-view-table-btn" 
@@ -997,7 +1168,7 @@
             </div>
 
             <!-- Workspace Selector in Products tab -->
-            <div class="flex items-center gap-2.5 bg-[#111114] border border-zinc-800 px-4 py-2.5 rounded-2xl shadow-sm self-start sm:self-auto">
+            <div class="flex items-center gap-2.5 bg-[#1A1D24] border border-zinc-800 px-4 py-2.5 rounded-2xl shadow-sm self-start sm:self-auto">
               <span class="text-xs uppercase font-bold text-zinc-400 tracking-wider flex items-center gap-1.5 shrink-0">
                 <i class="fa-solid fa-briefcase text-zinc-400 text-xs"></i>
                 <span>Workspace:</span>
@@ -1203,7 +1374,7 @@
         </div>
 
         <!-- 3-STEP VISUAL ONBOARDING PROGRESS INDICATOR -->
-        <div aria-label="Onboarding Progress" class="bg-[#111114]/90 backdrop-blur-md border border-white/10 rounded-2xl p-4 sm:p-5">
+        <div aria-label="Onboarding Progress" class="bg-[#1A1D24]/90 backdrop-blur-md border border-white/10 rounded-2xl p-4 sm:p-5">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-2 items-center">
             <!-- Step 1 -->
             <div id="step-indicator-1" class="flex items-center gap-3">
@@ -1236,7 +1407,7 @@
 
         <!-- VIEW A: EMPTY / UNCONNECTED STATE -->
         <div id="unconnected-view" class="animate-fade-up">
-          <div class="relative overflow-hidden bg-[#111114]/90 backdrop-blur-xl border border-white/10 rounded-3xl p-6 sm:p-12 text-center">
+          <div class="relative overflow-hidden bg-[#1A1D24]/90 backdrop-blur-xl border border-white/10 rounded-3xl p-6 sm:p-12 text-center">
             <!-- Decorative Orange Glow inside Hero Card -->
             <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[420px] h-[220px] bg-orange-500/15 blur-[100px] rounded-full pointer-events-none"></div>
 
@@ -1285,7 +1456,7 @@
                   </div>
                   <div>
                     <p class="text-xs font-semibold text-white">Instant Webhooks</p>
-                    <p class="text-[11px] text-zinc-400 mt-0.5">Auto-subscribed to Xynex routing.</p>
+                    <p class="text-[11px] text-zinc-400 mt-0.5">Auto-subscribed to Syncora routing.</p>
                   </div>
                 </div>
                 <div class="flex items-start gap-2.5">
@@ -1306,7 +1477,7 @@
         <div id="connected-view" class="hidden space-y-6 animate-fade-up">
 
           <!-- Top Bar inside Connected View -->
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#111114]/90 border border-white/10 rounded-2xl p-4 sm:px-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#1A1D24]/90 border border-white/10 rounded-2xl p-4 sm:px-6">
             <div class="flex items-center gap-3">
               <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
@@ -1330,7 +1501,7 @@
           </div>
 
           <!-- TEST LIVE ROUTING INTERACTIVE PANEL -->
-          <div class="bg-[#111114]/90 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden">
+          <div class="bg-[#1A1D24]/90 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden">
             <div class="p-5 sm:p-6 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div class="flex items-center gap-2">
@@ -1338,10 +1509,10 @@
                   <h3 class="text-base font-bold text-white">Test Live Webhook Routing</h3>
                 </div>
                 <p class="text-xs sm:text-sm text-zinc-400 mt-1">
-                  Simulate a real buyer sending a DM to verify how Xynex resolves <code class="font-mono text-zinc-300">entry[0].id</code> to your workspace.
+                  Simulate a real buyer sending a DM to verify how Syncora resolves <code class="font-mono text-zinc-300">entry[0].id</code> to your workspace.
                 </p>
               </div>
-              <button type="button" id="simulate-dm-btn" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-orange-500 hover:bg-orange-400 text-white font-semibold text-sm shadow-orange-glow-sm transition-all active:scale-[0.98] shrink-0 cursor-pointer">
+              <button type="button" id="simulate-dm-btn" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl btn-primary-syncora font-semibold text-sm shrink-0 cursor-pointer">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                 Simulate Incoming DM
               </button>
@@ -1411,11 +1582,11 @@
   <!-- =========================================================
        SIMULATED META OAUTH MODAL (Placed outside overflow-hidden)
   ========================================================== -->
-  <div id="oauth-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
-    <div class="w-full max-w-lg bg-[#141418] border border-white/15 rounded-3xl shadow-2xl overflow-hidden animate-fade-up">
+  <div id="oauth-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="card-3d modal-scale-in w-full max-w-lg bg-[#1A1D24] border border-white/15 rounded-3xl shadow-elevation-3 overflow-hidden">
 
       <!-- Modal Header -->
-      <div class="px-6 py-4 bg-[#19191f] border-b border-white/10 flex items-center justify-between">
+      <div class="px-6 py-4 bg-[#222630] border-b border-white/10 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <!-- Meta Infinity Icon -->
           <div class="w-7 h-7 rounded-lg bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400">
@@ -1431,7 +1602,7 @@
       <!-- MODAL BODY: STEP 1 (PERMISSIONS) -->
       <div id="modal-step-permissions" class="p-6 space-y-5">
         <div>
-          <h3 class="text-lg font-bold text-white">Xynex is requesting access to your Meta Business assets</h3>
+          <h3 class="text-lg font-bold text-white">SYNCORA is requesting access to your Meta Business assets</h3>
           <p class="text-xs text-zinc-400 mt-1">Sign in as <span class="text-zinc-200 font-medium">Merchant Admin</span> to grant these scoped permissions:</p>
         </div>
 
@@ -1455,7 +1626,7 @@
             <svg class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
             <div>
               <p class="text-xs font-mono font-semibold text-white">pages_manage_metadata</p>
-              <p class="text-[11px] text-zinc-400">Subscribe your selected Page to the Xynex Webhook</p>
+              <p class="text-[11px] text-zinc-400">Subscribe your selected Page to the Syncora Webhook</p>
             </div>
           </div>
           <div class="flex items-start gap-3">
@@ -1489,7 +1660,7 @@
       <div id="modal-step-pages" class="hidden p-6 space-y-5">
         <div>
           <h3 class="text-lg font-bold text-white">Select a Page to Connect</h3>
-          <p class="text-xs text-zinc-400 mt-1">Returned from Meta Graph API. Choose which storefront to link to this Xynex workspace:</p>
+          <p class="text-xs text-zinc-400 mt-1">Returned from Meta Graph API. Choose which storefront to link to this Syncora workspace:</p>
         </div>
 
         <!-- Pages Radio List -->

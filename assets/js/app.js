@@ -6,6 +6,7 @@ import { DockView } from './views/DockView.js';
 import { AuthController } from './controllers/AuthController.js';
 import { DashboardController } from './controllers/DashboardController.js';
 import { DockController } from './controllers/DockController.js';
+import { init3DEffects } from './utils/uiEffects.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
   // Auto-normalize 127.0.0.1 to localhost for Clerk dev instance cookie compatibility
@@ -46,4 +47,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const dashboardController = new DashboardController(dashboardModel, dashboardView, authModel);
     dashboardController.init();
   }
+
+  // 4. Initialize executive 3D card tilt & lighting effects
+  init3DEffects();
 });

@@ -6,7 +6,7 @@ export class AuthView {
       variables: {
         colorPrimary: '#ffffff',
         colorBackground: 'transparent',
-        colorInputBackground: '#0d0d10',
+        colorInputBackground: '#222630',
         colorInputText: '#ffffff',
         colorText: '#f4f4f5',
         colorTextSecondary: '#a1a1aa',
@@ -22,9 +22,9 @@ export class AuthView {
         formButtonPrimary: 'bg-white hover:bg-zinc-200 text-black font-semibold py-3.5 rounded-xl transition',
         socialButtonsBlockButton: 'border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 py-3 rounded-xl transition',
         dividerLine: 'bg-zinc-800',
-        dividerText: 'text-zinc-500 uppercase text-[11px] font-semibold tracking-wider px-3 bg-[#111114]',
+        dividerText: 'text-zinc-500 uppercase text-[11px] font-semibold tracking-wider px-3 bg-[#1A1D24]',
         formFieldLabel: 'text-zinc-300 text-xs font-semibold mb-1.5',
-        formFieldInput: 'bg-[#0d0d10] border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition',
+        formFieldInput: 'bg-[#222630] border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition',
         footerActionLink: 'text-white hover:underline font-semibold'
       }
     };
@@ -138,7 +138,7 @@ export class AuthView {
           appearance: {
             variables: this.clerkAppearance.variables,
             elements: { 
-              userButtonPopoverCard: 'bg-[#111114] border border-zinc-800 shadow-2xl rounded-2xl',
+              userButtonPopoverCard: 'bg-[#1A1D24] border border-zinc-800 shadow-2xl rounded-2xl',
               userButtonAvatarBox: 'w-8 h-8 rounded-full border border-zinc-700 hover:opacity-80 transition'
             }
           }

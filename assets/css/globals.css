@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -7,124 +9,183 @@
     color-scheme: dark;
   }
 }
-/* Force-hide the Clerk watermark that breaks the custom flex layout */
+
+/* Force-hide Clerk watermarks */
 .cl-card [class*="cl-internal-"]:has(a[href*="clerk.com"]) {
   display: none !important;
 }
-
-/* Fallback for the specific hashed class in your screenshot */
 .cl-internal-1hmariv {
   display: none !important;
 }
-/* Base Canvas & Architectural Grid Pattern */
+
+/* Syncora Deep Canvas (#0E1015) with Subtle Micro-Grid */
 body {
-  background-color: #09090b;
-  color: #f4f4f5;
-  background-image: linear-gradient(to right, #18181b 1px, transparent 1px),
-                    linear-gradient(to bottom, #18181b 1px, transparent 1px);
-  background-size: 4rem 4rem;
+  background-color: #0E1015;
+  color: #FFFFFF;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 3.5rem 3.5rem;
   background-position: center top;
 }
 
-/* Bento Grid Card Architecture & Hover Physics */
+/* Typography Hierarchy */
+h1, h2, h3, .font-heading, .font-display {
+  font-family: 'Sora', 'Inter', sans-serif;
+}
+
+/* Executive Layered 3D Elevation Cards */
+.card-3d {
+  background-color: #1A1D24;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.5), 0 1px 3px 0 rgba(0, 0, 0, 0.35);
+  transform-style: preserve-3d;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease;
+  position: relative;
+  will-change: transform;
+}
+
+.card-3d:hover {
+  box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.72), 0 4px 12px -2px rgba(0, 0, 0, 0.5);
+  border-color: rgba(255, 255, 255, 0.12);
+  border-top-color: rgba(255, 107, 26, 0.45);
+}
+
+/* Standard Bento Grid Cards */
 .bento-card {
-  background: #111114;
-  border: 1px solid #27272a;
+  background: #1A1D24;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.4), 0 2px 6px -1px rgba(0, 0, 0, 0.2);
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .bento-card:hover {
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 10px 10px -5px rgba(0, 0, 0, 0.3);
-  transform: translateY(-4px);
-  border-color: #3f3f46;
+  box-shadow: 0 20px 30px -6px rgba(0, 0, 0, 0.65), 0 8px 12px -3px rgba(0, 0, 0, 0.35);
+  transform: translateY(-3px);
+  border-color: rgba(255, 255, 255, 0.15);
+  border-top-color: rgba(255, 107, 26, 0.35);
 }
 
-/* Floating Dock Glassmorphism Styling */
-.awwwards-dock {
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+/* Tactile Primary Buttons (#FF6B1A) */
+.btn-primary-syncora {
+  background-color: #FF6B1A;
+  color: #FFFFFF;
+  font-weight: 600;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 14px -2px rgba(255, 107, 26, 0.32);
 }
 
-.dock-link {
-  transition: all 0.2s ease;
+.btn-primary-syncora:hover {
+  background-color: #E55A0E;
+  box-shadow: 0 6px 20px -2px rgba(255, 107, 26, 0.48);
+  transform: translateY(-1px);
 }
 
-.dock-link:hover {
-  background-color: #202024;
-  color: #ffffff;
+.btn-primary-syncora:active {
+  transform: scale(0.98);
 }
 
-/* Dashboard Sidebar Item Interactions */
+/* Dashboard Sidebar Item Interactions - Official SYNCORA Guideline */
 .sidebar-link {
-  transition: all 0.2s ease;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  color: #737D8D;
+  border-radius: 12px;
 }
 
-.sidebar-link:hover,
+.sidebar-link:hover {
+  background-color: #222630;
+  color: #FFFFFF;
+}
+
 .sidebar-link.active {
-  background-color: #1a1a1f;
-  color: #ffffff;
-  border-color: #3f3f46;
+  background-color: #FF6B1A !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 14px -2px rgba(255, 107, 26, 0.35);
+  font-weight: 600;
+}
+
+.sidebar-link.active i,
+.sidebar-link.active span {
+  color: #FFFFFF !important;
+}
+
+/* Live Status Pulse Ring */
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+.status-pulse-ring {
+  animation: pulseRing 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Staggered Section Entrance Animation */
+@keyframes fadeAndRise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-and-rise {
+  animation: fadeAndRise 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Modal Backdrop & Scale-In */
+@keyframes modalScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.modal-scale-in {
+  animation: modalScaleIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* Scrollbar Suppression Utilities */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
-
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
 
-/* Subtle Data Update Animations for Polling */
-@keyframes dataUpdatePulse {
-  0% {
-    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.45);
-    background-color: rgba(59, 130, 246, 0.08);
-  }
-  50% {
-    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
-    background-color: rgba(59, 130, 246, 0.03);
-  }
-  100% {
-    box-shadow: none;
-    background-color: transparent;
-  }
-}
-
-.data-updated-pulse {
-  animation: dataUpdatePulse 1.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
-}
-
-@keyframes dataUpdateFade {
-  0% {
-    opacity: 0.5;
-    transform: translateY(3px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.data-updated-fade {
-  animation: dataUpdateFade 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
-}
-
-/* Smooth custom scrollbars for dark mode */
+/* Smooth Custom Scrollbars */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 9999px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.22); }
 
-/* Subtle fade-in animation for state transitions */
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+/* Accessible Reduced-Motion Fallback */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .card-3d {
+    transform: none !important;
+  }
 }
-.animate-fade-up {
-  animation: fadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-

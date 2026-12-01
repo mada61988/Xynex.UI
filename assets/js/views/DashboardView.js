@@ -1,4 +1,5 @@
 import { getAppUrl } from '../config.js';
+import { init3DEffects } from '../utils/uiEffects.js';
 
 export class DashboardView {
   constructor() {
@@ -677,6 +678,33 @@ export class DashboardView {
     }
 
     this.setActiveSidebarLink(sectionName === 'workspace-detail' ? 'workspaces' : sectionName);
+
+    // Staggered entrance animation and 3D card tilt binding on section switch
+    const activeSectionMap = {
+      users: this.usersSection,
+      products: this.productsSection,
+      conversations: this.conversationsSection,
+      chats: this.conversationsSection,
+      workspaces: this.workspacesSection,
+      chatbots: this.workspacesSection,
+      'workspace-detail': this.workspaceDetailSection,
+      'create-workspace': this.createWorkspaceSection,
+      'create-channel': this.createChannelSection,
+      integrations: this.integrationsSection,
+      channels: this.channelsSection,
+      analytics: this.analyticsSection,
+      settings: this.settingsSection,
+      overview: this.overviewSection
+    };
+
+    const activeSec = activeSectionMap[sectionName] || this.overviewSection;
+    if (activeSec) {
+      activeSec.classList.remove('animate-fade-and-rise');
+      void activeSec.offsetWidth;
+      activeSec.classList.add('animate-fade-and-rise');
+    }
+
+    init3DEffects();
   }
 
   renderHeaderBreadcrumbs(items = []) {
@@ -1508,7 +1536,7 @@ export class DashboardView {
         </p>
 
         <!-- High-End Terminal-Style Server Message Box -->
-        <div class="w-full max-w-lg bg-[#0d0d10] border border-zinc-800 rounded-2xl p-4 sm:p-5 text-left shadow-inner mb-8">
+        <div class="w-full max-w-lg bg-[#222630] border border-zinc-800 rounded-2xl p-4 sm:p-5 text-left shadow-inner mb-8">
           <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-zinc-800 text-[11px] font-mono text-zinc-500 uppercase tracking-wider">
             <div class="flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-rose-500"></span>
@@ -1516,7 +1544,7 @@ export class DashboardView {
             </div>
             <span class="text-zinc-600 font-mono">/users/</span>
           </div>
-          <div class="font-mono text-xs text-rose-300/90 leading-relaxed break-words bg-[#111114] p-3.5 rounded-xl border border-zinc-800/80">
+          <div class="font-mono text-xs text-rose-300/90 leading-relaxed break-words bg-[#1A1D24] p-3.5 rounded-xl border border-zinc-800/80">
             <span class="text-zinc-600 select-none">&gt; </span>${this._escape(message)}
           </div>
         </div>
@@ -1602,7 +1630,7 @@ export class DashboardView {
       const initial = user.username ? user.username.charAt(0).toUpperCase() : 'U';
       return `
         <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-purple-600 via-pink-600 to-amber-500 p-0.5 shrink-0 shadow-sm">
-          <div class="w-full h-full bg-[#111114] rounded-full flex items-center justify-center font-bold text-xs text-white">
+          <div class="w-full h-full bg-[#1A1D24] rounded-full flex items-center justify-center font-bold text-xs text-white">
             ${this._escape(initial)}
           </div>
         </div>
@@ -1688,7 +1716,7 @@ export class DashboardView {
       const clerkBadge = getClerkBadge(user);
 
       return `
-        <div class="user-mobile-card p-4 rounded-2xl bg-[#0d0d10] border border-zinc-800/80 space-y-3.5 shadow-sm">
+        <div class="user-mobile-card p-4 rounded-2xl bg-[#222630] border border-zinc-800/80 space-y-3.5 shadow-sm">
           <!-- Top Row: Avatar, Username, Email, and ID -->
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-3 min-w-0 pr-2">
@@ -1868,7 +1896,7 @@ export class DashboardView {
       roleCell.innerHTML = `
         <div class="inline-flex items-center gap-1.5">
           <select 
-            class="role-dropdown bg-[#0d0d10] border border-zinc-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-zinc-500 capitalize shadow-inner cursor-pointer"
+            class="role-dropdown bg-[#222630] border border-zinc-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-zinc-500 capitalize shadow-inner cursor-pointer"
             data-user-id="${userId}"
             data-original-role="${currentRole}"
           >
@@ -2054,7 +2082,7 @@ export class DashboardView {
         ? channels.map(c => {
             const chName = c.platform || c.channel || 'channel';
             return `
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#111114] border border-zinc-800 text-[11px] text-zinc-300 font-medium">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#1A1D24] border border-zinc-800 text-[11px] text-zinc-300 font-medium">
                 ${this._getChannelIcon(chName)}
                 <span class="capitalize">${this._escape(chName)}</span>
                 ${c.isActive ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>' : '<span class="w-1.5 h-1.5 rounded-full bg-zinc-600"></span>'}
@@ -2141,7 +2169,7 @@ export class DashboardView {
             <div class="bento-card rounded-3xl p-6 flex flex-col justify-between min-h-[190px]">
               <div class="flex justify-between items-start mb-6">
                 <div class="flex items-center gap-4">
-                  <div class="w-12 h-12 rounded-2xl bg-[#0d0d10] border border-zinc-800 flex items-center justify-center text-xl shadow-inner shrink-0">
+                  <div class="w-12 h-12 rounded-2xl bg-[#222630] border border-zinc-800 flex items-center justify-center text-xl shadow-inner shrink-0">
                     ${this._getChannelIcon(chPlatform)}
                   </div>
                   <div>
@@ -2262,7 +2290,7 @@ export class DashboardView {
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 z-10 relative">
             
             <!-- 1. Total Sales -->
-            <div class="p-4 rounded-2xl bg-[#0d0d10]/80 border border-zinc-800/80 flex flex-col justify-between">
+            <div class="p-4 rounded-2xl bg-[#222630]/80 border border-zinc-800/80 flex flex-col justify-between">
               <div class="flex items-center justify-between text-zinc-400 mb-2">
                 <span class="text-[11px] font-semibold uppercase tracking-wider">Total Sales</span>
                 <i class="fa-solid fa-sack-dollar text-xs text-emerald-400"></i>
@@ -2272,7 +2300,7 @@ export class DashboardView {
             </div>
 
             <!-- 2. Total Messages Count -->
-            <div class="p-4 rounded-2xl bg-[#0d0d10]/80 border border-zinc-800/80 flex flex-col justify-between">
+            <div class="p-4 rounded-2xl bg-[#222630]/80 border border-zinc-800/80 flex flex-col justify-between">
               <div class="flex items-center justify-between text-zinc-400 mb-2">
                 <span class="text-[11px] font-semibold uppercase tracking-wider">Total Messages</span>
                 <i class="fa-solid fa-comments text-xs text-zinc-300"></i>
@@ -2282,7 +2310,7 @@ export class DashboardView {
             </div>
 
             <!-- 3. DM to Checkouts -->
-            <div class="p-4 rounded-2xl bg-[#0d0d10]/80 border border-zinc-800/80 flex flex-col justify-between">
+            <div class="p-4 rounded-2xl bg-[#222630]/80 border border-zinc-800/80 flex flex-col justify-between">
               <div class="flex items-center justify-between text-zinc-400 mb-2">
                 <span class="text-[11px] font-semibold uppercase tracking-wider">DM-to-Checkout</span>
                 <i class="fa-solid fa-bag-shopping text-xs text-zinc-300"></i>
@@ -2292,7 +2320,7 @@ export class DashboardView {
             </div>
 
             <!-- 4. Total Orders Placed -->
-            <div class="p-4 rounded-2xl bg-[#0d0d10]/80 border border-zinc-800/80 flex flex-col justify-between">
+            <div class="p-4 rounded-2xl bg-[#222630]/80 border border-zinc-800/80 flex flex-col justify-between">
               <div class="flex items-center justify-between text-zinc-400 mb-2">
                 <span class="text-[11px] font-semibold uppercase tracking-wider">Orders Placed</span>
                 <i class="fa-solid fa-cart-check text-xs text-blue-400"></i>
@@ -2314,7 +2342,7 @@ export class DashboardView {
               <p class="text-xs text-zinc-400 mt-0.5">Integrations routing conversations and checkout events for this storefront.</p>
             </div>
             <div class="flex items-center gap-3">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#111114] border border-zinc-800 text-xs text-zinc-300 font-mono">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1A1D24] border border-zinc-800 text-xs text-zinc-300 font-mono">
                 <i class="fa-solid fa-circle-nodes text-xs text-zinc-400"></i>
                 <span id="workspace-channels-count-text">${channelsList.length} ${channelsList.length === 1 ? 'Channel' : 'Channels'}</span>
               </span>
@@ -2402,7 +2430,7 @@ export class DashboardView {
           <div class="bento-card rounded-3xl overflow-hidden border border-zinc-800 shadow-2xl">
             
             <!-- Header -->
-            <div class="p-6 sm:p-8 border-b border-zinc-800 bg-[#0d0d10] flex items-center justify-between gap-4">
+            <div class="p-6 sm:p-8 border-b border-zinc-800 bg-[#222630] flex items-center justify-between gap-4">
               <div class="flex items-center gap-4">
                 <div class="w-12 h-12 bg-zinc-800 rounded-xl flex items-center justify-center border border-zinc-700 text-white font-bold text-lg shadow-inner shrink-0">
                   ${this._getInitials(workspace.name)}
@@ -2432,8 +2460,8 @@ export class DashboardView {
                   id="edit-page-ws-name" 
                   value="${this._escape(workspace.name || '')}" 
                   required 
-                  placeholder="e.g. Xynex.Cloth"
-                  class="w-full bg-[#0d0d10] border border-zinc-700 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 rounded-xl px-4 py-2.5 text-sm text-white font-medium transition"
+                  placeholder="e.g. Syncora Store"
+                  class="w-full bg-[#222630] border border-zinc-700 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 rounded-xl px-4 py-2.5 text-sm text-white font-medium transition"
                 />
               </div>
 
@@ -2445,7 +2473,7 @@ export class DashboardView {
                 <div class="relative">
                   <select 
                     id="edit-page-ws-service-type" 
-                    class="w-full appearance-none bg-[#0d0d10] border border-zinc-700 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 rounded-xl px-4 py-2.5 text-sm text-white font-medium transition pr-10 cursor-pointer"
+                    class="w-full appearance-none bg-[#222630] border border-zinc-700 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 rounded-xl px-4 py-2.5 text-sm text-white font-medium transition pr-10 cursor-pointer"
                   >
                     <option value="product_based" ${workspace.serviceType === 'product_based' ? 'selected' : ''}>1- product_based (Product Based E-Commerce)</option>
                     <option value="service_based" ${workspace.serviceType === 'service_based' ? 'selected' : ''}>2- service_based (Service & Consultation Based)</option>
@@ -2469,7 +2497,7 @@ export class DashboardView {
                   maxlength="5" 
                   required 
                   placeholder="USD"
-                  class="w-full bg-[#0d0d10] border border-zinc-700 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 rounded-xl px-4 py-2.5 text-sm text-white font-mono uppercase transition"
+                  class="w-full bg-[#222630] border border-zinc-700 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 rounded-xl px-4 py-2.5 text-sm text-white font-mono uppercase transition"
                 />
                 <p class="text-[11px] text-zinc-500 mt-1.5">The ISO currency code for orders and checkouts (e.g. USD, EUR, GBP).</p>
               </div>
@@ -2484,7 +2512,7 @@ export class DashboardView {
                   id="edit-page-ws-meta-appid" 
                   value="${this._escape(workspace.metaAppId || '')}" 
                   placeholder="e.g. 1029384756"
-                  class="w-full bg-[#0d0d10] border border-zinc-700 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 rounded-xl px-4 py-2.5 text-sm text-white font-mono transition"
+                  class="w-full bg-[#222630] border border-zinc-700 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 rounded-xl px-4 py-2.5 text-sm text-white font-mono transition"
                 />
                 <p class="text-[11px] text-zinc-500 mt-1.5">Enter the Meta App ID associated with this workspace's integrations.</p>
               </div>
@@ -2499,7 +2527,7 @@ export class DashboardView {
                   id="edit-page-ws-meta-appsecret" 
                   value="${this._escape(workspace.metaAppSecret || '')}" 
                   placeholder="e.g. 5f4dcc3b5aa765d61d8327deb882cf99"
-                  class="w-full bg-[#0d0d10] border border-zinc-700 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 rounded-xl px-4 py-2.5 text-sm text-white font-mono transition"
+                  class="w-full bg-[#222630] border border-zinc-700 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 rounded-xl px-4 py-2.5 text-sm text-white font-mono transition"
                 />
                 <p class="text-[11px] text-zinc-500 mt-1.5">Enter the Meta App Secret. This is required for secure Webhook integration.</p>
               </div>
@@ -2515,7 +2543,7 @@ export class DashboardView {
 
                 <div id="edit-page-channels-list" class="space-y-2.5">
                   ${channelsList.length > 0 ? channelsList.map(c => `
-                    <div class="flex items-center justify-between p-3 rounded-2xl bg-[#0d0d10] border border-zinc-800 text-xs" id="channel-row-${c.id}">
+                    <div class="flex items-center justify-between p-3 rounded-2xl bg-[#222630] border border-zinc-800 text-xs" id="channel-row-${c.id}">
                       <div class="flex items-center gap-3 min-w-0">
                         <div class="w-9 h-9 rounded-xl bg-zinc-800 flex items-center justify-center shrink-0">
                           ${this._getChannelIcon(c.platform || c.channel)}
@@ -2535,7 +2563,7 @@ export class DashboardView {
                         <span>Delete</span>
                       </button>
                     </div>
-                  `).join('') : '<p class="text-xs text-zinc-500 italic p-3 rounded-xl bg-[#0d0d10] border border-zinc-800">No channels linked to this workspace.</p>'}
+                  `).join('') : '<p class="text-xs text-zinc-500 italic p-3 rounded-xl bg-[#222630] border border-zinc-800">No channels linked to this workspace.</p>'}
                 </div>
               </div>
 
@@ -2729,7 +2757,7 @@ export class DashboardView {
           </p>
 
           <!-- Channel & Workspace Metadata Callout Card -->
-          <div class="bg-[#0d0d10] border border-zinc-800 rounded-2xl p-4 space-y-2.5 mb-6 text-xs">
+          <div class="bg-[#222630] border border-zinc-800 rounded-2xl p-4 space-y-2.5 mb-6 text-xs">
             <div class="flex items-center justify-between pb-2 border-b border-zinc-800/80">
               <span class="text-zinc-500 font-medium">Channel</span>
               <span class="text-white font-semibold flex items-center gap-1.5 capitalize">
@@ -2855,7 +2883,7 @@ export class DashboardView {
           <div class="bento-card rounded-3xl overflow-hidden border border-zinc-800 shadow-2xl">
             
             <!-- Config Header & Master Toggle (Triggers PATCH /channels/:id/status) -->
-            <div class="p-6 sm:p-8 border-b border-zinc-800 bg-[#0d0d10] flex items-center justify-between gap-4">
+            <div class="p-6 sm:p-8 border-b border-zinc-800 bg-[#222630] flex items-center justify-between gap-4">
               <div class="flex items-center gap-4">
                 <div id="edit-channel-icon-wrapper" class="w-12 h-12 bg-zinc-800 rounded-xl flex items-center justify-center border border-zinc-700 text-white font-bold text-lg shadow-inner shrink-0">
                   ${this._getChannelIcon(chPlatform)}
@@ -2902,7 +2930,7 @@ export class DashboardView {
                 <div class="relative">
                   <select 
                     id="edit-channel-platform" 
-                    class="w-full appearance-none bg-[#0d0d10] border border-zinc-700 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 rounded-xl px-4 py-2.5 text-sm text-white font-medium transition pr-10 cursor-pointer capitalize"
+                    class="w-full appearance-none bg-[#222630] border border-zinc-700 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 rounded-xl px-4 py-2.5 text-sm text-white font-medium transition pr-10 cursor-pointer capitalize"
                   >
                     <option value="facebook" ${chPlatform === 'facebook' ? 'selected' : ''}>Facebook</option>
                     <option value="instagram" ${chPlatform === 'instagram' ? 'selected' : ''}>Instagram</option>
@@ -2926,7 +2954,7 @@ export class DashboardView {
                   id="edit-channel-meta-page-id" 
                   value="${this._escape(channel.metaPageId || '')}" 
                   placeholder="e.g. 10123456789"
-                  class="w-full bg-[#0d0d10] border border-zinc-700 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 rounded-xl px-4 py-2.5 text-sm text-white font-mono transition"
+                  class="w-full bg-[#222630] border border-zinc-700 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 rounded-xl px-4 py-2.5 text-sm text-white font-mono transition"
                 />
                 <p class="text-[10px] text-zinc-500 mt-1.5">The numeric ID of your connected Facebook/Instagram page.</p>
               </div>
@@ -2941,7 +2969,7 @@ export class DashboardView {
                   id="edit-channel-page-access-token" 
                   value="${this._escape(channel.pageAccessToken || '')}" 
                   placeholder="EAAGm0PX4ZC..."
-                  class="w-full bg-[#0d0d10] border border-zinc-700 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 rounded-xl px-4 py-2.5 text-sm text-white font-mono transition"
+                  class="w-full bg-[#222630] border border-zinc-700 focus:border-zinc-400 focus:ring-1 focus:ring-zinc-400 rounded-xl px-4 py-2.5 text-sm text-white font-mono transition"
                 />
                 <p class="text-[10px] text-zinc-500 mt-1.5">The long-lived access token required to send and receive messages.</p>
               </div>
@@ -3160,7 +3188,7 @@ export class DashboardView {
           The backend server rejected the request to retrieve the workspaces directory.
         </p>
 
-        <div class="w-full max-w-lg bg-[#0d0d10] border border-zinc-800 rounded-2xl p-4 sm:p-5 text-left shadow-inner mb-8">
+        <div class="w-full max-w-lg bg-[#222630] border border-zinc-800 rounded-2xl p-4 sm:p-5 text-left shadow-inner mb-8">
           <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-zinc-800 text-[11px] font-mono text-zinc-500 uppercase tracking-wider">
             <div class="flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-rose-500"></span>
@@ -3168,7 +3196,7 @@ export class DashboardView {
             </div>
             <span class="text-zinc-600 font-mono">/workspaces/</span>
           </div>
-          <div class="font-mono text-xs text-rose-300/90 leading-relaxed break-words bg-[#111114] p-3.5 rounded-xl border border-zinc-800/80">
+          <div class="font-mono text-xs text-rose-300/90 leading-relaxed break-words bg-[#1A1D24] p-3.5 rounded-xl border border-zinc-800/80">
             <span class="text-zinc-600 select-none">&gt; </span>${this._escape(errorMessage || 'Server did not respond')}
           </div>
         </div>
@@ -3218,7 +3246,7 @@ export class DashboardView {
       ? 'border-emerald-500/30 shadow-emerald-500/10' 
       : (isError ? 'border-rose-500/30 shadow-rose-500/10' : 'border-zinc-700/80');
 
-    toast.className = `flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#111114]/95 backdrop-blur-xl border ${borderStyle} text-white shadow-2xl text-xs font-medium pointer-events-auto transition-all duration-300 transform translate-y-3 opacity-0 max-w-sm`;
+    toast.className = `flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#1A1D24]/95 backdrop-blur-xl border ${borderStyle} text-white shadow-2xl text-xs font-medium pointer-events-auto transition-all duration-300 transform translate-y-3 opacity-0 max-w-sm`;
     toast.innerHTML = `
       ${icon}
       <span class="flex-1 leading-snug">${this._escape(message)}</span>
@@ -3294,7 +3322,7 @@ export class DashboardView {
     }
     this.productsWorkspaceSelect.innerHTML = workspaces.map(w => {
       const isSelected = String(w.id) === String(selectedWorkspaceId);
-      return `<option value="${w.id}" class="bg-[#111114] text-white" ${isSelected ? 'selected' : ''}>${this._escape(w.name || `Workspace #${w.id}`)}</option>`;
+      return `<option value="${w.id}" class="bg-[#1A1D24] text-white" ${isSelected ? 'selected' : ''}>${this._escape(w.name || `Workspace #${w.id}`)}</option>`;
     }).join('');
   }
 
@@ -3687,9 +3715,9 @@ export class DashboardView {
     }).join('');
 
     this.productsGridContainer.innerHTML = `
-      <div class="bento-card rounded-3xl overflow-hidden border border-zinc-800/80 shadow-2xl bg-[#111114]">
+      <div class="bento-card rounded-3xl overflow-hidden border border-zinc-800/80 shadow-2xl bg-[#1A1D24]">
         <!-- Table Toolbar -->
-        <div class="p-5 border-b border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#0d0d10]/40">
+        <div class="p-5 border-b border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#222630]/40">
           <div class="flex items-center gap-2">
             <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Inventory Catalog</span>
             <span class="text-[11px] font-mono text-zinc-400 bg-zinc-900 border border-zinc-800 px-2.5 py-0.5 rounded-full">${products.length} Products</span>
@@ -3704,7 +3732,7 @@ export class DashboardView {
         <div class="overflow-x-auto no-scrollbar">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="border-b border-zinc-800 text-[10px] font-bold uppercase text-zinc-500 tracking-wider bg-[#0d0d10]/80">
+              <tr class="border-b border-zinc-800 text-[10px] font-bold uppercase text-zinc-500 tracking-wider bg-[#222630]/80">
                 <th class="py-3.5 px-5">Product</th>
                 <th class="py-3.5 px-4">Price</th>
                 <th class="py-3.5 px-4">Status</th>
@@ -3981,7 +4009,7 @@ export class DashboardView {
               </div>
               
               ${variants.length > 0 ? `
-                <div class="overflow-x-auto no-scrollbar border border-zinc-800/80 rounded-2xl bg-[#0d0d10]/60">
+                <div class="overflow-x-auto no-scrollbar border border-zinc-800/80 rounded-2xl bg-[#222630]/60">
                   <table class="w-full text-left border-collapse">
                     <thead>
                       <tr class="border-b border-zinc-800 text-[10px] font-bold uppercase text-zinc-500 tracking-wider">
@@ -4034,7 +4062,7 @@ export class DashboardView {
                   id="edit-product-name" 
                   value="${this._escape(product.name)}" 
                   required 
-                  class="w-full bg-[#0d0d10] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500"
+                  class="w-full bg-[#222630] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500"
                 />
               </div>
 
@@ -4047,7 +4075,7 @@ export class DashboardView {
                     id="edit-product-price" 
                     value="${product.price || 0}" 
                     required 
-                    class="w-full bg-[#0d0d10] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500"
+                    class="w-full bg-[#222630] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500"
                   />
                 </div>
 
@@ -4055,7 +4083,7 @@ export class DashboardView {
                   <label class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Status</label>
                   <select 
                     id="edit-product-status" 
-                    class="w-full bg-[#0d0d10] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-zinc-500"
+                    class="w-full bg-[#222630] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-zinc-500"
                   >
                     <option value="true" ${product.isActive !== false ? 'selected' : ''}>Active</option>
                     <option value="false" ${product.isActive === false ? 'selected' : ''}>Draft / Inactive</option>
@@ -4070,7 +4098,7 @@ export class DashboardView {
                   id="edit-product-image" 
                   value="${this._escape(product.imageUrl || '')}" 
                   placeholder="https://..." 
-                  class="w-full bg-[#0d0d10] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-zinc-500"
+                  class="w-full bg-[#222630] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-zinc-500"
                 />
               </div>
 
@@ -4079,7 +4107,7 @@ export class DashboardView {
                 <textarea 
                   id="edit-product-description" 
                   rows="3" 
-                  class="w-full bg-[#0d0d10] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-zinc-500"
+                  class="w-full bg-[#222630] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-zinc-500"
                 >${this._escape(product.description || '')}</textarea>
               </div>
 
@@ -4321,10 +4349,10 @@ export class DashboardView {
 
     this.modalContainer.innerHTML = `
       <div id="create-product-drawer-backdrop" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex justify-end transition-opacity duration-300 opacity-0">
-        <div id="create-product-drawer" class="w-full max-w-3xl h-full bg-[#111114] border-l border-zinc-800/80 shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300 ease-out">
+        <div id="create-product-drawer" class="w-full max-w-3xl h-full bg-[#1A1D24] border-l border-zinc-800/80 shadow-2xl flex flex-col transform translate-x-full transition-transform duration-300 ease-out">
           
           <!-- Sticky Drawer Header -->
-          <div class="px-6 py-5 border-b border-zinc-800 bg-[#0d0d10]/95 backdrop-blur-md flex items-center justify-between shrink-0">
+          <div class="px-6 py-5 border-b border-zinc-800 bg-[#222630]/95 backdrop-blur-md flex items-center justify-between shrink-0">
             <div class="flex items-center gap-3">
               <div class="w-9 h-9 rounded-xl bg-white text-black flex items-center justify-center font-bold text-sm shadow-md">
                 <i class="fa-solid fa-boxes-stacked"></i>
@@ -4348,7 +4376,7 @@ export class DashboardView {
             <div id="create-product-feedback" class="hidden text-xs py-2.5 px-3.5 rounded-xl"></div>
 
             <!-- SECTION 1: BASE DETAILS -->
-            <div class="bento-card p-5 sm:p-6 rounded-2xl bg-[#0d0d10] border border-zinc-800 space-y-4">
+            <div class="bento-card p-5 sm:p-6 rounded-2xl bg-[#222630] border border-zinc-800 space-y-4">
               <div class="flex items-center justify-between pb-3 border-b border-zinc-800/80">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-300 flex items-center gap-2">
                   <i class="fa-solid fa-cube text-zinc-400"></i>
@@ -4441,7 +4469,7 @@ export class DashboardView {
             </div>
 
             <!-- SECTION 2: VARIANT GENERATOR (OPTIONS) -->
-            <div class="bento-card p-5 sm:p-6 rounded-2xl bg-[#0d0d10] border border-zinc-800 space-y-4">
+            <div class="bento-card p-5 sm:p-6 rounded-2xl bg-[#222630] border border-zinc-800 space-y-4">
               <div class="flex items-center justify-between pb-3 border-b border-zinc-800/80">
                 <div class="flex items-center gap-2">
                   <i class="fa-solid fa-sliders text-zinc-400"></i>
@@ -4513,7 +4541,7 @@ export class DashboardView {
             </div>
 
             <!-- SECTION 3: DYNAMIC MATRIX TABLE -->
-            <div id="drawer-matrix-section" class="bento-card p-5 sm:p-6 rounded-2xl bg-[#0d0d10] border border-zinc-800 space-y-4 ${state.hasOptions ? '' : 'hidden'}">
+            <div id="drawer-matrix-section" class="bento-card p-5 sm:p-6 rounded-2xl bg-[#222630] border border-zinc-800 space-y-4 ${state.hasOptions ? '' : 'hidden'}">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-zinc-800/80">
                 <div class="flex items-center gap-2">
                   <i class="fa-solid fa-table-cells text-zinc-400"></i>
@@ -4547,7 +4575,7 @@ export class DashboardView {
           </div>
 
           <!-- Sticky Drawer Footer -->
-          <div class="px-6 py-4 border-t border-zinc-800 bg-[#0d0d10]/95 backdrop-blur-md flex items-center justify-between shrink-0">
+          <div class="px-6 py-4 border-t border-zinc-800 bg-[#222630]/95 backdrop-blur-md flex items-center justify-between shrink-0">
             <div class="text-xs text-zinc-400 flex items-center gap-2">
               <span id="drawer-footer-summary">0 variants configured</span>
             </div>
@@ -4893,7 +4921,7 @@ export class DashboardView {
       }).join('');
 
       matrixTableContainer.innerHTML = `
-        <div class="overflow-x-auto no-scrollbar border border-zinc-800/80 rounded-2xl bg-[#0d0d10]/60">
+        <div class="overflow-x-auto no-scrollbar border border-zinc-800/80 rounded-2xl bg-[#222630]/60">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="border-b border-zinc-800 text-[10px] font-bold uppercase text-zinc-400 tracking-wider bg-[#141417]">

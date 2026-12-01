@@ -519,7 +519,7 @@ export class ChatView {
 
         <!-- System Execution Tag -->
         <div class="flex justify-center my-3">
-          <div class="bg-[#0d0d10] border border-zinc-800 rounded-lg px-3 py-1.5 text-[10px] font-mono text-zinc-400 flex items-center gap-2 shadow-sm">
+          <div class="bg-[#222630] border border-zinc-800 rounded-lg px-3 py-1.5 text-[10px] font-mono text-zinc-400 flex items-center gap-2 shadow-sm">
             <i class="fa-solid fa-bolt text-amber-400"></i>
             <span>Conversation Connected: <strong class="text-white">${heading}</strong></span>
             <span class="text-emerald-400 bg-emerald-500/10 px-1.5 py-0.2 rounded border border-emerald-500/20">LIVE</span>
@@ -531,7 +531,7 @@ export class ChatView {
     // PANE 2: Live Chat Timeline
     this.activeChatContainer.innerHTML = `
       <!-- Active Chat Header -->
-      <div class="h-14 border-b border-zinc-800 px-4 sm:px-6 flex items-center justify-between shrink-0 bg-[#0d0d10]">
+      <div class="h-14 border-b border-zinc-800 px-4 sm:px-6 flex items-center justify-between shrink-0 bg-[#222630]">
         <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <!-- Mobile Back Button (Only on mobile: md:hidden) -->
           <button 
@@ -545,7 +545,7 @@ export class ChatView {
           </button>
 
           <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 p-0.5 shrink-0">
-            <div class="w-full h-full bg-[#111114] rounded-full flex items-center justify-center text-xs font-bold text-white">
+            <div class="w-full h-full bg-[#1A1D24] rounded-full flex items-center justify-center text-xs font-bold text-white">
               ${initials}
             </div>
           </div>
@@ -600,9 +600,9 @@ export class ChatView {
       </div>
 
       <!-- Chat Input Intervene -->
-      <div class="p-4 border-t border-zinc-800 bg-[#0d0d10]">
+      <div class="p-4 border-t border-zinc-800 bg-[#222630]">
         <div class="relative">
-          <input type="text" placeholder="AI Agent is actively handling this thread. Type here to intervene..." class="w-full bg-[#111114] border border-zinc-800 rounded-xl pl-4 pr-20 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-700">
+          <input type="text" placeholder="AI Agent is actively handling this thread. Type here to intervene..." class="w-full bg-[#1A1D24] border border-zinc-800 rounded-xl pl-4 pr-20 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-700">
           <button type="button" class="absolute right-2 top-1.5 bg-zinc-800 text-zinc-400 hover:text-white px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer">Send</button>
         </div>
       </div>
@@ -631,7 +631,7 @@ export class ChatView {
       <!-- Active Order State -->
       <div id="active-cart-card">
         <h3 class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-3">Active Order State</h3>
-        <div class="bg-[#111114] border border-zinc-800 rounded-2xl p-4 space-y-3 shadow-sm">
+        <div class="bg-[#1A1D24] border border-zinc-800 rounded-2xl p-4 space-y-3 shadow-sm">
           <div class="flex justify-between items-center">
             <span class="text-xs font-bold text-white">Cart #${this._escape(cartId)}</span>
             <span class="text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full">ACTIVE</span>
@@ -660,7 +660,7 @@ export class ChatView {
           <h3 class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Customer Orders</h3>
           <span id="user-orders-count-badge" class="text-[10px] font-mono text-zinc-500 bg-zinc-800/80 border border-zinc-700/60 px-2 py-0.5 rounded-full">Syncing...</span>
         </div>
-        <div id="user-orders-list-container" class="bg-[#111114] border border-zinc-800 rounded-2xl p-3 space-y-2 max-h-56 overflow-y-auto shadow-sm">
+        <div id="user-orders-list-container" class="bg-[#1A1D24] border border-zinc-800 rounded-2xl p-3 space-y-2 max-h-56 overflow-y-auto shadow-sm">
           <div class="py-4 flex flex-col items-center justify-center text-zinc-500 text-xs gap-2">
             <svg class="animate-spin h-4 w-4 text-blue-400" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -674,7 +674,7 @@ export class ChatView {
       <!-- Channel Telemetry -->
       <div>
         <h3 class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-3">Channel Telemetry</h3>
-        <div class="bg-[#111114] border border-zinc-800 rounded-2xl p-4 space-y-2.5 text-xs shadow-sm">
+        <div class="bg-[#1A1D24] border border-zinc-800 rounded-2xl p-4 space-y-2.5 text-xs shadow-sm">
           <div class="flex justify-between">
             <span class="text-zinc-400">Platform</span>
             <span class="text-white font-medium capitalize flex items-center gap-1.5">
@@ -801,9 +801,9 @@ export class ChatView {
     if (!this.filterWorkspace) return;
     const wsList = Array.isArray(workspaces) ? workspaces : [];
 
-    let optionsHtml = `<option value="all" class="bg-[#111114] text-white">All Workspaces</option>`;
+    let optionsHtml = `<option value="all" class="bg-[#1A1D24] text-white">All Workspaces</option>`;
     optionsHtml += wsList.map(ws => `
-      <option value="${ws.id}" class="bg-[#111114] text-white" ${String(ws.id) === String(currentSelectedId) ? 'selected' : ''}>
+      <option value="${ws.id}" class="bg-[#1A1D24] text-white" ${String(ws.id) === String(currentSelectedId) ? 'selected' : ''}>
         ${this._escape(ws.name || `Workspace #${ws.id}`)}
       </option>
     `).join('');
@@ -815,9 +815,9 @@ export class ChatView {
     if (!this.filterChannel) return;
     const chList = Array.isArray(channels) ? channels : [];
 
-    let optionsHtml = `<option value="all" class="bg-[#111114] text-white">All Channels</option>`;
+    let optionsHtml = `<option value="all" class="bg-[#1A1D24] text-white">All Channels</option>`;
     optionsHtml += chList.map(ch => `
-      <option value="${ch.id}" class="bg-[#111114] text-white" ${String(ch.id) === String(currentSelectedId) ? 'selected' : ''}>
+      <option value="${ch.id}" class="bg-[#1A1D24] text-white" ${String(ch.id) === String(currentSelectedId) ? 'selected' : ''}>
         ${this._escape(this._formatChannelLabel(ch))}
       </option>
     `).join('');
@@ -921,7 +921,7 @@ export class ChatView {
       const price = Number(order.totalPrice || 0).toFixed(2);
 
       return `
-        <div class="user-order-item cursor-pointer p-3 rounded-xl bg-[#0d0d10] hover:bg-zinc-800/80 border border-zinc-800/90 hover:border-zinc-700 transition flex items-center justify-between group" data-order-id="${order.id}">
+        <div class="user-order-item cursor-pointer p-3 rounded-xl bg-[#222630] hover:bg-zinc-800/80 border border-zinc-800/90 hover:border-zinc-700 transition flex items-center justify-between group" data-order-id="${order.id}">
           <div class="min-w-0 pr-2 space-y-1">
             <div class="flex items-center gap-2">
               <span class="font-bold text-white text-xs group-hover:text-blue-400 transition">Order #${order.id}</span>
@@ -987,9 +987,9 @@ export class ChatView {
 
     modalContainer.innerHTML = `
       <div id="order-details-modal" class="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
-        <div class="relative w-full max-w-2xl bg-[#111114] border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+        <div class="relative w-full max-w-2xl bg-[#1A1D24] border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
           <!-- Modal Header -->
-          <div class="px-6 py-4 border-b border-zinc-800 flex items-center justify-between bg-[#0d0d10]">
+          <div class="px-6 py-4 border-b border-zinc-800 flex items-center justify-between bg-[#222630]">
             <div class="flex items-center gap-3">
               <div class="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
                 <i class="fa-solid fa-receipt text-sm"></i>
@@ -1014,7 +1014,7 @@ export class ChatView {
               <h4 class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-2 flex items-center gap-1.5">
                 <i class="fa-solid fa-truck text-zinc-500"></i> Shipping & Customer Information
               </h4>
-              <div class="bg-[#0d0d10] border border-zinc-800 rounded-xl p-3.5 space-y-2">
+              <div class="bg-[#222630] border border-zinc-800 rounded-xl p-3.5 space-y-2">
                 <div class="flex justify-between items-center">
                   <span class="text-zinc-500">Customer Name</span>
                   <span class="text-white font-semibold">${this._escape(order.shippingInfo?.customerName || 'N/A')}</span>
@@ -1041,7 +1041,7 @@ export class ChatView {
               </h4>
               <div class="border border-zinc-800 rounded-xl overflow-hidden">
                 <table class="w-full text-left">
-                  <thead class="bg-[#0d0d10] text-zinc-500 text-[10px] uppercase font-mono border-b border-zinc-800">
+                  <thead class="bg-[#222630] text-zinc-500 text-[10px] uppercase font-mono border-b border-zinc-800">
                     <tr>
                       <th class="p-3">Product</th>
                       <th class="p-3">SKU</th>
@@ -1050,7 +1050,7 @@ export class ChatView {
                       <th class="p-3 text-right">Subtotal</th>
                     </tr>
                   </thead>
-                  <tbody class="divide-y divide-zinc-800/60 bg-[#111114]">
+                  <tbody class="divide-y divide-zinc-800/60 bg-[#1A1D24]">
                     ${itemsRows}
                   </tbody>
                 </table>
@@ -1058,7 +1058,7 @@ export class ChatView {
             </div>
 
             <!-- Financial Summary -->
-            <div class="bg-[#0d0d10] border border-zinc-800 rounded-xl p-4 space-y-2">
+            <div class="bg-[#222630] border border-zinc-800 rounded-xl p-4 space-y-2">
               <div class="flex justify-between text-zinc-400 items-center">
                 <span class="font-medium">Total Order Amount</span>
                 <span class="text-lg font-extrabold text-emerald-400 font-mono">$${Number(order.totalPrice || 0).toFixed(2)}</span>
@@ -1079,7 +1079,7 @@ export class ChatView {
           </div>
 
           <!-- Modal Footer -->
-          <div class="px-6 py-3 border-t border-zinc-800 bg-[#0d0d10] flex justify-end">
+          <div class="px-6 py-3 border-t border-zinc-800 bg-[#222630] flex justify-end">
             <button id="close-order-modal-btn-footer" type="button" class="bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-semibold px-4 py-2 rounded-xl transition cursor-pointer">
               Close
             </button>
@@ -1222,7 +1222,7 @@ export class ChatView {
 
     cartCard.innerHTML = `
       <h3 class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-3">Active Order State</h3>
-      <div class="bg-[#111114] border border-zinc-800 rounded-2xl p-4 space-y-3 shadow-sm">
+      <div class="bg-[#1A1D24] border border-zinc-800 rounded-2xl p-4 space-y-3 shadow-sm">
         <div class="flex justify-between items-center">
           <span class="text-xs font-bold text-white">Cart #${this._escape(cartId)}</span>
           <span class="text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full">ACTIVE</span>

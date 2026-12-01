@@ -3,6 +3,8 @@
  * Handles DOM rendering, modal dialogs, bento cards, and interactive animations
  * for the Channels & Meta Integration interface.
  */
+import { init3DEffects } from '../utils/uiEffects.js';
+
 export class ChannelsView {
   constructor() {
     this._initElements();
@@ -209,7 +211,7 @@ export class ChannelsView {
 
     // Card 1: Facebook Messenger Page Card
     const fbCardHtml = `
-      <div class="bg-[#111114]/90 backdrop-blur-xl border border-white/10 rounded-2xl p-6 flex flex-col justify-between gap-6 hover:border-white/20 transition-all shadow-xl">
+      <div class="card-3d bg-[#1A1D24] border border-white/10 rounded-2xl p-6 flex flex-col justify-between gap-6 shadow-elevation-2 relative">
         <div class="flex items-start justify-between gap-4">
           <div class="flex items-center gap-3.5">
             <div class="w-12 h-12 rounded-2xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 shrink-0">
@@ -222,7 +224,7 @@ export class ChannelsView {
           </div>
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-[11px] font-semibold shrink-0">
             <span class="relative flex h-2 w-2">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="status-pulse-ring absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
             Webhook Active
@@ -246,7 +248,7 @@ export class ChannelsView {
             <p class="text-sm font-semibold text-white">Sara AI Auto-Reply</p>
             <p class="text-xs text-zinc-400">${autoReplyState.fb ? 'Autonomous DM replies enabled' : 'Paused — manual inbox only'}</p>
           </div>
-          <button type="button" id="toggle-autoreply-fb-btn" role="switch" aria-checked="${autoReplyState.fb}" class="relative inline-flex h-7 w-12 items-center rounded-full transition-colors cursor-pointer ${autoReplyState.fb ? 'bg-orange-500 shadow-orange-glow-sm' : 'bg-zinc-700'}">
+          <button type="button" id="toggle-autoreply-fb-btn" role="switch" aria-checked="${autoReplyState.fb}" class="relative inline-flex h-7 w-12 items-center rounded-full transition-colors cursor-pointer ${autoReplyState.fb ? 'bg-[#FF6B1A] shadow-orange-glow-sm' : 'bg-zinc-700'}">
             <span class="inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${autoReplyState.fb ? 'translate-x-6' : 'translate-x-1'}"></span>
           </button>
         </div>
@@ -257,7 +259,7 @@ export class ChannelsView {
     let igCardHtml = '';
     if (page.igHandle) {
       igCardHtml = `
-        <div class="bg-[#111114]/90 backdrop-blur-xl border border-white/10 rounded-2xl p-6 flex flex-col justify-between gap-6 hover:border-white/20 transition-all shadow-xl">
+        <div class="card-3d bg-[#1A1D24] border border-white/10 rounded-2xl p-6 flex flex-col justify-between gap-6 shadow-elevation-2 relative">
           <div class="flex items-start justify-between gap-4">
             <div class="flex items-center gap-3.5">
               <div class="w-12 h-12 rounded-2xl bg-pink-500/15 border border-pink-500/30 flex items-center justify-center text-pink-400 shrink-0">
@@ -270,7 +272,7 @@ export class ChannelsView {
             </div>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-[11px] font-semibold shrink-0">
               <span class="relative flex h-2 w-2">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="status-pulse-ring absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
               </span>
               Webhook Active
@@ -294,7 +296,7 @@ export class ChannelsView {
               <p class="text-sm font-semibold text-white">Sara AI Auto-Reply</p>
               <p class="text-xs text-zinc-400">${autoReplyState.ig ? 'Autonomous IG DM replies enabled' : 'Paused — manual inbox only'}</p>
             </div>
-            <button type="button" id="toggle-autoreply-ig-btn" role="switch" aria-checked="${autoReplyState.ig}" class="relative inline-flex h-7 w-12 items-center rounded-full transition-colors cursor-pointer ${autoReplyState.ig ? 'bg-orange-500 shadow-orange-glow-sm' : 'bg-zinc-700'}">
+            <button type="button" id="toggle-autoreply-ig-btn" role="switch" aria-checked="${autoReplyState.ig}" class="relative inline-flex h-7 w-12 items-center rounded-full transition-colors cursor-pointer ${autoReplyState.ig ? 'bg-[#FF6B1A] shadow-orange-glow-sm' : 'bg-zinc-700'}">
               <span class="inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${autoReplyState.ig ? 'translate-x-6' : 'translate-x-1'}"></span>
             </button>
           </div>
@@ -302,7 +304,7 @@ export class ChannelsView {
       `;
     } else {
       igCardHtml = `
-        <div class="bg-[#111114]/60 border border-dashed border-white/15 rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-3 shadow-lg">
+        <div class="card-3d bg-[#1A1D24]/80 border border-dashed border-white/15 rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-3 shadow-elevation-1">
           <div class="w-12 h-12 rounded-2xl bg-zinc-800/80 border border-white/10 flex items-center justify-center text-zinc-500">
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
           </div>
@@ -346,6 +348,9 @@ export class ChannelsView {
     if (switchIgBtn && onReset) {
       switchIgBtn.addEventListener('click', () => onReset());
     }
+
+    // Initialize 3D perspective tilt & ambient lighting on the newly rendered cards
+    init3DEffects();
   }
 
   /**
@@ -450,7 +455,7 @@ export class ChannelsView {
   }
 
   /**
-   * Toast notification system matching Xynex luxury neon styling
+   * Toast notification system matching SYNCORA executive styling
    */
   showToast(message, type = 'info') {
     let container = document.getElementById('toast-container');
@@ -464,18 +469,18 @@ export class ChannelsView {
     const toast = document.createElement('div');
     const colors = {
       success: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300',
-      info: 'bg-zinc-900/95 border-white/15 text-zinc-200',
-      orange: 'bg-orange-500/15 border-orange-500/30 text-orange-300',
+      info: 'bg-[#1A1D24]/95 border-white/15 text-zinc-200',
+      orange: 'bg-[#FF6B1A]/15 border-[#FF6B1A]/35 text-[#FFA066]',
       error: 'bg-rose-500/15 border-rose-500/30 text-rose-300'
     };
 
     const dotColor = type === 'success' 
       ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' 
       : (type === 'orange' 
-        ? 'bg-orange-400 shadow-orange-glow-sm' 
+        ? 'bg-[#FF6B1A] shadow-orange-glow-sm' 
         : (type === 'error' ? 'bg-rose-400 shadow-[0_0_8px_#f43f5e]' : 'bg-zinc-400'));
 
-    toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border backdrop-blur-xl text-xs sm:text-sm font-medium shadow-2xl animate-fade-up ${colors[type] || colors.info}`;
+    toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border backdrop-blur-xl text-xs sm:text-sm font-medium shadow-elevation-2 animate-fade-up ${colors[type] || colors.info}`;
     toast.innerHTML = `
       <span class="w-2 h-2 rounded-full ${dotColor} shrink-0"></span>
       <span class="leading-snug">${this._escape(message)}</span>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <linearGradient id="sTopGrad" x1="20%" y1="10%" x2="90%" y2="80%">
+      <stop offset="0%" stop-color="#FF8A43" />
+      <stop offset="50%" stop-color="#FF6B1A" />
+      <stop offset="100%" stop-color="#E25506" />
+    </linearGradient>
+    <linearGradient id="sBottomGrad" x1="10%" y1="20%" x2="80%" y2="90%">
+      <stop offset="0%" stop-color="#FF7A29" />
+      <stop offset="60%" stop-color="#E25506" />
+      <stop offset="100%" stop-color="#B83F00" />
+    </linearGradient>
+    <linearGradient id="sFacetGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFA366" />
+      <stop offset="100%" stop-color="#FF6B1A" />
+    </linearGradient>
+  </defs>
+  <!-- Upper Ribbon of S -->
+  <path d="M 28 42 L 52 18 L 82 18 L 58 42 Z" fill="url(#sTopGrad)" />
+  <path d="M 82 18 L 58 42 L 72 56 L 96 32 Z" fill="url(#sFacetGrad)" />
+  <path d="M 44 42 L 58 42 L 72 56 L 58 56 Z" fill="url(#sBottomGrad)" />
+  <!-- Lower Ribbon of S -->
+  <path d="M 72 58 L 48 82 L 18 82 L 42 58 Z" fill="url(#sBottomGrad)" />
+  <path d="M 18 82 L 42 58 L 28 44 L 4 68 Z" fill="url(#sFacetGrad)" />
+  <path d="M 56 58 L 42 58 L 28 44 L 42 44 Z" fill="url(#sTopGrad)" />
+</svg>

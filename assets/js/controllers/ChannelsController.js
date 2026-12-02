@@ -363,6 +363,26 @@ export class ChannelsController {
   }
 
   /**
+   * Handles successful OAuth callback payload (from popup postMessage or direct redirect fallback)
+   * @param {Object} payload - { workspaceId, pages }
+   */
+  handleOAuthSuccess(payload) {
+    if (!payload) return;
+    if (payload.workspaceId) {
+      this.activeWorkspaceId = String(payload.workspaceId);
+    }
+
+    this.view._initElements();
+    if (!this.isModalBound) {
+      this.bindModalEvents();
+      this.isModalBound = true;
+    }
+
+    this.view.openModal();
+    this.handleMetaPagesReceived(payload.pages || []);
+  }
+
+  /**
    * Handles postMessage payloads emitted by the OAuth callback bridge
    */
   handleOAuthPostMessage(event) {
@@ -370,8 +390,7 @@ export class ChannelsController {
     if (!event.data || typeof event.data !== 'object') return;
 
     if (event.data.type === 'META_OAUTH_SUCCESS') {
-      const rawPages = event.data.pages || [];
-      this.handleMetaPagesReceived(rawPages);
+      this.handleOAuthSuccess(event.data);
     } else if (event.data.type === 'META_OAUTH_ERROR') {
       console.error('[ChannelsController] Meta OAuth error received:', event.data.error);
       this.view.showToast(event.data.error || 'Meta authorization was cancelled or failed.', 'info');

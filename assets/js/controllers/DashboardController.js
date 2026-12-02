@@ -83,12 +83,21 @@ export class DashboardController {
     };
 
     // 4. Handle initial section display based on URL hash
-    const initialHash = window.location.hash.replace('#', '') || 'overview';
+    let initialHash = window.location.hash.replace('#', '') || 'overview';
+    const isOAuthCallback = window.location.hash.startsWith('#meta-oauth-callback=');
+    if (isOAuthCallback) {
+      initialHash = 'workspaces';
+    }
     this.view.setActiveSidebarLink(initialHash);
     await this.handleNavigation(initialHash);
 
     window.addEventListener('hashchange', () => {
-      const hash = window.location.hash.replace('#', '') || 'overview';
+      const fullHash = window.location.hash || '';
+      if (fullHash.startsWith('#meta-oauth-callback=')) {
+        this.checkMetaOAuthCallback();
+        return;
+      }
+      const hash = fullHash.replace('#', '') || 'overview';
       this.view.setActiveSidebarLink(hash);
       this.handleNavigation(hash);
     });
@@ -112,6 +121,11 @@ export class DashboardController {
       this.view.hidePageLoading();
     }
     this.setupBackgroundPolling();
+
+    // Check if redirected from Meta OAuth callback with payload in hash (when window.opener is null)
+    if (isOAuthCallback) {
+      await this.checkMetaOAuthCallback();
+    }
 
 
 // 7. Re-fetch ONLY if the authenticated user actually changes
@@ -950,5 +964,54 @@ export class DashboardController {
     console.log(`DashboardController: Timeframe changed to ${timeframe}`);
     const metrics = await this.model.fetchMetrics(); 
     this.view.renderMetrics(metrics);
+  }
+
+  /**
+   * Checks if redirected from Meta OAuth callback with encoded payload in URL hash
+   * Fallback flow when window.opener is null
+   */
+  async checkMetaOAuthCallback() {
+    const hash = window.location.hash || '';
+    if (!hash.startsWith('#meta-oauth-callback=')) {
+      return;
+    }
+
+    try {
+      const rawEncoded = hash.slice('#meta-oauth-callback='.length);
+
+      // 1. Immediately clear hash with replaceState so tokens/pages don't stay in the URL
+      const cleanUrl = window.location.pathname + window.location.search;
+      window.history.replaceState(null, document.title, cleanUrl);
+
+      // Decode UTF-8 safe base64 payload
+      const decodeBase64Utf8 = (base64Str) => {
+        try {
+          const binary = atob(base64Str);
+          const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+          return new TextDecoder().decode(bytes);
+        } catch (e) {
+          return decodeURIComponent(escape(atob(base64Str)));
+        }
+      };
+
+      const decodedStr = decodeBase64Utf8(decodeURIComponent(rawEncoded));
+      const payload = JSON.parse(decodedStr);
+
+      if (payload && payload.workspaceId) {
+        // 2. Open the exact workspace detail view
+        await this.openWorkspaceDetail(payload.workspaceId);
+
+        // 3. Trigger channelsController to open the Page Selection Modal with pages
+        if (this.channelsController && typeof this.channelsController.handleOAuthSuccess === 'function') {
+          this.channelsController.handleOAuthSuccess(payload);
+        }
+      }
+    } catch (err) {
+      console.error('[DashboardController] Failed to parse Meta OAuth callback from hash:', err);
+      this.view.showToast({
+        type: 'error',
+        message: 'Failed to process Meta authorization response.'
+      });
+    }
   }
 }

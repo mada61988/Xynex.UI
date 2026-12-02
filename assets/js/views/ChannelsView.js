@@ -129,6 +129,11 @@ export class ChannelsView {
    * Displays the list of selectable pages returned by Meta Graph API
    */
   showPagesList(pages, selectedIndex, onSelectCallback) {
+    if (this.modal) {
+      this.modal.classList.remove('hidden');
+      this.modal.classList.add('flex');
+    }
+    if (this.modalStepPermissions) this.modalStepPermissions.classList.add('hidden');
     if (this.modalStepLoading) this.modalStepLoading.classList.add('hidden');
     if (this.modalStepPages) this.modalStepPages.classList.remove('hidden');
 

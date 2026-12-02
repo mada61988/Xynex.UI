@@ -5,7 +5,8 @@ import { CONFIG } from '../config.js';
 export class ApiService {
   static async getHeaders() {
     const headers = {
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      'ngrok-skip-browser-warning': 'true'
     };
 
     if (window.Clerk && window.Clerk.session) {

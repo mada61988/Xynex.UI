@@ -6,6 +6,7 @@
  */
 import { ChannelsView } from '../views/ChannelsView.js';
 import { ApiService } from '../services/ApiServices.js';
+import { CONFIG } from '../config.js';
 
 export class ChannelsController {
   constructor(authModel = null, dashboardModel = null, dashboardView = null) {
@@ -109,7 +110,7 @@ export class ChannelsController {
     }
     const stored = localStorage.getItem('activeWorkspaceId') || localStorage.getItem('currentWorkspaceId');
     if (stored && stored !== 'all') return stored;
-    return '1';
+    return null;
   }
 
   /**
@@ -119,6 +120,10 @@ export class ChannelsController {
     this.view._initElements();
 
     const activeWsId = this.getActiveWorkspaceId();
+    if (!activeWsId) {
+      this.view.showToast('Please select a workspace before viewing channels.', 'warning');
+      return;
+    }
 
     // 1. Fetch live channels from backend
     try {
@@ -322,6 +327,10 @@ export class ChannelsController {
    */
   async handleStartMetaOAuth() {
     const activeWsId = this.getActiveWorkspaceId();
+    if (!activeWsId) {
+      this.view.showToast('Please select a workspace before connecting.', 'warning');
+      return;
+    }
 
     this.view.updateProgressSteps(2);
     this.view.showModalLoading(
@@ -386,6 +395,16 @@ export class ChannelsController {
    * Handles postMessage payloads emitted by the OAuth callback bridge
    */
   handleOAuthPostMessage(event) {
+    // S3: Verify event origin
+    const allowedOrigins = [
+      window.location.origin,
+      new URL(CONFIG.API_BASE_URL, window.location.href).origin
+    ];
+    if (!allowedOrigins.includes(event.origin)) {
+      console.warn('[ChannelsController] Ignored postMessage from unauthorized origin:', event.origin);
+      return;
+    }
+
     // Only handle messages structured from our Meta callback bridge
     if (!event.data || typeof event.data !== 'object') return;
 

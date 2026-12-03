@@ -13,64 +13,7 @@ export class DashboardModel {
       automatedSales: 142850
     };
 
-    this.fallbackUsers = [
-      {
-        "id": 4,
-        "clerkId": null,
-        "username": "mada",
-        "email": "mada@example.com",
-        "password": "1234",
-        "role": "user",
-        "imageUrl": null
-      },
-      {
-        "id": 5,
-        "clerkId": null,
-        "username": "testuser",
-        "email": "test@example.com",
-        "password": "password",
-        "role": "user",
-        "imageUrl": null
-      },
-      {
-        "id": 18,
-        "clerkId": null,
-        "username": "testuser_1773904328",
-        "email": "testuser_1773904328@xynex.com",
-        "password": "securepassword123",
-        "role": "user",
-        "imageUrl": null
-      },
-      {
-        "id": 19,
-        "clerkId": null,
-        "username": "testuser_1773904385",
-        "email": "testuser_1773904385@xynex.com",
-        "password": "securepassword123",
-        "role": "user",
-        "imageUrl": null
-      },
-      {
-        "id": 26,
-        "clerkId": "user_3K83KWuh5aviBVlREd3CSFFvE8p",
-        "username": "Mohamed Ayman",
-        "email": "mada61988@gmail.com",
-        "password": "MANAGED_BY_CLERK",
-        "role": "user",
-        "imageUrl": "https://img.clerk.com/eyJ0eXBlIjoicHJveHkiLCJzcmMiOiJodHRwczovL2ltYWdlcy5jbGVyay5kZXYvb2F1dGhfZ29vZ2xlL2ltZ18zSzgzS1pYT1dEMWhvenZQNVJRaUVJRVhLTnAifQ"
-      },
-      {
-        "id": 27,
-        "clerkId": "user_3K8AgODAZyyTpHIz5DJDkexKtsu",
-        "username": "Mark Shnaider",
-        "email": "mohamedayman.ese@gmail.com",
-        "password": "MANAGED_BY_CLERK",
-        "role": "user",
-        "imageUrl": null
-      }
-    ];
-
-    this.currentUsers = [...this.fallbackUsers];
+    this.currentUsers = [];
   }
 
   async fetchMetrics() {
@@ -354,25 +297,8 @@ export class DashboardModel {
       return this.cachedUserWorkspaces;
     }
 
-    const data = await this.apiService.fetchUserWorkspaces(clerkId);
-    let workspacesList = [];
-    if (Array.isArray(data)) {
-      workspacesList = data;
-    } else if (data && typeof data === 'object') {
-      if (Array.isArray(data.workspaces)) workspacesList = data.workspaces;
-      else if (Array.isArray(data.profiles)) workspacesList = data.profiles;
-      else if (Array.isArray(data.data)) workspacesList = data.data;
-      else if (data.id !== undefined) workspacesList = [data];
-    }
-
-    if (!Array.isArray(workspacesList) || workspacesList.length === 0) {
-      if (data && (data.message || data.error)) {
-        const msg = data.message || data.error;
-        const err = new Error(msg);
-        err.serverMessage = msg;
-        throw err;
-      }
-    }
+    // S9: Standardized on token-scoped fetchAllWorkspaces (GET /workspaces/)
+    const workspacesList = await this.apiService.fetchAllWorkspaces();
 
     // Collect all channels across all workspaces/profiles
     const allChannels = workspacesList.flatMap(p => Array.isArray(p.channels) ? p.channels : []);
@@ -465,32 +391,20 @@ export class DashboardModel {
       return this.cachedRoles;
     }
 
-    try {
-      const roles = await this.apiService.fetchRoles();
-      this.cachedRoles = roles;
-      return roles;
-    } catch (err) {
-      console.warn("ApiService.fetchRoles failed, using default roles:", err);
-      return ['user', 'admin', 'super_admin'];
-    }
+    const roles = await this.apiService.fetchRoles();
+    this.cachedRoles = roles;
+    return roles;
   }
 
   /**
    * Updates a user's role on the backend
    */
   async updateUserRole(userId, newRole) {
-    try {
-      const updatedUser = await this.apiService.updateUserRole(userId, newRole);
-      // Update in-memory user list
-      const u = this.currentUsers.find(item => item.id === Number(userId));
-      if (u) u.role = newRole;
-      return updatedUser;
-    } catch (err) {
-      console.warn("ApiService.updateUserRole failed, updating locally:", err);
-      const u = this.currentUsers.find(item => item.id === Number(userId));
-      if (u) u.role = newRole;
-      return u || { id: userId, role: newRole };
-    }
+    const updatedUser = await this.apiService.updateUserRole(userId, newRole);
+    // Update in-memory user list
+    const u = this.currentUsers.find(item => item.id === Number(userId));
+    if (u) u.role = newRole;
+    return updatedUser;
   }
 
   getUserRole(userId) {

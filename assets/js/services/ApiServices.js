@@ -220,35 +220,10 @@ export class ApiService {
     return await response.json();
   }
 
+  // DEAD: Deprecated in favor of token-scoped fetchAllWorkspaces (GET /workspaces/).
+  // Slated for complete removal in Phase 5.
   async fetchUserWorkspaces(clerkId) {
-    if (!clerkId) {
-      throw new Error("clerkId is required to fetch user workspaces");
-    }
-    const headers = await this.getHeaders();
-    const response = await fetch(`${CONFIG.API_BASE_URL}/workspaces/user/${encodeURIComponent(clerkId)}`, {
-      method: 'GET',
-      headers
-    });
-
-    if (!response.ok) {
-      let serverMessage = response.statusText;
-      try {
-        const errorData = await response.json();
-        serverMessage = errorData.message || errorData.error || errorData.detail || JSON.stringify(errorData);
-      } catch (e) {
-        try {
-          const text = await response.text();
-          if (text) serverMessage = text;
-        } catch (_) {}
-      }
-
-      const err = new Error(serverMessage || `Request failed with status ${response.status}`);
-      err.status = response.status;
-      err.serverMessage = serverMessage;
-      throw err;
-    }
-
-    return await response.json();
+    return this.fetchAllWorkspaces();
   }
 
   async fetchAllWorkspaces() {
@@ -276,7 +251,19 @@ export class ApiService {
       throw err;
     }
 
-    return await response.json();
+    const data = await response.json();
+    const workspaces = Array.isArray(data) ? data : [];
+    // C2/S9: Strict raw-array parse, shallow copy, strip tokens from nested channels
+    return workspaces.map(w => ({
+      ...w,
+      channels: Array.isArray(w.channels) ? w.channels.map(ch => {
+        const safeCh = { ...ch };
+        delete safeCh.pageAccessToken;
+        delete safeCh.page_access_token;
+        delete safeCh.accessToken;
+        return safeCh;
+      }) : []
+    }));
   }
 
   async fetchUserProfiles(clerkId) {
@@ -311,7 +298,16 @@ export class ApiService {
       throw err;
     }
 
-    return await response.json();
+    const data = await response.json();
+    const channels = Array.isArray(data) ? data : [];
+    // C1: Strict parse snake_case raw array, strip page_access_token
+    return channels.map(ch => {
+      const safeCh = { ...ch };
+      delete safeCh.page_access_token;
+      delete safeCh.pageAccessToken;
+      delete safeCh.accessToken;
+      return safeCh;
+    });
   }
 
   async getMetaAuthUrl(workspaceId) {
@@ -726,11 +722,27 @@ export class ApiService {
     });
 
     if (!response.ok) {
-      throw new Error(`Failed to fetch roles: ${response.statusText}`);
+      let serverMessage = response.statusText;
+      try {
+        const errorData = await response.json();
+        serverMessage = errorData.message || errorData.error || errorData.detail || JSON.stringify(errorData);
+      } catch (e) {
+        try {
+          const text = await response.text();
+          if (text) serverMessage = text;
+        } catch (_) {}
+      }
+      const err = new Error(serverMessage || `Failed to fetch roles: ${response.statusText}`);
+      err.status = response.status;
+      err.serverMessage = serverMessage;
+      throw err;
     }
 
     const data = await response.json();
-    return Array.isArray(data) ? data : (data.roles || ['user', 'admin', 'super_admin']);
+    if (!data || !Array.isArray(data.roles)) {
+      throw new Error("Invalid roles response from server");
+    }
+    return data.roles;
   }
 
   async updateUserRole(userId, role) {

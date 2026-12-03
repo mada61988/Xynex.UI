@@ -944,6 +944,7 @@ export class DashboardController {
     } catch (err) {
       console.error("DashboardController: Failed to fetch roles:", err);
       this.view.cancelRoleEdit(userId, currentRole);
+      this.view.showToast({ type: 'error', message: "Failed to load roles. Please try again." });
     }
   }
 
@@ -951,10 +952,11 @@ export class DashboardController {
     try {
       await this.model.updateUserRole(userId, newRole);
       this.view.renderUserRoleSaved(userId, newRole);
+      this.view.showToast({ type: 'success', message: `Role updated to ${newRole}` });
     } catch (err) {
       console.error("DashboardController: Failed to save user role:", err);
-      alert("Failed to update user role. Please try again.");
       this.view.cancelRoleEdit(userId, this.model.getUserRole(userId));
+      this.view.showToast({ type: 'error', message: "Couldn't save role. Please try again." });
     }
   }
 

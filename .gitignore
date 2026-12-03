@@ -1,8 +1,7 @@
 # Environment variables & secrets (CRITICAL: Never commit to Git)
 .env
-.env*.local
-.env.development
-.env.production
+.env.*
+!.env.example
 
 # Dependencies
 node_modules/
@@ -10,3 +9,12 @@ node_modules/
 # OS metadata
 .DS_Store
 Thumbs.db
+
+# Security & Credentials
+*accessKeys*.csv
+*.sql
+*.dump
+
+# Logs
+logs/
+*.log

@@ -490,6 +490,17 @@ export class ChannelsController {
   }
 
   /**
+   * Helper to display notifications using DashboardView or ChannelsView
+   */
+  _notifyToast({ type = 'info', message = '' } = {}) {
+    if (this.dashboardView && typeof this.dashboardView.showToast === 'function') {
+      this.dashboardView.showToast({ type, message });
+    } else if (this.view && typeof this.view.showToast === 'function') {
+      this.view.showToast(message, type === 'error' ? 'error' : (type === 'success' ? 'success' : 'info'));
+    }
+  }
+
+  /**
    * Toggles Sara AI Auto-Reply for a channel
    */
   async handleToggleAutoReply(channelIdOrPlatform, currentStatus) {
@@ -504,21 +515,29 @@ export class ChannelsController {
     }
 
     if (!channelId) {
-      this.view.showToast('Channel record not found for toggle.', 'info');
+      this._notifyToast({ type: 'error', message: 'Channel record not found for toggle.' });
       return;
     }
 
+    // Set loading spinner state on toggle button
+    if (this.dashboardView && typeof this.dashboardView.setChannelToggleLoading === 'function') {
+      this.dashboardView.setChannelToggleLoading(channelId, true);
+    }
+    if (this.view && typeof this.view.setChannelToggleLoading === 'function') {
+      this.view.setChannelToggleLoading(channelIdOrPlatform, true);
+    }
+
     try {
-      await this.apiService.updateChannelStatus(channelId, newStatus);
+      await this.apiService.updateChannelStatus(channelId, newStatus, { timeout: 15000 });
 
       if (channelIdOrPlatform === 'fb' || channelIdOrPlatform === 'ig') {
         this.autoReplyState[channelIdOrPlatform] = newStatus;
       }
 
-      this.view.showToast(
-        `Sara AI Auto-Reply ${newStatus ? 'enabled' : 'paused'}.`,
-        newStatus ? 'orange' : 'info'
-      );
+      this._notifyToast({
+        type: newStatus ? 'success' : 'info',
+        message: `Sara AI Auto-Reply ${newStatus ? 'enabled' : 'paused'}.`
+      });
 
       const activeWsId = this.getActiveWorkspaceId();
       if (typeof this.onChannelsChanged === 'function') {
@@ -526,7 +545,23 @@ export class ChannelsController {
       }
     } catch (err) {
       console.error('[ChannelsController] updateChannelStatus error:', err);
-      this.view.showToast(err.serverMessage || 'Failed to update auto-reply status', 'info');
+
+      // Revert loading spinner on error or timeout
+      if (this.dashboardView && typeof this.dashboardView.setChannelToggleLoading === 'function') {
+        this.dashboardView.setChannelToggleLoading(channelId, false);
+      }
+      if (this.view && typeof this.view.setChannelToggleLoading === 'function') {
+        this.view.setChannelToggleLoading(channelIdOrPlatform, false);
+      }
+
+      const errorMessage = err.isTimeout
+        ? 'Cannot connect to server. Request timed out.'
+        : (err.serverMessage || err.message || 'Failed to update channel status.');
+
+      this._notifyToast({
+        type: 'error',
+        message: errorMessage
+      });
     }
   }
 

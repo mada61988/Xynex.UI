@@ -2387,19 +2387,27 @@ export class DashboardView {
           <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-4">
             <div class="min-w-0">
               <p class="text-xs font-semibold text-white font-sans">Sara AI Auto-Reply</p>
-              <p class="text-[11px] text-syncora-slate truncate">${isChActive ? 'Autonomous replies enabled' : 'Paused — manual inbox only'}</p>
+              <p class="channel-autoreply-subtext text-[11px] text-syncora-slate truncate transition-colors duration-200" data-channel-id="${c.id}">${isChActive ? 'Autonomous replies enabled' : 'Paused — manual inbox only'}</p>
             </div>
-            <button 
-              type="button" 
-              class="btn-toggle-channel-autoreply relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer shrink-0 ${isChActive ? 'bg-[#FF6B1A] shadow-orange-glow-sm' : 'bg-zinc-700'}" 
-              data-channel-id="${c.id}" 
-              data-current-status="${isChActive}" 
-              role="switch" 
-              aria-checked="${isChActive}"
-              title="Toggle Sara AI Auto-Reply"
-            >
-              <span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${isChActive ? 'translate-x-6' : 'translate-x-1'}"></span>
-            </button>
+            <div class="channel-toggle-wrapper relative shrink-0 flex items-center justify-center min-w-[44px] min-h-[24px]" data-channel-id="${c.id}">
+              <button 
+                type="button" 
+                class="btn-toggle-channel-autoreply relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer shrink-0 ${isChActive ? 'bg-[#FF6B1A] shadow-orange-glow-sm' : 'bg-zinc-700'}" 
+                data-channel-id="${c.id}" 
+                data-current-status="${isChActive}" 
+                role="switch" 
+                aria-checked="${isChActive}"
+                title="Toggle Sara AI Auto-Reply"
+              >
+                <span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${isChActive ? 'translate-x-6' : 'translate-x-1'}"></span>
+              </button>
+              <div class="channel-toggle-spinner hidden flex items-center justify-center h-6 w-11" data-channel-id="${c.id}" title="Updating Sara AI status...">
+                <svg class="animate-spin h-5 w-5 text-[#FF6B1A]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                </svg>
+              </div>
+            </div>
           </div>
 
           <!-- Bottom Action Buttons: Settings & Disconnect -->
@@ -2471,9 +2479,13 @@ export class DashboardView {
     const toggleBtns = wsDetailSection?.querySelectorAll('.btn-toggle-channel-autoreply') || [];
     toggleBtns.forEach(btn => {
       btn.onclick = () => {
+        if (btn.disabled || btn.dataset.loading === 'true') return;
         const channelId = btn.dataset.channelId;
         const currentStatus = btn.dataset.currentStatus === 'true';
-        if (onToggleStatus) onToggleStatus(channelId, currentStatus);
+        this.setChannelToggleLoading(channelId, true);
+        if (onToggleStatus) {
+          onToggleStatus(channelId, currentStatus);
+        }
       };
     });
 
@@ -2515,6 +2527,44 @@ export class DashboardView {
     try {
       init3DEffects();
     } catch (_) {}
+  }
+
+  setChannelToggleLoading(channelId, isLoading) {
+    if (!channelId) return;
+    const strId = String(channelId);
+    const btn = document.querySelector(`.btn-toggle-channel-autoreply[data-channel-id="${strId}"]`);
+    const spinner = document.querySelector(`.channel-toggle-spinner[data-channel-id="${strId}"]`);
+    const subtext = document.querySelector(`.channel-autoreply-subtext[data-channel-id="${strId}"]`);
+
+    if (isLoading) {
+      if (btn) {
+        btn.classList.add('hidden');
+        btn.disabled = true;
+        btn.dataset.loading = 'true';
+      }
+      if (spinner) {
+        spinner.classList.remove('hidden');
+      }
+      if (subtext) {
+        subtext.dataset.originalText = subtext.textContent;
+        subtext.textContent = 'Updating status...';
+        subtext.classList.add('text-[#FF6B1A]', 'animate-pulse');
+      }
+    } else {
+      if (spinner) {
+        spinner.classList.add('hidden');
+      }
+      if (btn) {
+        btn.classList.remove('hidden');
+        btn.disabled = false;
+        btn.dataset.loading = 'false';
+        const currentActive = btn.dataset.currentStatus === 'true';
+        if (subtext) {
+          subtext.textContent = currentActive ? 'Autonomous replies enabled' : 'Paused — manual inbox only';
+          subtext.classList.remove('text-[#FF6B1A]', 'animate-pulse');
+        }
+      }
+    }
   }
 
   updateWorkspaceDetailChannels(workspace, channels, callbacks = {}) {

@@ -748,36 +748,54 @@ export class ApiService {
     return await response.json();
   }
 
-  async updateChannelStatus(channelId, isActive) {
+  async updateChannelStatus(channelId, isActive, { timeout = 15000 } = {}) {
     if (!channelId) {
       throw new Error("channelId is required to update channel status");
     }
-    const headers = await this.getHeaders();
-    const response = await fetch(`${CONFIG.API_BASE_URL}/channels/${encodeURIComponent(channelId)}/status`, {
-      method: 'PATCH',
-      headers,
-      body: JSON.stringify({ isActive: Boolean(isActive) })
-    });
 
-    if (!response.ok) {
-      let serverMessage = response.statusText;
-      try {
-        const errorData = await response.json();
-        serverMessage = errorData.message || errorData.error || errorData.detail || JSON.stringify(errorData);
-      } catch (e) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeout);
+
+    try {
+      const headers = await this.getHeaders();
+      const response = await fetch(`${CONFIG.API_BASE_URL}/channels/${encodeURIComponent(channelId)}/status`, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({ isActive: Boolean(isActive) }),
+        signal: controller.signal
+      });
+
+      clearTimeout(timeoutId);
+
+      if (!response.ok) {
+        let serverMessage = response.statusText;
         try {
-          const text = await response.text();
-          if (text) serverMessage = text;
-        } catch (_) {}
+          const errorData = await response.json();
+          serverMessage = errorData.message || errorData.error || errorData.detail || JSON.stringify(errorData);
+        } catch (e) {
+          try {
+            const text = await response.text();
+            if (text) serverMessage = text;
+          } catch (_) {}
+        }
+
+        const err = new Error(serverMessage || `Request failed with status ${response.status}`);
+        err.status = response.status;
+        err.serverMessage = serverMessage;
+        throw err;
       }
 
-      const err = new Error(serverMessage || `Request failed with status ${response.status}`);
-      err.status = response.status;
-      err.serverMessage = serverMessage;
+      return await response.json();
+    } catch (err) {
+      clearTimeout(timeoutId);
+      if (err.name === 'AbortError') {
+        const timeoutErr = new Error('Cannot connect to server. Request timed out.');
+        timeoutErr.isTimeout = true;
+        timeoutErr.serverMessage = 'Cannot connect to server. Request timed out.';
+        throw timeoutErr;
+      }
       throw err;
     }
-
-    return await response.json();
   }
 
   async updateWorkspace(workspaceId, updateData) {

@@ -326,13 +326,6 @@ export class DashboardModel {
     return newWorkspace;
   }
 
-  async createChannel(channelData) {
-    const newChannel = await this.apiService.createChannel(channelData);
-    // Invalidate cached workspaces so fresh channels are loaded on next load
-    this.cachedUserWorkspaces = null;
-    return newChannel;
-  }
-
   async fetchUserProfiles(clerkId) {
     return this.fetchUserWorkspaces(clerkId);
   }
@@ -434,14 +427,6 @@ export class DashboardModel {
    */
   async updateChannelStatus(channelId, isActive) {
     const data = await this.apiService.updateChannelStatus(channelId, isActive);
-    return data;
-  }
-
-  /**
-   * Updates channel data using PUT /channels/:id
-   */
-  async updateChannel(channelId, updateData) {
-    const data = await this.apiService.updateChannel(channelId, updateData);
     return data;
   }
 

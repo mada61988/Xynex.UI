@@ -39,7 +39,7 @@ export class AuthView {
         <div class="text-center p-6 text-zinc-400">
           <p class="text-sm font-semibold text-rose-400 mb-1.5">Authentication Service Unavailable</p>
           <p class="text-xs text-zinc-500 mb-4">Could not load Clerk SDK. Please check your network connection.</p>
-          <button onclick="window.location.reload()" class="px-4 py-2 rounded-xl bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition cursor-pointer">Retry</button>
+          <button type="button" data-action="reload-page" class="px-4 py-2 rounded-xl bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition cursor-pointer">Retry</button>
         </div>
       `;
       return;
@@ -73,7 +73,7 @@ export class AuthView {
         <div class="text-center p-6 text-zinc-400">
           <p class="text-sm font-semibold text-rose-400 mb-1.5">Failed to render Sign In form</p>
           <p class="text-xs text-zinc-500 mb-4">${err.message || 'Please reload the page.'}</p>
-          <button onclick="window.location.reload()" class="px-4 py-2 rounded-xl bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition cursor-pointer">Reload Page</button>
+          <button type="button" data-action="reload-page" class="px-4 py-2 rounded-xl bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition cursor-pointer">Reload Page</button>
         </div>
       `;
     }
@@ -88,7 +88,7 @@ export class AuthView {
         <div class="text-center p-6 text-zinc-400">
           <p class="text-sm font-semibold text-rose-400 mb-1.5">Authentication Service Unavailable</p>
           <p class="text-xs text-zinc-500 mb-4">Could not load Clerk SDK. Please check your network connection.</p>
-          <button onclick="window.location.reload()" class="px-4 py-2 rounded-xl bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition cursor-pointer">Retry</button>
+          <button type="button" data-action="reload-page" class="px-4 py-2 rounded-xl bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition cursor-pointer">Retry</button>
         </div>
       `;
       return;
@@ -122,7 +122,7 @@ export class AuthView {
         <div class="text-center p-6 text-zinc-400">
           <p class="text-sm font-semibold text-rose-400 mb-1.5">Failed to render Sign Up form</p>
           <p class="text-xs text-zinc-500 mb-4">${err.message || 'Please reload the page.'}</p>
-          <button onclick="window.location.reload()" class="px-4 py-2 rounded-xl bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition cursor-pointer">Reload Page</button>
+          <button type="button" data-action="reload-page" class="px-4 py-2 rounded-xl bg-white text-black text-xs font-semibold hover:bg-zinc-200 transition cursor-pointer">Reload Page</button>
         </div>
       `;
     }

@@ -1,3 +1,5 @@
+import { escapeHtml, safeUrl } from '../utils/sanitize.js';
+
 export class ChatView {
   constructor() {
     this.filterWorkspace = document.getElementById('filter-workspace');

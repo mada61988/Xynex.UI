@@ -8,6 +8,52 @@ import { DashboardController } from './controllers/DashboardController.js';
 import { DockController } from './controllers/DockController.js';
 import { init3DEffects } from './utils/uiEffects.js';
 
+// S7: Global capture-phase error listener for image fallbacks (registered once at module level)
+if (!window.__syncora_img_error_bound) {
+  window.__syncora_img_error_bound = true;
+
+  const ICON_CLASS_MAP = {
+    box: 'fa-solid fa-box text-zinc-600',
+    image: 'fa-solid fa-image text-xs text-zinc-600'
+  };
+
+  document.addEventListener('error', (e) => {
+    const target = e.target;
+    if (!target || target.tagName !== 'IMG') return;
+
+    if (target.hasAttribute('data-fallback-remove')) {
+      target.remove();
+      return;
+    }
+
+    if (target.hasAttribute('data-fallback-initial')) {
+      const initial = target.getAttribute('data-fallback-initial') || 'U';
+      const placeholder = document.createElement('div');
+      placeholder.className = 'w-full h-full flex items-center justify-center bg-zinc-800 border border-zinc-700 font-bold text-xs text-zinc-300 rounded-full';
+      placeholder.textContent = initial;
+      target.replaceWith(placeholder);
+      return;
+    }
+
+    if (target.hasAttribute('data-fallback-icon')) {
+      const iconKey = target.getAttribute('data-fallback-icon');
+      const iconClass = ICON_CLASS_MAP[iconKey];
+      if (iconClass) {
+        const iconElem = document.createElement('i');
+        iconElem.className = iconClass;
+        target.replaceWith(iconElem);
+      }
+    }
+  }, true);
+
+  // S7: Global delegated action handler for reload
+  document.addEventListener('click', (e) => {
+    if (e.target && e.target.closest('[data-action="reload-page"]')) {
+      window.location.reload();
+    }
+  });
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   // Auto-normalize 127.0.0.1 to localhost for Clerk dev instance cookie compatibility
   if (typeof window !== 'undefined' && window.location.hostname === '127.0.0.1') {

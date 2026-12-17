@@ -373,18 +373,22 @@ export class ApiService {
     return await response.json();
   }
 
-  async connectMetaPage({ workspaceId, facebookPage, instagramAccount }) {
-    if (!workspaceId) {
-      throw new Error("workspaceId is required");
+  async connectMetaPage({ sessionId, pageId, instagramAccountId }) {
+    if (!sessionId) {
+      throw new Error("sessionId is required");
     }
-    if (!facebookPage || !facebookPage.id) {
-      throw new Error("facebookPage is required");
+    if (!pageId) {
+      throw new Error("pageId is required");
     }
     const headers = await this.getHeaders();
     const response = await fetch(`${CONFIG.API_BASE_URL}/channels/meta/connect`, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ workspaceId, facebookPage, instagramAccount })
+      body: JSON.stringify({
+        sessionId,
+        pageId,
+        instagramAccountId: instagramAccountId || undefined
+      })
     });
 
     if (!response.ok) {

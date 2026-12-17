@@ -373,13 +373,14 @@ export class ChannelsController {
 
   /**
    * Handles successful OAuth callback payload (from popup postMessage or direct redirect fallback)
-   * @param {Object} payload - { workspaceId, pages }
+   * @param {Object} payload - { workspaceId, sessionId, pages }
    */
   handleOAuthSuccess(payload) {
     if (!payload) return;
     if (payload.workspaceId) {
       this.activeWorkspaceId = String(payload.workspaceId);
     }
+    this.currentOAuthSessionId = payload.sessionId || null;
 
     this.view._initElements();
     if (!this.isModalBound) {
@@ -481,18 +482,12 @@ export class ChannelsController {
 
     try {
       await this.apiService.connectMetaPage({
-        workspaceId: activeWsId,
-        facebookPage: {
-          id: page.id,
-          name: page.name,
-          accessToken: page.accessToken
-        },
-        instagramAccount: page.instagramBusinessAccount ? {
-          id: page.instagramBusinessAccount.id,
-          username: page.instagramBusinessAccount.username,
-          name: page.instagramBusinessAccount.name
-        } : null
+        sessionId: this.currentOAuthSessionId,
+        pageId: page.id,
+        instagramAccountId: page.instagramBusinessAccount ? page.instagramBusinessAccount.id : null
       });
+
+      this.currentOAuthSessionId = null;
 
       this.view.showToast(`Connected "${page.name}" & subscribed webhooks!`, 'success');
       this.view.closeModal(true);

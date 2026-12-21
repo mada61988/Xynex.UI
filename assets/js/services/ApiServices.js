@@ -1090,4 +1090,113 @@ export class ApiService {
 
     return await response.json();
   }
+
+  async _handleErrorResponse(response) {
+    let serverMessage = response.statusText;
+    let errors = [];
+    try {
+      const errorData = await response.json();
+      serverMessage = errorData.message || errorData.error || errorData.detail || serverMessage;
+      if (Array.isArray(errorData.errors)) {
+        errors = errorData.errors;
+      }
+    } catch (e) {
+      try {
+        const text = await response.text();
+        if (text) serverMessage = text;
+      } catch (_) {}
+    }
+
+    const err = new Error(serverMessage || `Request failed with status ${response.status}`);
+    err.status = response.status;
+    err.message = serverMessage || `Request failed with status ${response.status}`;
+    err.serverMessage = serverMessage;
+    err.errors = errors;
+    throw err;
+  }
+
+  async fetchBrandDefinitions(appliesTo = 'product') {
+    const headers = await this.getHeaders();
+    const response = await fetch(`${CONFIG.API_BASE_URL}/prompt-sections/definitions?appliesTo=${encodeURIComponent(appliesTo)}`, {
+      method: 'GET',
+      headers
+    });
+
+    if (!response.ok) {
+      await this._handleErrorResponse(response);
+    }
+
+    return await response.json();
+  }
+
+  async fetchWorkspaceSections(workspaceId) {
+    const headers = await this.getHeaders();
+    const response = await fetch(`${CONFIG.API_BASE_URL}/workspaces/${encodeURIComponent(workspaceId)}/sections`, {
+      method: 'GET',
+      headers
+    });
+
+    if (!response.ok) {
+      await this._handleErrorResponse(response);
+    }
+
+    return await response.json();
+  }
+
+  async saveWorkspaceSection(workspaceId, sectionKey, data) {
+    const headers = await this.getHeaders();
+    const response = await fetch(`${CONFIG.API_BASE_URL}/workspaces/${encodeURIComponent(workspaceId)}/sections/${encodeURIComponent(sectionKey)}`, {
+      method: 'PUT',
+      headers,
+      body: JSON.stringify({ data })
+    });
+
+    if (!response.ok) {
+      await this._handleErrorResponse(response);
+    }
+
+    return await response.json();
+  }
+
+  async fetchOnboardingStatus(workspaceId) {
+    const headers = await this.getHeaders();
+    const response = await fetch(`${CONFIG.API_BASE_URL}/workspaces/${encodeURIComponent(workspaceId)}/onboarding-status`, {
+      method: 'GET',
+      headers
+    });
+
+    if (!response.ok) {
+      await this._handleErrorResponse(response);
+    }
+
+    return await response.json();
+  }
+
+  async fetchPromptPreview(workspaceId) {
+    const headers = await this.getHeaders();
+    const response = await fetch(`${CONFIG.API_BASE_URL}/workspaces/${encodeURIComponent(workspaceId)}/prompt/preview`, {
+      method: 'GET',
+      headers
+    });
+
+    if (!response.ok) {
+      await this._handleErrorResponse(response);
+    }
+
+    return await response.json();
+  }
+
+  async activateWorkspace(workspaceId) {
+    const headers = await this.getHeaders();
+    const response = await fetch(`${CONFIG.API_BASE_URL}/workspaces/${encodeURIComponent(workspaceId)}/activate`, {
+      method: 'POST',
+      headers
+    });
+
+    if (!response.ok) {
+      await this._handleErrorResponse(response);
+    }
+
+    return await response.json();
+  }
 }

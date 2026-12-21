@@ -2027,6 +2027,43 @@ export class DashboardView {
     return name.slice(0, 2).toUpperCase();
   }
 
+  _getWorkspaceStatusBadge(status) {
+    const s = String(status || '').toLowerCase().trim();
+    if (s === 'active') {
+      return `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-bold uppercase tracking-wider">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Active
+        </span>
+      `;
+    }
+    if (s === 'draft') {
+      return `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[10px] font-bold uppercase tracking-wider">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> Setup Required
+        </span>
+      `;
+    }
+    if (s === 'suspended') {
+      return `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-400 text-[10px] font-bold uppercase tracking-wider">
+          Suspended
+        </span>
+      `;
+    }
+    if (s === 'archived') {
+      return `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#222630] border border-white/10 text-syncora-slate text-[10px] font-bold uppercase tracking-wider">
+          Archived
+        </span>
+      `;
+    }
+    return `
+      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#222630] border border-white/10 text-syncora-slate text-[10px] font-bold uppercase tracking-wider">
+        Offline
+      </span>
+    `;
+  }
+
   renderWorkspacesCards(workspaces, onSelectWorkspace = null, onOpenDetail = null, animate = false) {
     if (!this.workspacesCardsContainer) return;
 
@@ -2048,7 +2085,8 @@ export class DashboardView {
     }
 
     const cardsHtml = workspaces.map(ws => {
-      const isActive = String(ws.status || '').toLowerCase() === 'active';
+      const status = String(ws.status || '').toLowerCase().trim();
+      const isDraft = status === 'draft';
       const channels = Array.isArray(ws.channels) ? ws.channels : [];
       const serviceTypeFormatted = (ws.serviceType || 'product_based')
         .split('_')
@@ -2062,9 +2100,7 @@ export class DashboardView {
               <div class="w-12 h-12 bg-[#222630] rounded-2xl flex items-center justify-center border border-white/10 text-white font-heading font-extrabold text-base shadow-inner group-hover:border-[#FF6B1A]/40 transition-colors">
                 ${this._getInitials(ws.name)}
               </div>
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full ${isActive ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-400' : 'bg-[#222630] border border-white/10 text-syncora-slate'} text-[10px] font-bold uppercase tracking-wider">
-                ${isActive ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Active' : 'Offline'}
-              </span>
+              ${this._getWorkspaceStatusBadge(ws.status)}
             </div>
             <h2 class="text-xl font-heading font-bold text-white tracking-tight truncate group-hover:text-[#FF6B1A] transition-colors" title="${this._escape(ws.name || `Workspace #${ws.id}`)}">
               ${this._escape(ws.name || `Workspace #${ws.id}`)}
@@ -2075,14 +2111,26 @@ export class DashboardView {
             <div class="flex items-center gap-2 text-xs text-syncora-slate font-medium font-sans">
               <i class="fa-solid fa-circle-nodes text-[#FF6B1A]"></i> <span>${(ws.channels || []).length} ${(ws.channels || []).length === 1 ? 'Channel' : 'Channels'}</span>
             </div>
-            <button 
-              type="button" 
-              class="manage-workspace-btn text-xs font-semibold bg-[#FF6B1A] hover:bg-[#E55A0E] text-white px-4 py-2 rounded-xl transition-all shadow-orange-glow-sm hover:shadow-orange-glow active:scale-[0.98] cursor-pointer flex items-center gap-1.5"
-              data-workspace-id="${ws.id}"
-            >
-              <span>Manage</span>
-              <i class="fa-solid fa-arrow-right text-[10px] transition-transform group-hover:translate-x-0.5"></i>
-            </button>
+            ${isDraft ? `
+              <button 
+                type="button" 
+                class="continue-setup-btn text-xs font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 hover:text-amber-300 border border-amber-500/20 hover:border-amber-500/30 px-4 py-2 rounded-xl transition-all active:scale-[0.98] cursor-pointer flex items-center gap-1.5 font-sans"
+                data-action="continue-setup"
+                data-workspace-id="${ws.id}"
+              >
+                <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
+                <span>Continue setup</span>
+              </button>
+            ` : `
+              <button 
+                type="button" 
+                class="manage-workspace-btn text-xs font-semibold bg-[#FF6B1A] hover:bg-[#E55A0E] text-white px-4 py-2 rounded-xl transition-all shadow-orange-glow-sm hover:shadow-orange-glow active:scale-[0.98] cursor-pointer flex items-center gap-1.5"
+                data-workspace-id="${ws.id}"
+              >
+                <span>Manage</span>
+                <i class="fa-solid fa-arrow-right text-[10px] transition-transform group-hover:translate-x-0.5"></i>
+              </button>
+            `}
           </div>
         </div>
       `;
@@ -2094,11 +2142,23 @@ export class DashboardView {
       </div>
     `;
 
+    // Bind Continue setup button interactions on draft cards
+    this.workspacesCardsContainer.querySelectorAll('[data-action="continue-setup"]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const wsId = btn.dataset.workspaceId;
+        if (wsId) {
+          window.location.hash = `create-workspace/${wsId}`;
+        }
+      });
+    });
+
     const handleManage = typeof onOpenDetail === 'function' 
       ? onOpenDetail 
       : (typeof onSelectWorkspace === 'function' ? onSelectWorkspace : null);
 
-    // Bind Manage button interactions on workspace cards
+    // Bind Manage button interactions on active workspace cards
     this.workspacesCardsContainer.querySelectorAll('.manage-workspace-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const wsId = btn.dataset.workspaceId;
@@ -2162,9 +2222,7 @@ export class DashboardView {
                   <h1 id="workspace-hero-name" class="text-2xl sm:text-3xl font-heading font-extrabold tracking-tight text-white truncate" title="${this._escape(workspace.name || `Workspace #${workspace.id}`)}">
                     ${this._escape(workspace.name || `Workspace #${workspace.id}`)}
                   </h1>
-                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full ${isActive ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-400' : 'bg-[#222630] border border-white/10 text-syncora-slate'} text-[10px] font-bold uppercase tracking-wider">
-                    ${isActive ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Active' : 'Offline'}
-                  </span>
+                  ${this._getWorkspaceStatusBadge(workspace.status)}
                 </div>
 
                 <!-- Metadata Details Row: Created, Service Type, Currency, Meta App ID, Meta App Secret -->
@@ -2609,6 +2667,7 @@ export class DashboardView {
     if (!this.workspaceDetailContent) return;
 
     const channelsList = Array.isArray(channels) ? channels : [];
+    const isDraft = String(workspace.status || '').toLowerCase() === 'draft';
 
     // 1. Dynamic Breadcrumbs In Top Header: Workspaces / [Workspace Name] / Edit Workspace
     this.renderHeaderBreadcrumbs([
@@ -2620,7 +2679,35 @@ export class DashboardView {
     // 2. Edit Workspace Form View (Static card container - no mouse tilt)
     this.workspaceDetailContent.innerHTML = `
       <div class="space-y-8 animate-in fade-in duration-200">
-        <div class="max-w-3xl">
+        <div class="max-w-3xl space-y-4">
+          ${isDraft ? `
+            <div class="p-4 sm:p-5 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-elevation-1">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+                  <i class="fa-solid fa-triangle-exclamation text-base"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs sm:text-sm font-semibold text-amber-300 font-sans">
+                    Setup not finished. Sara will not reply until this workspace is activated.
+                  </p>
+                  <p class="text-[11px] text-amber-400/80 font-sans mt-0.5">
+                    Complete brand configuration, guidelines, and catalog to activate autonomous AI replies.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                id="edit-page-continue-setup-btn"
+                data-action="continue-setup"
+                data-workspace-id="${workspace.id}"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-[#0E1015] font-semibold text-xs transition shadow-elevation-1 active:scale-[0.98] shrink-0 cursor-pointer font-sans"
+              >
+                <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
+                <span>Continue setup</span>
+              </button>
+            </div>
+          ` : ''}
+
           <div class="bg-[#1A1D24]/95 border border-white/10 border-t border-t-white/20 rounded-3xl overflow-hidden shadow-elevation-2 backdrop-blur-sm">
             
             <!-- Header -->
@@ -2635,6 +2722,7 @@ export class DashboardView {
                     <span class="text-xs px-2.5 py-0.5 rounded-full border border-white/10 bg-[#1A1D24] text-syncora-silver font-mono">
                       ID #${workspace.id}
                     </span>
+                    ${this._getWorkspaceStatusBadge(workspace.status)}
                   </h2>
                   <p class="text-xs text-syncora-slate mt-0.5 font-sans">Update storefront metadata, service type model, and manage integrations.</p>
                 </div>
@@ -2765,6 +2853,17 @@ export class DashboardView {
     const cancelBtn = document.getElementById('cancel-edit-page-btn');
     if (cancelBtn && onBackToWorkspaceDetail) {
       cancelBtn.addEventListener('click', () => onBackToWorkspaceDetail());
+    }
+
+    const editContinueBtn = document.getElementById('edit-page-continue-setup-btn');
+    if (editContinueBtn) {
+      editContinueBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const wsId = editContinueBtn.dataset.workspaceId;
+        if (wsId) {
+          window.location.hash = `create-workspace/${wsId}`;
+        }
+      });
     }
 
     const form = document.getElementById('edit-workspace-page-form');

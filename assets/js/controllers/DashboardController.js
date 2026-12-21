@@ -1,12 +1,16 @@
 import { ChatsController } from './ChatsController.js';
 import { ChannelsController } from './ChannelsController.js';
+import { WorkspaceWizardController } from './WorkspaceWizardController.js';
+import { WorkspaceWizardModel } from '../models/WorkspaceWizardModel.js';
+import { WorkspaceWizardView } from '../views/WorkspaceWizardView.js';
 import { pollingService, POLLING_INTERVALS } from '../services/PollingService.js';
 
 export class DashboardController {
-  constructor(model, view, authModel = null) {
+  constructor(model, view, authModel = null, wizardController = null) {
     this.model = model;
     this.view = view;
     this.authModel = authModel;
+    this.wizardController = wizardController;
     this.messagesPollInterval = null;
     this.messagesTickerInterval = null;
     this.lastMessagesSyncedTime = null;
@@ -15,6 +19,12 @@ export class DashboardController {
     this.selectedProductsWorkspaceId = null;
     this.chatsController = new ChatsController(this.authModel, this.model);
     this.channelsController = new ChannelsController(this.authModel, this.model, this.view);
+
+    if (!this.wizardController) {
+      const wizardModel = new WorkspaceWizardModel(this.model.apiService, this.model);
+      const wizardView = new WorkspaceWizardView();
+      this.wizardController = new WorkspaceWizardController(wizardModel, wizardView, this.model);
+    }
 
     // Cache state to eliminate duplicate loading spinners
     this.hasLoadedOverview = false;
@@ -46,14 +56,12 @@ export class DashboardController {
       onSubmit: this.handleCreateWorkspace.bind(this),
       onCancel: () => {
         window.location.hash = 'workspaces';
-        this.handleNavigation('workspaces');
       }
     });
 
     // 3b. Delegate Add Workspace button click
     this.view.bindAddWorkspace(() => {
       window.location.hash = 'create-workspace';
-      this.handleNavigation('create-workspace');
     });
 
     // 3c. Delegate Create Channel form
@@ -64,7 +72,6 @@ export class DashboardController {
           this.openWorkspaceDetail(this.currentDetailWorkspace.id);
         } else {
           window.location.hash = 'workspaces';
-          this.handleNavigation('workspaces');
         }
       }
     });
@@ -73,10 +80,8 @@ export class DashboardController {
     this.view.onBreadcrumbNavigate = (target, workspaceId) => {
       if (target === 'workspaces') {
         window.location.hash = 'workspaces';
-        this.handleNavigation('workspaces');
       } else if (target === 'create-workspace') {
         window.location.hash = 'create-workspace';
-        this.handleNavigation('create-workspace');
       } else if (target === 'workspace-detail' && workspaceId) {
         this.openWorkspaceDetail(workspaceId);
       }
@@ -88,7 +93,8 @@ export class DashboardController {
     if (isOAuthCallback) {
       initialHash = 'workspaces';
     }
-    this.view.setActiveSidebarLink(initialHash);
+    const initialSidebarSection = initialHash.startsWith('create-workspace') ? 'workspaces' : initialHash;
+    this.view.setActiveSidebarLink(initialSidebarSection);
     await this.handleNavigation(initialHash);
 
     window.addEventListener('hashchange', () => {
@@ -98,7 +104,8 @@ export class DashboardController {
         return;
       }
       const hash = fullHash.replace('#', '') || 'overview';
-      this.view.setActiveSidebarLink(hash);
+      const sidebarSection = hash.startsWith('create-workspace') ? 'workspaces' : hash;
+      this.view.setActiveSidebarLink(sidebarSection);
       this.handleNavigation(hash);
     });
 
@@ -166,7 +173,6 @@ export class DashboardController {
       setTimeout(() => {
         this.view.resetCreateWorkspaceForm();
         window.location.hash = 'workspaces';
-        this.handleNavigation('workspaces');
       }, 1500);
     } catch (err) {
       console.error("DashboardController: Error creating workspace:", err);
@@ -524,7 +530,8 @@ export class DashboardController {
 
   async handleNavigation(target) {
     const section = target || 'overview';
-    pollingService.setActiveSection(section);
+    const baseSection = section.startsWith('create-workspace') ? 'create-workspace' : section;
+    pollingService.setActiveSection(baseSection);
 
     if (section === 'users') {
       this.view.showSection('users');
@@ -576,8 +583,19 @@ export class DashboardController {
           await this.openWorkspaceDetail(workspaceId);
         });
       }
-    } else if (section === 'create-workspace') {
+    } else if (section === 'create-workspace' || section.startsWith('create-workspace/')) {
       this.view.showSection('create-workspace');
+      let workspaceId = null;
+      if (section.startsWith('create-workspace/')) {
+        const rawId = section.slice('create-workspace/'.length);
+        if (/^\d+$/.test(rawId) && Number(rawId) > 0) {
+          workspaceId = Number(rawId);
+        } else {
+          // Reject non positive integers -> new wizard
+          workspaceId = null;
+        }
+      }
+      await this.wizardController.mount(workspaceId);
     } else if (section === 'products') {
       this.view.showSection('products');
 

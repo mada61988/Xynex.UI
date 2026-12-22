@@ -6,6 +6,9 @@ import { DockView } from './views/DockView.js';
 import { AuthController } from './controllers/AuthController.js';
 import { DashboardController } from './controllers/DashboardController.js';
 import { DockController } from './controllers/DockController.js';
+import { WorkspaceWizardModel } from './models/WorkspaceWizardModel.js';
+import { WorkspaceWizardView } from './views/WorkspaceWizardView.js';
+import { WorkspaceWizardController } from './controllers/WorkspaceWizardController.js';
 import { init3DEffects } from './utils/uiEffects.js';
 
 // S7: Global capture-phase error listener for image fallbacks (registered once at module level)
@@ -90,7 +93,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (document.getElementById('sidebar')) {
     const dashboardModel = new DashboardModel();
     const dashboardView = new DashboardView();
-    const dashboardController = new DashboardController(dashboardModel, dashboardView, authModel);
+    const wizardModel = new WorkspaceWizardModel(dashboardModel.apiService, dashboardModel);
+    const wizardView = new WorkspaceWizardView();
+    const wizardController = new WorkspaceWizardController(wizardModel, wizardView, dashboardModel);
+    wizardController.init();
+
+    const dashboardController = new DashboardController(dashboardModel, dashboardView, authModel, wizardController);
     dashboardController.init();
   }
 

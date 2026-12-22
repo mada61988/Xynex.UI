@@ -1,8 +1,10 @@
 /**
  * WorkspaceWizardController.js
  * Orchestrates the workspace onboarding wizard steps, routing, validation,
- * draft resumption, and workspace creation.
+ * draft resumption, schema-driven brand forms, and workspace creation.
  */
+
+import { SchemaFormRenderer } from '../views/SchemaFormRenderer.js';
 
 export class WorkspaceWizardController {
   constructor(model, view, dashboardModel = null) {
@@ -51,7 +53,14 @@ export class WorkspaceWizardController {
     this.view.renderLoading("Loading workspace draft...");
 
     try {
-      const status = await this.model.fetchOnboardingStatus(workspaceId);
+      // Load definitions, sections, and workspace in parallel with onboarding status
+      const [status, definitions, sections, workspace] = await Promise.all([
+        this.model.fetchOnboardingStatus(workspaceId),
+        this.model.loadDefinitions(),
+        this.model.loadSections(workspaceId),
+        this.model.loadWorkspace(workspaceId)
+      ]);
+
       const firstIncomplete = this.model.getFirstIncompleteStep();
       this.model.setCurrentStep(firstIncomplete);
 
@@ -64,7 +73,7 @@ export class WorkspaceWizardController {
         model: this.model
       });
     } catch (err) {
-      console.error("WorkspaceWizardController: Error fetching onboarding status:", err);
+      console.error("WorkspaceWizardController: Error loading workspace draft:", err);
       const isForbiddenOrNotFound = err.status === 404 || err.status === 403 || err.status === 401;
       const friendlyMessage = isForbiddenOrNotFound
         ? "Workspace draft not found or you do not have permission to access it."
@@ -75,6 +84,7 @@ export class WorkspaceWizardController {
   }
 
   handleBack() {
+    // Back never saves
     const steps = this.model.getSteps();
     const current = this.model.getCurrentStep();
     const currentIndex = steps.indexOf(current);
@@ -96,8 +106,10 @@ export class WorkspaceWizardController {
     const current = this.model.getCurrentStep();
     if (current === 'basics') {
       this.handleBasicsSubmit();
+    } else if (['brand_identity', 'welcome_message', 'brand_knowledge'].includes(current)) {
+      this.handleBrandStepSubmit(current);
     }
-    // Steps 2-6 placeholders: Next is disabled
+    // Steps 5 & 6 (products & review): Next is disabled
   }
 
   handleStepClick(stepKey) {
@@ -152,7 +164,7 @@ export class WorkspaceWizardController {
       return;
     }
 
-    // If new workspace: create via POST /workspaces
+    // 1. If new workspace: create via POST /workspaces
     if (!this.model.getWorkspaceId()) {
       this.view.setLoading(true, "Creating Workspace...");
 
@@ -172,7 +184,6 @@ export class WorkspaceWizardController {
         }
 
         // Navigate to the newly created workspace draft URL
-        // Let hashchange listener trigger handleNavigation to open the draft
         window.location.hash = `create-workspace/${created.id}`;
       } catch (err) {
         console.error("WorkspaceWizardController: Failed to create workspace:", err);
@@ -194,12 +205,232 @@ export class WorkspaceWizardController {
       return;
     }
 
-    // If already has workspaceId (resuming draft): advance to next step (brand_identity)
+    // 2. If resuming draft: updateBasics ONLY if changed, then advance to next step
+    const ws = this.model.getWorkspace() || {};
+    const hasChanged = name !== ws.name || currencyCode !== ws.currencyCode;
+
+    if (hasChanged) {
+      this.view.setLoading(true, "Saving Store Basics...");
+      try {
+        await this.model.updateBasics(this.model.getWorkspaceId(), { name, currencyCode });
+        await this.model.fetchOnboardingStatus(this.model.getWorkspaceId());
+        this.view.setLoading(false);
+      } catch (err) {
+        console.error("WorkspaceWizardController: Failed to update basics:", err);
+        this.view.setLoading(false);
+        this.view.showFeedback({
+          type: 'error',
+          message: err.message || err.serverMessage || "Failed to update store basics."
+        });
+        return;
+      }
+    }
+
+    // Advance to next step (brand_identity)
     const nextStep = 'brand_identity';
     this.model.setCurrentStep(nextStep);
     this.view.renderStep(nextStep, {
       model: this.model,
       workspaceId: this.model.getWorkspaceId()
     });
+  }
+
+  async handleBrandStepSubmit(stepKey) {
+    this.view.clearFeedback();
+    this.view.clearFieldErrors();
+
+    const formEl = document.getElementById(`wizard-form-${stepKey}`);
+    const def = this.model.getDefinition(stepKey);
+    if (!formEl || !def?.input_schema) return;
+
+    // Collect data adhering strictly to the schema
+    const data = SchemaFormRenderer.collect(formEl, def.input_schema);
+
+    // Client check of required fields and special rules
+    const clientErrors = this.validateBrandSection(stepKey, def.input_schema, data);
+    if (clientErrors.length > 0) {
+      clientErrors.forEach(err => {
+        this.view.renderFieldError(err.field, err.message);
+      });
+      this.view.showFeedback({
+        type: 'error',
+        message: 'Please correct the highlighted fields before proceeding.'
+      });
+      return;
+    }
+
+    // Disable Next while saving
+    this.view.setLoading(true, "Saving Section...");
+
+    try {
+      await this.model.saveSection(this.model.getWorkspaceId(), stepKey, data);
+      await this.model.fetchOnboardingStatus(this.model.getWorkspaceId());
+      this.view.setLoading(false);
+
+      // Advance to next step
+      const steps = this.model.getSteps();
+      const nextIndex = steps.indexOf(stepKey) + 1;
+      if (nextIndex < steps.length) {
+        const nextStep = steps[nextIndex];
+        this.model.setCurrentStep(nextStep);
+        this.view.renderStep(nextStep, {
+          model: this.model,
+          workspaceId: this.model.getWorkspaceId()
+        });
+      }
+    } catch (err) {
+      this.view.setLoading(false);
+      console.error(`WorkspaceWizardController: Error saving ${stepKey}:`, err);
+
+      // Map each server error field path to its input (data-path); unknown paths go to banner
+      if (Array.isArray(err.errors) && err.errors.length > 0) {
+        const unknownMessages = [];
+
+        err.errors.forEach(e => {
+          const fieldPath = e.field || '';
+          const hasFieldInDom = Boolean(
+            this.view.container?.querySelector(`[data-path="${fieldPath}"], [data-path-group="${fieldPath}"], [data-array-path="${fieldPath}"]`)
+          );
+
+          if (hasFieldInDom) {
+            this.view.renderFieldError(fieldPath, e.message || 'Invalid value');
+          } else {
+            unknownMessages.push(fieldPath ? `${fieldPath}: ${e.message}` : (e.message || 'Validation error'));
+          }
+        });
+
+        if (unknownMessages.length > 0) {
+          this.view.showFeedback({
+            type: 'error',
+            message: unknownMessages.join('. ')
+          });
+        } else {
+          this.view.showFeedback({
+            type: 'error',
+            message: 'Please correct the highlighted fields before proceeding.'
+          });
+        }
+      } else {
+        const serverMessage = err.message || err.serverMessage || "Failed to save section. Please check your inputs.";
+        this.view.showFeedback({
+          type: 'error',
+          message: serverMessage
+        });
+      }
+    }
+  }
+
+  /**
+   * Performs client validation against schema and custom business rules.
+   *
+   * @param {string} stepKey
+   * @param {object} schema
+   * @param {object} data
+   * @returns {Array<{ field: string, message: string }>}
+   */
+  validateBrandSection(stepKey, schema, data) {
+    const errors = [];
+    if (!data || typeof data !== 'object') {
+      errors.push({ field: 'data', message: 'Data must be an object' });
+      return errors;
+    }
+
+    if (stepKey === 'brand_identity') {
+      if (!data.brandName || !data.brandName.trim()) {
+        errors.push({ field: 'brandName', message: 'Brand name is required' });
+      } else if (data.brandName.length > 80) {
+        errors.push({ field: 'brandName', message: 'Brand name cannot exceed 80 characters' });
+      }
+
+      if (!data.assistantName || !data.assistantName.trim()) {
+        errors.push({ field: 'assistantName', message: 'Assistant name is required' });
+      } else if (data.assistantName.length > 40) {
+        errors.push({ field: 'assistantName', message: 'Assistant name cannot exceed 40 characters' });
+      }
+
+      if (!data.assistantGender || !['female', 'male'].includes(data.assistantGender)) {
+        errors.push({ field: 'assistantGender', message: 'Please select an assistant gender' });
+      }
+
+      if (!data.tone || !['friendly', 'formal', 'playful'].includes(data.tone)) {
+        errors.push({ field: 'tone', message: 'Please select a conversation tone' });
+      }
+    } else if (stepKey === 'welcome_message') {
+      if (!data.coreMessage || !data.coreMessage.trim()) {
+        errors.push({ field: 'coreMessage', message: 'Greeting message is required' });
+      } else if (data.coreMessage.length > 300) {
+        errors.push({ field: 'coreMessage', message: 'Greeting message cannot exceed 300 characters' });
+      }
+    } else if (stepKey === 'brand_knowledge') {
+      // Store
+      if (typeof data.store?.hasPhysicalStore !== 'boolean') {
+        errors.push({ field: 'store.hasPhysicalStore', message: 'Please specify if you have a physical store' });
+      }
+
+      // Shipping
+      if (!Array.isArray(data.shipping?.regions) || data.shipping.regions.length === 0) {
+        errors.push({ field: 'shipping.regions', message: 'At least one delivery region is required' });
+      } else {
+        const hasValidRegion = data.shipping.regions.some(r => typeof r === 'string' && r.trim().length > 0);
+        if (!hasValidRegion) {
+          errors.push({ field: 'shipping.regions.0', message: 'Region name cannot be empty' });
+        }
+      }
+
+      const minDays = data.shipping?.deliveryDaysMin;
+      const maxDays = data.shipping?.deliveryDaysMax;
+
+      if (minDays === undefined || isNaN(minDays) || minDays < 1 || minDays > 60) {
+        errors.push({ field: 'shipping.deliveryDaysMin', message: 'Minimum delivery days is required (1-60)' });
+      }
+
+      if (maxDays === undefined || isNaN(maxDays) || maxDays < 1 || maxDays > 60) {
+        errors.push({ field: 'shipping.deliveryDaysMax', message: 'Maximum delivery days is required (1-60)' });
+      } else if (typeof minDays === 'number' && typeof maxDays === 'number' && maxDays < minDays) {
+        // Custom Rule: deliveryDaysMax >= deliveryDaysMin
+        errors.push({
+          field: 'shipping.deliveryDaysMax',
+          message: 'Maximum delivery days must be greater than or equal to minimum delivery days'
+        });
+      }
+
+      // Returns
+      if (typeof data.returns?.allowed !== 'boolean') {
+        errors.push({ field: 'returns.allowed', message: 'Please specify if returns are allowed' });
+      } else if (data.returns.allowed === true) {
+        // Custom Rule: windowDays required when returns.allowed
+        const windowDays = data.returns.windowDays;
+        if (windowDays === undefined || isNaN(windowDays) || windowDays < 1 || windowDays > 365) {
+          errors.push({
+            field: 'returns.windowDays',
+            message: 'Return window in days is required when returns are allowed (1-365 days)'
+          });
+        }
+      }
+
+      // Custom orders
+      if (typeof data.customOrders?.available !== 'boolean') {
+        errors.push({ field: 'customOrders.available', message: 'Please specify if custom orders are available' });
+      }
+
+      // Payment
+      if (!Array.isArray(data.payment?.methods) || data.payment.methods.length === 0) {
+        errors.push({ field: 'payment.methods', message: 'At least one payment method must be selected' });
+      }
+
+      // FAQs (optional, but if provided, question & answer required)
+      if (Array.isArray(data.faqs)) {
+        data.faqs.forEach((faq, idx) => {
+          if (!faq.question || !faq.question.trim()) {
+            errors.push({ field: `faqs.${idx}.question`, message: 'Question is required' });
+          }
+          if (!faq.answer || !faq.answer.trim()) {
+            errors.push({ field: `faqs.${idx}.answer`, message: 'Answer is required' });
+          }
+        });
+      }
+    }
+
+    return errors;
   }
 }

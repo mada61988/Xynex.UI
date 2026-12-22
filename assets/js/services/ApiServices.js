@@ -216,7 +216,6 @@ export class ApiService {
     if (!response.ok) {
       throw new Error(`Failed to fetch messages count: ${response.statusText}`);
     }
-    console.log("Receved Messages Number : ",response.json);
     return await response.json();
   }
 
@@ -1198,5 +1197,26 @@ export class ApiService {
     }
 
     return await response.json();
+  }
+
+  async fetchWorkspace(workspaceId) {
+    if (!workspaceId) {
+      throw new Error("workspaceId is required to fetch workspace");
+    }
+    const headers = await this.getHeaders();
+    const response = await fetch(`${CONFIG.API_BASE_URL}/workspaces/${encodeURIComponent(workspaceId)}`, {
+      method: 'GET',
+      headers
+    });
+
+    if (!response.ok) {
+      await this._handleErrorResponse(response);
+    }
+
+    return await response.json();
+  }
+
+  async fetchWorkspaceById(workspaceId) {
+    return this.fetchWorkspace(workspaceId);
   }
 }

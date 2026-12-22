@@ -1,10 +1,13 @@
 /**
  * WorkspaceWizardView.js
  * Pure presentation layer for the Workspace Onboarding Wizard.
- * Renders step progress bar, active step panel, field errors, and action controls.
+ * Renders step progress bar, active step panel, schema-driven brand forms,
+ * field errors, and action controls.
  */
 
 import { escapeHtml } from '../utils/sanitize.js';
+import { SchemaFormRenderer } from './SchemaFormRenderer.js';
+import { BRAND_FORM_LABELS } from '../config/brandFormLabels.js';
 
 export const STEP_DEFINITIONS = [
   { key: 'basics', title: 'Basics', number: 1, icon: 'fa-solid fa-sliders', description: 'Name & currency' },
@@ -130,7 +133,7 @@ export class WorkspaceWizardView {
               type="button" 
               id="wizard-btn-next"
               class="${this._getNextButtonClass(currentStep)}"
-              ${currentStep !== 'basics' ? 'disabled' : ''}
+              ${this._isStepNextDisabled(currentStep) ? 'disabled' : ''}
             >
               <span>${currentStep === 'basics' ? (this.isDraft ? 'Continue' : 'Create & Continue') : 'Next'}</span>
               <i class="fa-solid fa-arrow-right text-xs"></i>
@@ -140,6 +143,8 @@ export class WorkspaceWizardView {
       </div>
     `;
 
+    // Populate values after HTML insertion
+    this._populateInitialStepValues(currentStep);
     this._bindInternalEvents();
   }
 
@@ -209,6 +214,9 @@ export class WorkspaceWizardView {
     if (stepKey === 'basics') {
       return this._generateBasicsStepHtml();
     }
+    if (['brand_identity', 'welcome_message', 'brand_knowledge'].includes(stepKey)) {
+      return this._generateBrandStepHtml(stepKey);
+    }
     return this._generatePlaceholderStepHtml(stepKey);
   }
 
@@ -224,7 +232,7 @@ export class WorkspaceWizardView {
               <i class="fa-solid fa-sliders text-[#FF6B1A] text-sm"></i>
               <span>Store Basics</span>
             </h2>
-            <p class="text-xs text-syncora-slate mt-0.5">Primary workspace identifier, commercial service model, and settlement currency.</p>
+            <p class="text-xs text-syncora-slate mt-0.5 font-sans">Primary workspace identifier, commercial service model, and settlement currency.</p>
           </div>
           <span class="text-xs font-mono text-syncora-slate px-2.5 py-1 rounded-lg bg-[#222630] border border-white/10">Step 1 / 6</span>
         </div>
@@ -232,7 +240,7 @@ export class WorkspaceWizardView {
         <!-- Field 1: Workspace Name -->
         <div>
           <label for="wizard-workspace-name" class="block text-xs font-semibold uppercase tracking-wider text-syncora-silver mb-2">
-            Workspace Name <span class="text-rose-400">*</span>
+            Workspace Name <span class="text-rose-400 font-bold">*</span>
           </label>
           <div class="relative">
             <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-syncora-slate">
@@ -243,6 +251,7 @@ export class WorkspaceWizardView {
               id="wizard-workspace-name" 
               name="name" 
               required 
+              dir="auto"
               placeholder="e.g. Luxe Apparel Store" 
               class="w-full bg-[#222630] border border-white/10 rounded-xl pl-9 pr-4 py-3 text-sm text-white placeholder-syncora-slate focus:outline-none focus:border-[#FF6B1A] focus:ring-1 focus:ring-[#FF6B1A] transition shadow-inner font-sans"
             >
@@ -255,7 +264,7 @@ export class WorkspaceWizardView {
           <!-- Field 2: Service Type Dropdown (Fixed to product_based for now) -->
           <div>
             <label for="wizard-workspace-service-type" class="block text-xs font-semibold uppercase tracking-wider text-syncora-silver mb-2 flex items-center justify-between">
-              <span>Service Type <span class="text-rose-400">*</span></span>
+              <span>Service Type <span class="text-rose-400 font-bold">*</span></span>
               <span class="text-[10px] lowercase font-normal text-amber-400/90 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">fixed in v1</span>
             </label>
             <div class="relative">
@@ -280,7 +289,7 @@ export class WorkspaceWizardView {
           <!-- Field 3: Currency Code Dropdown -->
           <div>
             <label for="wizard-workspace-currency" class="block text-xs font-semibold uppercase tracking-wider text-syncora-silver mb-2">
-              Currency Code <span class="text-rose-400">*</span>
+              Currency Code <span class="text-rose-400 font-bold">*</span>
             </label>
             <div class="relative">
               <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-syncora-slate">
@@ -309,10 +318,64 @@ export class WorkspaceWizardView {
   }
 
   /**
-   * Placeholder Panels for Steps 2-6
+   * Generates Schema-Driven Brand Form Step HTML
+   */
+  _generateBrandStepHtml(stepKey) {
+    const stepInfo = STEP_DEFINITIONS.find(s => s.key === stepKey) || {
+      title: 'Brand Settings',
+      number: 2,
+      icon: 'fa-solid fa-sliders',
+      description: 'Configure brand rules.'
+    };
+
+    const def = this.model ? this.model.getDefinition(stepKey) : null;
+    const savedData = this.model ? (this.model.getSectionData(stepKey) || {}) : {};
+
+    let schemaFormHtml = '';
+    if (def && def.input_schema) {
+      schemaFormHtml = SchemaFormRenderer.render(def.input_schema, savedData, {
+        idPrefix: `wizard-${stepKey}`,
+        labels: BRAND_FORM_LABELS
+      });
+    } else {
+      schemaFormHtml = `
+        <div class="p-6 rounded-2xl bg-[#222630]/30 border border-white/10 text-center">
+          <p class="text-xs text-syncora-slate font-sans">No configuration schema found for this section.</p>
+        </div>
+      `;
+    }
+
+    return `
+      <form id="wizard-form-${escapeHtml(stepKey)}" class="space-y-6" autocomplete="off">
+        <div class="flex items-center justify-between pb-2 border-b border-white/5">
+          <div>
+            <h2 class="text-lg font-heading font-bold text-white flex items-center gap-2">
+              <i class="${escapeHtml(stepInfo.icon)} text-[#FF6B1A] text-sm"></i>
+              <span>${escapeHtml(stepInfo.title)}</span>
+            </h2>
+            <p class="text-xs text-syncora-slate mt-0.5 font-sans">${escapeHtml(stepInfo.description)}</p>
+          </div>
+          <span class="text-xs font-mono text-syncora-slate px-2.5 py-1 rounded-lg bg-[#222630] border border-white/10">
+            Step ${stepInfo.number} / ${STEP_DEFINITIONS.length}
+          </span>
+        </div>
+
+        <div class="brand-schema-form-root space-y-5">
+          ${schemaFormHtml}
+        </div>
+      </form>
+    `;
+  }
+
+  /**
+   * Placeholder Panels for Steps 5 (products) & 6 (review)
    */
   _generatePlaceholderStepHtml(stepKey) {
-    const step = STEP_DEFINITIONS.find(s => s.key === stepKey) || { title: 'Configuration', number: 2, icon: 'fa-solid fa-layer-group' };
+    const step = STEP_DEFINITIONS.find(s => s.key === stepKey) || {
+      title: 'Configuration',
+      number: 5,
+      icon: 'fa-solid fa-layer-group'
+    };
 
     return `
       <div class="py-8 px-4 sm:p-10 rounded-2xl bg-[#222630]/40 border border-white/5 text-center space-y-5 animate-in fade-in duration-200">
@@ -330,7 +393,7 @@ export class WorkspaceWizardView {
             Coming in the next update
           </h2>
           <p class="text-xs sm:text-sm text-syncora-slate leading-relaxed font-sans">
-            Structured form configuration for <span class="text-white font-medium">${escapeHtml(step.title)}</span> is being wired in Phase 4.2. Return to this step once available.
+            Configuration for <span class="text-white font-medium">${escapeHtml(step.title)}</span> will be activated in Phase 4.3.
           </p>
         </div>
 
@@ -344,11 +407,31 @@ export class WorkspaceWizardView {
     `;
   }
 
+  _isStepNextDisabled(stepKey) {
+    return stepKey === 'products' || stepKey === 'review';
+  }
+
   _getNextButtonClass(currentStep) {
-    if (currentStep === 'basics') {
+    if (currentStep === 'basics' || ['brand_identity', 'welcome_message', 'brand_knowledge'].includes(currentStep)) {
       return "w-full sm:w-auto px-7 py-2.5 rounded-xl font-semibold bg-[#FF6B1A] hover:bg-[#E55A0E] text-white text-xs sm:text-sm transition-all shadow-orange-glow-sm hover:shadow-orange-glow active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer";
     }
     return "w-full sm:w-auto px-7 py-2.5 rounded-xl font-semibold bg-[#222630] text-syncora-slate opacity-40 cursor-not-allowed border border-white/10 text-xs sm:text-sm transition-all flex items-center justify-center gap-2";
+  }
+
+  _populateInitialStepValues(stepKey) {
+    if (stepKey === 'basics') {
+      const ws = this.model?.getWorkspace();
+      if (ws) {
+        this.setBasicsValues({ name: ws.name || '', currencyCode: ws.currencyCode || '' });
+      }
+    } else if (['brand_identity', 'welcome_message', 'brand_knowledge'].includes(stepKey)) {
+      const formEl = document.getElementById(`wizard-form-${stepKey}`);
+      const def = this.model?.getDefinition(stepKey);
+      const savedData = this.model?.getSectionData(stepKey) || {};
+      if (formEl && def?.input_schema) {
+        SchemaFormRenderer.populate(formEl, def.input_schema, savedData, { idPrefix: `wizard-${stepKey}` });
+      }
+    }
   }
 
   _bindInternalEvents() {
@@ -377,17 +460,47 @@ export class WorkspaceWizardView {
       nextBtn.dataset.bound = '1';
       nextBtn.addEventListener('click', (e) => {
         e.preventDefault();
-        if (nextBtn.disabled) return;
+        if (nextBtn.disabled || nextBtn.dataset.loading) return;
         this.callbacks.onNext();
       });
     }
 
     // Basics form submit
-    const form = document.getElementById('wizard-form-basics');
-    if (form && this.callbacks.onBasicsSubmit) {
-      form.addEventListener('submit', (e) => {
+    const basicsForm = document.getElementById('wizard-form-basics');
+    if (basicsForm && this.callbacks.onBasicsSubmit) {
+      basicsForm.addEventListener('submit', (e) => {
         e.preventDefault();
         this.callbacks.onBasicsSubmit();
+      });
+    }
+
+    // Brand form submit
+    if (['brand_identity', 'welcome_message', 'brand_knowledge'].includes(this.currentStep)) {
+      const brandForm = document.getElementById(`wizard-form-${this.currentStep}`);
+      if (brandForm && this.callbacks.onNext) {
+        brandForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          this.callbacks.onNext();
+        });
+      }
+    }
+
+    // Step content root delegated events (Repeater Add/Remove & live char counters)
+    const stepContentRoot = document.getElementById('wizard-step-content-root');
+    if (stepContentRoot) {
+      SchemaFormRenderer.bindEvents(stepContentRoot, {
+        onChange: (e) => {
+          if (e && e.target) {
+            const target = e.target;
+            target.classList.remove('border-rose-500', 'focus:border-rose-500', 'focus:ring-rose-500');
+            const dataPath = target.dataset.path;
+            if (dataPath) {
+              const safeKey = dataPath.replace(/[^a-zA-Z0-9_-]/g, '-');
+              const err = this.container.querySelector(`.field-error-${safeKey}`);
+              if (err) err.remove();
+            }
+          }
+        }
       });
     }
 
@@ -430,10 +543,13 @@ export class WorkspaceWizardView {
       stepContentRoot.innerHTML = this._generateStepContentHtml(stepKey);
     }
 
+    // Populate values after insertion
+    this._populateInitialStepValues(stepKey);
+
     const nextBtn = document.getElementById('wizard-btn-next');
     if (nextBtn) {
       nextBtn.className = this._getNextButtonClass(stepKey);
-      nextBtn.disabled = stepKey !== 'basics';
+      nextBtn.disabled = this._isStepNextDisabled(stepKey);
       const labelSpan = nextBtn.querySelector('span');
       if (labelSpan) {
         labelSpan.textContent = stepKey === 'basics' ? (this.isDraft ? 'Continue' : 'Create & Continue') : 'Next';
@@ -534,18 +650,28 @@ export class WorkspaceWizardView {
   }
 
   renderFieldError(fieldId, errorMessage) {
-    const field = document.getElementById(fieldId) || document.querySelector(`[name="${fieldId}"]`);
+    if (!this.container) return;
+
+    // Search by data-path, ID, name, or container attribute
+    let field = this.container.querySelector(`[data-path="${fieldId}"]`);
+    if (!field) {
+      field = document.getElementById(fieldId) || this.container.querySelector(`[name="${fieldId}"]`);
+    }
+    if (!field) {
+      field = this.container.querySelector(`[data-path-group="${fieldId}"], [data-array-path="${fieldId}"], [data-object-path="${fieldId}"]`);
+    }
     if (!field) return;
 
-    field.classList.add('border-rose-500', 'focus:border-rose-500', 'focus:ring-rose-500');
+    if (field.matches('input, select, textarea')) {
+      field.classList.add('border-rose-500', 'focus:border-rose-500', 'focus:ring-rose-500');
+    }
 
-    // Remove existing error message for this field
-    const existingError = field.parentElement?.parentElement?.querySelector(`.field-error-${fieldId}`) ||
-                          field.parentElement?.querySelector(`.field-error-${fieldId}`);
-    if (existingError) existingError.remove();
+    const safeKey = String(fieldId).replace(/[^a-zA-Z0-9_-]/g, '-');
+    const existing = this.container.querySelectorAll(`.field-error-${safeKey}`);
+    existing.forEach(el => el.remove());
 
     const errorEl = document.createElement('p');
-    errorEl.className = `field-error field-error-${fieldId} text-xs text-rose-400 mt-1 font-sans flex items-center gap-1`;
+    errorEl.className = `field-error field-error-${safeKey} text-xs text-rose-400 mt-1 font-sans flex items-center gap-1.5`;
     errorEl.innerHTML = `<i class="fa-solid fa-circle-exclamation text-[10px]"></i> <span>${escapeHtml(errorMessage)}</span>`;
 
     if (field.parentElement && field.parentElement.classList.contains('relative')) {
@@ -584,7 +710,7 @@ export class WorkspaceWizardView {
       `;
     } else {
       delete nextBtn.dataset.loading;
-      nextBtn.disabled = this.currentStep !== 'basics';
+      nextBtn.disabled = this._isStepNextDisabled(this.currentStep);
       nextBtn.classList.remove('opacity-80', 'cursor-wait');
       nextBtn.className = this._getNextButtonClass(this.currentStep);
       nextBtn.innerHTML = `

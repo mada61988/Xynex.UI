@@ -1,7 +1,7 @@
 /**
  * WorkspaceWizardModel.js
  * Model managing workspace onboarding wizard state, step progression,
- * onboarding status caching, and workspace creation.
+ * onboarding status caching, schema definitions, brand sections, and workspace creation.
  */
 
 export class WorkspaceWizardModel {
@@ -19,6 +19,9 @@ export class WorkspaceWizardModel {
     ];
     this.currentStep = 'basics';
     this.onboardingStatus = null;
+    this.definitionsByKey = null;
+    this.sectionsByKey = {};
+    this.workspace = null;
   }
 
   setWorkspaceId(id) {
@@ -55,6 +58,8 @@ export class WorkspaceWizardModel {
     this.workspaceId = null;
     this.currentStep = 'basics';
     this.onboardingStatus = null;
+    this.sectionsByKey = {};
+    this.workspace = null;
   }
 
   async fetchOnboardingStatus(workspaceId) {
@@ -65,6 +70,135 @@ export class WorkspaceWizardModel {
     const status = await this.apiService.fetchOnboardingStatus(wsId);
     this.onboardingStatus = status;
     return status;
+  }
+
+  /**
+   * Loads brand prompt section definitions once from API and caches them by section_key.
+   * @returns {Promise<Record<string, object>>}
+   */
+  async loadDefinitions() {
+    if (this.definitionsByKey) {
+      return this.definitionsByKey;
+    }
+    const defs = await this.apiService.fetchBrandDefinitions('product');
+    const map = {};
+    if (Array.isArray(defs)) {
+      defs.forEach(d => {
+        const key = d.section_key || d.sectionKey;
+        if (key) map[key] = d;
+      });
+    }
+    this.definitionsByKey = map;
+    return this.definitionsByKey;
+  }
+
+  getDefinitions() {
+    return this.definitionsByKey || {};
+  }
+
+  getDefinition(sectionKey) {
+    return this.definitionsByKey ? (this.definitionsByKey[sectionKey] || null) : null;
+  }
+
+  /**
+   * Loads all saved prompt sections for the workspace and maps them by sectionKey.
+   * @param {number} [workspaceId]
+   * @returns {Promise<Record<string, object>>}
+   */
+  async loadSections(workspaceId) {
+    const wsId = workspaceId || this.workspaceId;
+    if (!wsId) {
+      throw new Error("Workspace ID is required to fetch sections");
+    }
+    const res = await this.apiService.fetchWorkspaceSections(wsId);
+    const sections = Array.isArray(res) ? res : (Array.isArray(res?.sections) ? res.sections : []);
+    const map = {};
+    sections.forEach(s => {
+      const key = s.sectionKey || s.section_key;
+      if (key) map[key] = s;
+    });
+    this.sectionsByKey = map;
+    return this.sectionsByKey;
+  }
+
+  getSections() {
+    return this.sectionsByKey || {};
+  }
+
+  getSectionData(sectionKey) {
+    return this.sectionsByKey && this.sectionsByKey[sectionKey] ? this.sectionsByKey[sectionKey].data : null;
+  }
+
+  /**
+   * Saves a brand prompt section for the workspace and updates the local cache.
+   * @param {number} workspaceId
+   * @param {string} sectionKey
+   * @param {object} data
+   * @returns {Promise<object>}
+   */
+  async saveSection(workspaceId, sectionKey, data) {
+    const wsId = workspaceId || this.workspaceId;
+    if (!wsId) {
+      throw new Error("Workspace ID is required to save section");
+    }
+    const saved = await this.apiService.saveWorkspaceSection(wsId, sectionKey, data);
+    this.sectionsByKey[sectionKey] = {
+      sectionKey,
+      data,
+      ...(typeof saved === 'object' ? saved : {})
+    };
+    return saved;
+  }
+
+  /**
+   * Loads a single workspace record by ID and caches it.
+   * @param {number} workspaceId
+   * @returns {Promise<object>}
+   */
+  async loadWorkspace(workspaceId) {
+    const wsId = workspaceId || this.workspaceId;
+    if (!wsId) {
+      throw new Error("Workspace ID is required to load workspace");
+    }
+    const ws = await this.apiService.fetchWorkspace(wsId);
+    this.workspace = ws;
+    return ws;
+  }
+
+  getWorkspace() {
+    return this.workspace;
+  }
+
+  /**
+   * Updates workspace basics (name, currencyCode) via PUT /workspaces/:id
+   * @param {number} workspaceId
+   * @param {object} basics - { name, currencyCode }
+   * @returns {Promise<object>}
+   */
+  async updateBasics(workspaceId, { name, currencyCode }) {
+    const wsId = workspaceId || this.workspaceId;
+    if (!wsId) {
+      throw new Error("Workspace ID is required to update basics");
+    }
+    const updateData = {};
+    if (name !== undefined) updateData.name = name;
+    if (currencyCode !== undefined) updateData.currencyCode = currencyCode;
+
+    const updated = await this.apiService.updateWorkspace(wsId, updateData);
+
+    if (this.workspace) {
+      this.workspace = {
+        ...this.workspace,
+        ...updateData
+      };
+    }
+
+    if (this.dashboardModel) {
+      this.dashboardModel.cachedUserWorkspaces = null;
+      this.dashboardModel.cachedAllWorkspaces = null;
+    }
+
+    return updated;
   }
 
   /**

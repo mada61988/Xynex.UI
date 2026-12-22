@@ -52,7 +52,17 @@ export class DashboardController {
     this.pollingRegistered = false;
   }
 
+  updateSidebarUser() {
+    const user = this.authModel?.user || window.Clerk?.user;
+    if (user && typeof this.view?.renderSidebarUserProfile === 'function') {
+      this.view.renderSidebarUserProfile(user);
+    }
+  }
+
   async init() {
+    // 0. Render sidebar user profile from signed-in Clerk user
+    this.updateSidebarUser();
+
     // 1. Delegate basic drawer and filter controls
     this.view.bindSidebarToggle((isOpen) => this.view.toggleSidebar(isOpen));
     this.view.bindTimeframeSelection(this.handleTimeframeChange.bind(this));
@@ -155,6 +165,9 @@ export class DashboardController {
       let currentUserId = this.authModel?.user?.id || window.Clerk?.user?.id;
 
       this.authModel.onAuthStateChange(async ({ user }) => {
+        if (user) {
+          this.updateSidebarUser();
+        }
         // Only trigger loading overlay if user.id exists AND is different from currentUserId
         if (user && user.id && user.id !== currentUserId) {
           currentUserId = user.id;

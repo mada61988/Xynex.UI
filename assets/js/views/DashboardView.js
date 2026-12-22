@@ -1,5 +1,37 @@
 import { getAppUrl } from '../config.js';
 import { init3DEffects } from '../utils/uiEffects.js';
+import { safeUrl } from '../utils/sanitize.js';
+
+/**
+ * Pure display-state resolver for workspaces based on status and channels.
+ * Display only; DB status is untouched.
+ *
+ * - draft -> 'draft' (SETUP REQUIRED)
+ * - active with >= 1 channel where isActive !== false -> 'live' (green LIVE)
+ * - active with no active channel -> 'no_channel' (amber NO CHANNEL)
+ * - suspended -> 'suspended'
+ * - archived -> 'archived'
+ * - other -> status || 'offline'
+ *
+ * @param {object|string} ws - Workspace object or status string
+ * @param {Array<object>} [channels] - Optional channels array
+ * @returns {string} display state key
+ */
+export function getWorkspaceDisplayState(ws, channels) {
+  if (!ws) return 'unknown';
+  const status = String(typeof ws === 'string' ? ws : (ws.status || '')).toLowerCase().trim();
+  if (status === 'draft') return 'draft';
+  if (status === 'active') {
+    const chList = Array.isArray(channels)
+      ? channels
+      : (Array.isArray(ws?.channels) ? ws.channels : []);
+    const hasActiveChannel = chList.some(c => c && c.isActive !== false && c.is_active !== false);
+    return hasActiveChannel ? 'live' : 'no_channel';
+  }
+  if (status === 'suspended') return 'suspended';
+  if (status === 'archived') return 'archived';
+  return status || 'unknown';
+}
 
 export class DashboardView {
   constructor() {
@@ -87,6 +119,66 @@ export class DashboardView {
         }
         window.location.href = getAppUrl('signin.html');
       });
+    }
+  }
+
+  /**
+   * Populates the sidebar user profile block with data from the Clerk user.
+   * Sets text via textContent and avatar image via .src.
+   *
+   * @param {object} user - Signed-in Clerk user object
+   */
+  renderSidebarUserProfile(user) {
+    if (!user) return;
+
+    const nameEl = document.getElementById('sidebar-user-name');
+    const emailEl = document.getElementById('sidebar-user-email');
+    const avatarEl = document.getElementById('sidebar-user-avatar');
+    const initialsEl = document.getElementById('sidebar-user-initials');
+
+    const primaryEmail = user.primaryEmailAddress?.emailAddress 
+      || (Array.isArray(user.emailAddresses) && user.emailAddresses[0]?.emailAddress)
+      || '';
+    const fullName = (user.fullName || [user.firstName, user.lastName].filter(Boolean).join(' ')).trim();
+    const displayName = fullName || user.username || primaryEmail || 'User';
+
+    if (nameEl) {
+      nameEl.textContent = displayName;
+      nameEl.title = displayName;
+    }
+
+    if (emailEl) {
+      emailEl.textContent = primaryEmail;
+      emailEl.title = primaryEmail;
+    }
+
+    let initials = 'U';
+    if (displayName) {
+      const parts = displayName.trim().split(/[\s._-]+/).filter(Boolean);
+      if (parts.length >= 2) {
+        initials = (parts[0][0] + parts[1][0]).toUpperCase();
+      } else {
+        initials = displayName.slice(0, 2).toUpperCase();
+      }
+    }
+
+    if (initialsEl) {
+      initialsEl.textContent = initials;
+    }
+
+    const validAvatarUrl = safeUrl(user.imageUrl);
+    if (avatarEl && validAvatarUrl) {
+      avatarEl.src = validAvatarUrl;
+      avatarEl.classList.remove('hidden');
+      if (initialsEl) initialsEl.classList.add('hidden');
+
+      avatarEl.addEventListener('error', () => {
+        avatarEl.classList.add('hidden');
+        if (initialsEl) initialsEl.classList.remove('hidden');
+      });
+    } else if (avatarEl) {
+      avatarEl.classList.add('hidden');
+      if (initialsEl) initialsEl.classList.remove('hidden');
     }
   }
 
@@ -2027,30 +2119,41 @@ export class DashboardView {
     return name.slice(0, 2).toUpperCase();
   }
 
-  _getWorkspaceStatusBadge(status) {
-    const s = String(status || '').toLowerCase().trim();
-    if (s === 'active') {
+  getWorkspaceDisplayState(ws, channels) {
+    return getWorkspaceDisplayState(ws, channels);
+  }
+
+  _getWorkspaceStatusBadge(wsOrStatus, channels) {
+    const state = this.getWorkspaceDisplayState(wsOrStatus, channels);
+    if (state === 'live') {
       return `
         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-bold uppercase tracking-wider">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Active
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> LIVE
         </span>
       `;
     }
-    if (s === 'draft') {
+    if (state === 'no_channel') {
+      return `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[10px] font-bold uppercase tracking-wider">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> NO CHANNEL
+        </span>
+      `;
+    }
+    if (state === 'draft') {
       return `
         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[10px] font-bold uppercase tracking-wider">
           <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> Setup Required
         </span>
       `;
     }
-    if (s === 'suspended') {
+    if (state === 'suspended') {
       return `
         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-400 text-[10px] font-bold uppercase tracking-wider">
           Suspended
         </span>
       `;
     }
-    if (s === 'archived') {
+    if (state === 'archived') {
       return `
         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#222630] border border-white/10 text-syncora-slate text-[10px] font-bold uppercase tracking-wider">
           Archived
@@ -2085,31 +2188,38 @@ export class DashboardView {
     }
 
     const cardsHtml = workspaces.map(ws => {
-      const status = String(ws.status || '').toLowerCase().trim();
-      const isDraft = status === 'draft';
       const channels = Array.isArray(ws.channels) ? ws.channels : [];
+      const displayState = this.getWorkspaceDisplayState(ws, channels);
+      const isDraft = displayState === 'draft';
+      const isNoChannel = displayState === 'no_channel';
       const serviceTypeFormatted = (ws.serviceType || 'product_based')
         .split('_')
         .map(w => w.charAt(0).toUpperCase() + w.slice(1))
         .join(' ');
 
       return `
-        <div class="card-3d group relative bg-[#1A1D24]/90 border border-white/10 border-t border-t-white/20 hover:border-[#FF6B1A]/40 rounded-3xl p-6 flex flex-col justify-between h-[230px] shadow-elevation-1 hover:shadow-elevation-2 transition-all duration-300 backdrop-blur-sm">
+        <div class="card-3d group relative bg-[#1A1D24]/90 border border-white/10 border-t border-t-white/20 hover:border-[#FF6B1A]/40 rounded-3xl p-6 flex flex-col justify-between min-h-[240px] shadow-elevation-1 hover:shadow-elevation-2 transition-all duration-300 backdrop-blur-sm">
           <div>
             <div class="flex justify-between items-start mb-4">
               <div class="w-12 h-12 bg-[#222630] rounded-2xl flex items-center justify-center border border-white/10 text-white font-heading font-extrabold text-base shadow-inner group-hover:border-[#FF6B1A]/40 transition-colors">
                 ${this._getInitials(ws.name)}
               </div>
-              ${this._getWorkspaceStatusBadge(ws.status)}
+              ${this._getWorkspaceStatusBadge(ws, channels)}
             </div>
             <h2 class="text-xl font-heading font-bold text-white tracking-tight truncate group-hover:text-[#FF6B1A] transition-colors" title="${this._escape(ws.name || `Workspace #${ws.id}`)}">
               ${this._escape(ws.name || `Workspace #${ws.id}`)}
             </h2>
             <p class="text-xs text-syncora-slate mt-1 font-sans capitalize">${this._escape(serviceTypeFormatted)}</p>
+            ${isNoChannel ? `
+              <p class="text-[11px] text-amber-400 font-sans mt-2 flex items-center gap-1.5">
+                <i class="fa-solid fa-triangle-exclamation text-[10px] text-amber-400 shrink-0"></i>
+                <span>Connect a channel so Sara can reply</span>
+              </p>
+            ` : ''}
           </div>
           <div class="flex items-center justify-between border-t border-white/10 pt-4 mt-4">
             <div class="flex items-center gap-2 text-xs text-syncora-slate font-medium font-sans">
-              <i class="fa-solid fa-circle-nodes text-[#FF6B1A]"></i> <span>${(ws.channels || []).length} ${(ws.channels || []).length === 1 ? 'Channel' : 'Channels'}</span>
+              <i class="fa-solid fa-circle-nodes text-[#FF6B1A]"></i> <span>${channels.length} ${channels.length === 1 ? 'Channel' : 'Channels'}</span>
             </div>
             ${isDraft ? `
               <button 
@@ -2124,7 +2234,7 @@ export class DashboardView {
             ` : `
               <button 
                 type="button" 
-                class="manage-workspace-btn text-xs font-semibold bg-[#FF6B1A] hover:bg-[#E55A0E] text-white px-4 py-2 rounded-xl transition-all shadow-orange-glow-sm hover:shadow-orange-glow active:scale-[0.98] cursor-pointer flex items-center gap-1.5"
+                class="manage-workspace-btn text-xs font-semibold bg-[#FF6B1A] hover:bg-[#E55A0E] text-white px-4 py-2 rounded-xl transition-all shadow-orange-glow-sm hover:shadow-orange-glow active:scale-[0.98] cursor-pointer flex items-center gap-1.5 font-sans"
                 data-workspace-id="${ws.id}"
               >
                 <span>Manage</span>
@@ -2191,8 +2301,10 @@ export class DashboardView {
       onCopyId
     } = callbacks;
 
-    const isActive = String(workspace.status || '').toLowerCase() === 'active';
     const channelsList = Array.isArray(channels) ? channels : [];
+    const displayState = this.getWorkspaceDisplayState(workspace, channelsList);
+    const isNoChannel = displayState === 'no_channel';
+    const isLive = displayState === 'live';
 
     // 1. Dynamic Breadcrumbs In Top Header: Workspaces / [Workspace Name]
     this.renderHeaderBreadcrumbs([
@@ -2206,9 +2318,33 @@ export class DashboardView {
     // 3. Workspace Detail Master Content with Hero Data Banner & Channels
     this.workspaceDetailContent.innerHTML = `
       <div class="space-y-8 animate-in fade-in duration-200">
+        ${isNoChannel ? `
+          <!-- No Channel Warning Banner -->
+          <div id="workspace-no-channel-banner" class="p-4 sm:p-5 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-elevation-1">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+                <i class="fa-solid fa-triangle-exclamation text-base"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-semibold text-amber-300 font-sans">
+                  No channel connected. Sara cannot reply to customers until you connect a Facebook or Instagram page.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              id="btn-banner-connect-channel"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#FF6B1A] hover:bg-[#E55A0E] text-white font-semibold text-xs sm:text-sm transition shadow-orange-glow-sm hover:shadow-orange-glow active:scale-[0.98] shrink-0 cursor-pointer font-sans"
+            >
+              <i class="fa-brands fa-meta text-xs"></i>
+              <span>Connect channel</span>
+            </button>
+          </div>
+        ` : ''}
+
         <!-- Hero Workspace Data Banner with Metrics -->
         <div class="card-3d bg-[#1A1D24]/90 rounded-3xl p-6 sm:p-8 relative overflow-hidden flex flex-col gap-6 border border-white/10 border-t border-t-white/20 shadow-elevation-2 backdrop-blur-sm">
-          <div class="absolute -top-16 -right-16 w-56 h-56 ${isActive ? 'bg-emerald-500/10' : 'bg-[#FF6B1A]/5'} rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute -top-16 -right-16 w-56 h-56 ${isLive ? 'bg-emerald-500/10' : (isNoChannel ? 'bg-amber-500/10' : 'bg-[#FF6B1A]/5')} rounded-full blur-3xl pointer-events-none"></div>
 
           <!-- Top Row: Avatar, Info, Status, Edit Button -->
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -2222,7 +2358,7 @@ export class DashboardView {
                   <h1 id="workspace-hero-name" class="text-2xl sm:text-3xl font-heading font-extrabold tracking-tight text-white truncate" title="${this._escape(workspace.name || `Workspace #${workspace.id}`)}">
                     ${this._escape(workspace.name || `Workspace #${workspace.id}`)}
                   </h1>
-                  ${this._getWorkspaceStatusBadge(workspace.status)}
+                  <span id="workspace-hero-status-badge">${this._getWorkspaceStatusBadge(workspace, channelsList)}</span>
                 </div>
 
                 <!-- Metadata Details Row: Created, Service Type, Currency, Meta App ID, Meta App Secret -->
@@ -2498,7 +2634,7 @@ export class DashboardView {
   _bindWorkspaceDetailChannelActions(workspace, channelsList, callbacks = {}) {
     const { onConnectMeta, onToggleStatus, onDisconnect, onCopyId, onConfigureChannel } = callbacks;
 
-    // Connect Meta buttons (header and empty state)
+    // Connect Meta buttons (header, empty state, and no-channel banner)
     const connectMetaBtn = document.getElementById('btn-connect-meta');
     if (connectMetaBtn && onConnectMeta) {
       connectMetaBtn.onclick = () => onConnectMeta();
@@ -2507,13 +2643,17 @@ export class DashboardView {
     if (emptyConnectMetaBtn && onConnectMeta) {
       emptyConnectMetaBtn.onclick = () => onConnectMeta();
     }
+    const bannerConnectMetaBtn = document.getElementById('btn-banner-connect-channel');
+    if (bannerConnectMetaBtn && onConnectMeta) {
+      bannerConnectMetaBtn.onclick = () => onConnectMeta();
+    }
 
     // Delegated safeguard on #section-workspace-detail for connect buttons
     const wsDetailSection = document.getElementById('section-workspace-detail');
     if (wsDetailSection && !wsDetailSection.dataset.connectMetaBound) {
       wsDetailSection.dataset.connectMetaBound = 'true';
       wsDetailSection.addEventListener('click', (e) => {
-        const btn = e.target.closest('#btn-connect-meta, #btn-connect-meta-empty');
+        const btn = e.target.closest('#btn-connect-meta, #btn-connect-meta-empty, #btn-banner-connect-channel');
         if (btn && typeof this._lastConnectMetaCallback === 'function') {
           this._lastConnectMetaCallback();
         }
@@ -2634,6 +2774,21 @@ export class DashboardView {
       countText.textContent = `${channelsList.length} ${channelsList.length === 1 ? 'Channel' : 'Channels'}`;
     }
 
+    // Update hero status badge
+    const heroBadgeEl = document.getElementById('workspace-hero-status-badge');
+    if (heroBadgeEl) {
+      heroBadgeEl.innerHTML = this._getWorkspaceStatusBadge(workspace, channelsList);
+    }
+
+    // Remove banner if state is no longer no_channel
+    const banner = document.getElementById('workspace-no-channel-banner');
+    if (banner) {
+      const displayState = this.getWorkspaceDisplayState(workspace, channelsList);
+      if (displayState !== 'no_channel') {
+        banner.remove();
+      }
+    }
+
     // Update channels grid
     const grid = document.getElementById('workspace-channels-grid');
     if (grid) {
@@ -2722,7 +2877,7 @@ export class DashboardView {
                     <span class="text-xs px-2.5 py-0.5 rounded-full border border-white/10 bg-[#1A1D24] text-syncora-silver font-mono">
                       ID #${workspace.id}
                     </span>
-                    ${this._getWorkspaceStatusBadge(workspace.status)}
+                    ${this._getWorkspaceStatusBadge(workspace, channelsList)}
                   </h2>
                   <p class="text-xs text-syncora-slate mt-0.5 font-sans">Update storefront metadata, service type model, and manage integrations.</p>
                 </div>

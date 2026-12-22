@@ -118,7 +118,7 @@ export class DashboardController {
     if (isOAuthCallback) {
       initialHash = 'workspaces';
     }
-    const initialSidebarSection = initialHash.startsWith('create-workspace') ? 'workspaces' : initialHash;
+    const initialSidebarSection = (initialHash.startsWith('create-workspace') || initialHash.startsWith('edit-workspace')) ? 'workspaces' : initialHash;
     this.view.setActiveSidebarLink(initialSidebarSection);
     await this.handleNavigation(initialHash);
 
@@ -129,7 +129,7 @@ export class DashboardController {
         return;
       }
       const hash = fullHash.replace('#', '') || 'overview';
-      const sidebarSection = hash.startsWith('create-workspace') ? 'workspaces' : hash;
+      const sidebarSection = (hash.startsWith('create-workspace') || hash.startsWith('edit-workspace')) ? 'workspaces' : hash;
       this.view.setActiveSidebarLink(sidebarSection);
       this.handleNavigation(hash);
     });
@@ -558,7 +558,7 @@ export class DashboardController {
 
   async handleNavigation(target) {
     const section = target || 'overview';
-    const baseSection = section.startsWith('create-workspace') ? 'create-workspace' : section;
+    const baseSection = (section.startsWith('create-workspace') || section.startsWith('edit-workspace')) ? 'create-workspace' : section;
     pollingService.setActiveSection(baseSection);
 
     if (section === 'users') {
@@ -624,6 +624,20 @@ export class DashboardController {
         }
       }
       await this.wizardController.mount(workspaceId);
+    } else if (section === 'edit-workspace' || section.startsWith('edit-workspace/')) {
+      let workspaceId = null;
+      if (section.startsWith('edit-workspace/')) {
+        const rawId = section.slice('edit-workspace/'.length);
+        if (/^\d+$/.test(rawId) && Number(rawId) > 0) {
+          workspaceId = Number(rawId);
+        }
+      }
+      if (!workspaceId) {
+        window.location.hash = 'workspaces';
+        return;
+      }
+      this.view.showSection('create-workspace');
+      await this.wizardController.mount(workspaceId, { mode: 'edit' });
     } else if (section === 'products') {
       this.view.showSection('products');
 
@@ -863,7 +877,7 @@ export class DashboardController {
           this.openChannelConfig(workspace, channel, currentChannelsList);
         },
         onOpenEditWorkspace: () => {
-          this.openEditWorkspace(workspace, currentChannelsList);
+          window.location.hash = `edit-workspace/${workspace.id}`;
         },
         onOpenCreateChannel: (ws) => {
           this.openCreateChannel(ws || workspace);

@@ -640,7 +640,13 @@ export class DashboardView {
   }
 
   setActiveSidebarLink(targetSection) {
-    const effectiveSection = (targetSection === 'create-workspace' || targetSection === 'workspace-detail' || targetSection === 'create-channel') ? 'workspaces' : targetSection;
+    const effectiveSection = (
+      targetSection === 'create-workspace' || 
+      targetSection === 'workspace-detail' || 
+      targetSection === 'create-channel' ||
+      targetSection.startsWith('create-workspace') ||
+      targetSection.startsWith('edit-workspace')
+    ) ? 'workspaces' : targetSection;
     this.sidebarLinks.forEach(link => {
       const href = link.getAttribute('href');
       const isTarget = href === `#${effectiveSection}`;
@@ -744,7 +750,11 @@ export class DashboardView {
       }
     }
 
-    this.setActiveSidebarLink(sectionName === 'workspace-detail' ? 'workspaces' : sectionName);
+    this.setActiveSidebarLink(
+      (sectionName === 'workspace-detail' || sectionName.startsWith('create-workspace') || sectionName.startsWith('edit-workspace')) 
+        ? 'workspaces' 
+        : sectionName
+    );
 
     // Staggered entrance animation and 3D card tilt binding on section switch
     const activeSectionMap = {
@@ -2204,7 +2214,18 @@ export class DashboardView {
               <div class="w-12 h-12 bg-[#222630] rounded-2xl flex items-center justify-center border border-white/10 text-white font-heading font-extrabold text-base shadow-inner group-hover:border-[#FF6B1A]/40 transition-colors">
                 ${this._getInitials(ws.name)}
               </div>
-              ${this._getWorkspaceStatusBadge(ws, channels)}
+              <div class="flex items-center gap-2">
+                ${this._getWorkspaceStatusBadge(ws, channels)}
+                <button 
+                  type="button" 
+                  class="edit-workspace-card-btn text-syncora-slate hover:text-white p-1.5 rounded-lg hover:bg-white/5 transition cursor-pointer"
+                  data-workspace-id="${ws.id}"
+                  title="Edit Workspace"
+                  aria-label="Edit Workspace"
+                >
+                  <i class="fa-solid fa-pen-to-square text-xs"></i>
+                </button>
+              </div>
             </div>
             <h2 class="text-xl font-heading font-bold text-white tracking-tight truncate group-hover:text-[#FF6B1A] transition-colors" title="${this._escape(ws.name || `Workspace #${ws.id}`)}">
               ${this._escape(ws.name || `Workspace #${ws.id}`)}
@@ -2260,6 +2281,18 @@ export class DashboardView {
         const wsId = btn.dataset.workspaceId;
         if (wsId) {
           window.location.hash = `create-workspace/${wsId}`;
+        }
+      });
+    });
+
+    // Bind Edit button interactions on workspace cards
+    this.workspacesCardsContainer.querySelectorAll('.edit-workspace-card-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const wsId = btn.dataset.workspaceId;
+        if (wsId) {
+          window.location.hash = `edit-workspace/${wsId}`;
         }
       });
     });
@@ -2483,8 +2516,10 @@ export class DashboardView {
 
     // 4. Attach Event Listeners
     const editBtn = document.getElementById('open-edit-workspace-btn');
-    if (editBtn && onOpenEditWorkspace) {
-      editBtn.addEventListener('click', () => onOpenEditWorkspace());
+    if (editBtn) {
+      editBtn.addEventListener('click', () => {
+        window.location.hash = `edit-workspace/${workspace.id}`;
+      });
     }
 
     this._bindWorkspaceDetailChannelActions(workspace, channelsList, callbacks);

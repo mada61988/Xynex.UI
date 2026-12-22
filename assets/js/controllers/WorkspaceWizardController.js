@@ -26,7 +26,8 @@ export class WorkspaceWizardController {
       onAddProduct: this.handleAddProductClick.bind(this),
       onSaveCompactProduct: this.handleSaveCompactProduct.bind(this),
       onActivate: this.handleActivate.bind(this),
-      onConnectMeta: this.handleConnectMeta.bind(this)
+      onConnectMeta: this.handleConnectMeta.bind(this),
+      onDone: this.handleDone.bind(this)
     });
 
     this.isInitialized = true;
@@ -34,27 +35,31 @@ export class WorkspaceWizardController {
 
   /**
    * Mounts the wizard into #section-create-workspace
-   * @param {number|null} workspaceId - null for new workspace, integer for draft resume
+   * @param {number|null} workspaceId - null for new workspace, integer for draft resume or edit
+   * @param {object} [options] - e.g. { mode: 'edit' | 'create' }
    */
-  async mount(workspaceId = null) {
+  async mount(workspaceId = null, options = {}) {
     this.init();
+    this.mode = options.mode || 'create';
 
     if (!workspaceId) {
       // New wizard flow: #create-workspace
+      this.mode = 'create';
       this.model.reset();
       this.view.renderWizard({
         currentStep: 'basics',
         steps: this.model.getSteps(),
         isDraft: false,
         workspaceId: null,
-        model: this.model
+        model: this.model,
+        mode: 'create'
       });
       return;
     }
 
-    // Resuming existing draft: #create-workspace/<id>
+    // Resuming existing draft or editing existing workspace:
     this.model.setWorkspaceId(workspaceId);
-    this.view.renderLoading("Loading workspace draft...");
+    this.view.renderLoading(this.mode === 'edit' ? "Loading workspace..." : "Loading workspace draft...");
 
     try {
       // Load definitions, sections, workspace, and products in parallel with onboarding status
@@ -66,31 +71,34 @@ export class WorkspaceWizardController {
         this.model.loadProducts(workspaceId)
       ]);
 
-      const firstIncomplete = this.model.getFirstIncompleteStep();
-      this.model.setCurrentStep(firstIncomplete);
+      const initialStep = this.mode === 'edit' ? 'basics' : this.model.getFirstIncompleteStep();
+      this.model.setCurrentStep(initialStep);
+
+      const isStatusDraft = status?.status === 'draft' || workspace?.status === 'draft';
 
       this.view.renderWizard({
-        currentStep: firstIncomplete,
+        currentStep: initialStep,
         steps: this.model.getSteps(),
-        isDraft: true,
+        isDraft: isStatusDraft,
         workspaceId: Number(workspaceId),
         onboardingStatus: status,
-        model: this.model
+        model: this.model,
+        mode: this.mode
       });
 
-      // If opening directly into review and canActivate, load prompt preview
-      if (firstIncomplete === 'review' && status.canActivate) {
+      // If opening directly into review and canActivate or active, load prompt preview
+      if (initialStep === 'review' && (status.canActivate || status?.status === 'active' || workspace?.status === 'active')) {
         try {
           const preview = await this.model.fetchPromptPreview(workspaceId);
           this.view.setPromptPreview(preview);
         } catch (_) {}
       }
     } catch (err) {
-      console.error("WorkspaceWizardController: Error loading workspace draft:", err);
+      console.error("WorkspaceWizardController: Error loading workspace:", err);
       const isForbiddenOrNotFound = err.status === 404 || err.status === 403 || err.status === 401;
       const friendlyMessage = isForbiddenOrNotFound
-        ? "Workspace draft not found or you do not have permission to access it."
-        : (err.message || err.serverMessage || "Unable to load workspace draft. Please try again.");
+        ? "Workspace not found or you do not have permission to access it."
+        : (err.message || err.serverMessage || "Unable to load workspace. Please try again.");
 
       this.view.renderNotFound(friendlyMessage);
     }
@@ -107,10 +115,24 @@ export class WorkspaceWizardController {
       this.model.setCurrentStep(prevStep);
       this.view.renderStep(prevStep, {
         model: this.model,
-        workspaceId: this.model.getWorkspaceId()
+        workspaceId: this.model.getWorkspaceId(),
+        mode: this.mode
       });
     } else {
-      // At step 'basics': return to workspaces list
+      // At step 'basics': return to workspace detail in edit mode, or workspaces list
+      if (this.mode === 'edit' && typeof this.onOpenWorkspaceDetail === 'function') {
+        this.onOpenWorkspaceDetail(this.model.getWorkspaceId());
+      } else {
+        window.location.hash = 'workspaces';
+      }
+    }
+  }
+
+  handleDone() {
+    const wsId = this.model.getWorkspaceId();
+    if (typeof this.onOpenWorkspaceDetail === 'function') {
+      this.onOpenWorkspaceDetail(wsId);
+    } else {
       window.location.hash = 'workspaces';
     }
   }
@@ -135,16 +157,23 @@ export class WorkspaceWizardController {
       this.model.setCurrentStep(nextStep);
       this.view.renderStep(nextStep, {
         model: this.model,
-        workspaceId: this.model.getWorkspaceId()
+        workspaceId: this.model.getWorkspaceId(),
+        mode: this.mode
       });
 
-      if (status.canActivate) {
+      if (status.canActivate || status?.status === 'active' || this.model.getWorkspace()?.status === 'active') {
         try {
           const preview = await this.model.fetchPromptPreview(this.model.getWorkspaceId());
           this.view.setPromptPreview(preview);
         } catch (err) {
           console.warn("WorkspaceWizardController: Failed to fetch prompt preview:", err);
         }
+      }
+    } else if (current === 'review') {
+      const status = this.model.getOnboardingStatus();
+      const isStatusActive = status?.status === 'active' || this.model.getWorkspace()?.status === 'active';
+      if (isStatusActive) {
+        this.handleDone();
       }
     }
   }
@@ -155,12 +184,14 @@ export class WorkspaceWizardController {
     this.model.setCurrentStep(stepKey);
     this.view.renderStep(stepKey, {
       model: this.model,
-      workspaceId: this.model.getWorkspaceId()
+      workspaceId: this.model.getWorkspaceId(),
+      mode: this.mode
     });
 
     if (stepKey === 'review') {
       const currentStatus = this.model.getOnboardingStatus();
-      if (currentStatus?.canActivate) {
+      const isStatusActive = currentStatus?.status === 'active' || this.model.getWorkspace()?.status === 'active';
+      if (currentStatus?.canActivate || isStatusActive) {
         try {
           const preview = await this.model.fetchPromptPreview(this.model.getWorkspaceId());
           this.view.setPromptPreview(preview);
@@ -263,6 +294,12 @@ export class WorkspaceWizardController {
       try {
         await this.model.updateBasics(this.model.getWorkspaceId(), { name, currencyCode });
         await this.model.fetchOnboardingStatus(this.model.getWorkspaceId());
+        ws.name = name;
+        ws.currencyCode = currencyCode;
+        const headerTitleEl = document.getElementById('wizard-header-title');
+        if (headerTitleEl && this.mode === 'edit') {
+          headerTitleEl.textContent = `Edit Workspace — ${name}`;
+        }
         this.view.setLoading(false);
       } catch (err) {
         console.error("WorkspaceWizardController: Failed to update basics:", err);
@@ -280,7 +317,8 @@ export class WorkspaceWizardController {
     this.model.setCurrentStep(nextStep);
     this.view.renderStep(nextStep, {
       model: this.model,
-      workspaceId: this.model.getWorkspaceId()
+      workspaceId: this.model.getWorkspaceId(),
+      mode: this.mode
     });
   }
 
@@ -324,7 +362,8 @@ export class WorkspaceWizardController {
         this.model.setCurrentStep(nextStep);
         this.view.renderStep(nextStep, {
           model: this.model,
-          workspaceId: this.model.getWorkspaceId()
+          workspaceId: this.model.getWorkspaceId(),
+          mode: this.mode
         });
       }
     } catch (err) {
@@ -521,7 +560,8 @@ export class WorkspaceWizardController {
     await this.model.fetchOnboardingStatus(this.model.getWorkspaceId());
     this.view.renderStep('products', {
       model: this.model,
-      workspaceId: this.model.getWorkspaceId()
+      workspaceId: this.model.getWorkspaceId(),
+      mode: this.mode
     });
     this.view.showFeedback({
       type: 'success',
@@ -634,7 +674,8 @@ export class WorkspaceWizardController {
       this.view.showCompactProductForm(false);
       this.view.renderStep('products', {
         model: this.model,
-        workspaceId: this.model.getWorkspaceId()
+        workspaceId: this.model.getWorkspaceId(),
+        mode: this.mode
       });
       this.view.showFeedback({
         type: 'success',

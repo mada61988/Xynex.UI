@@ -52,7 +52,17 @@ export class DashboardController {
     this.pollingRegistered = false;
   }
 
+  updateSidebarUser() {
+    const user = this.authModel?.user || window.Clerk?.user;
+    if (user && typeof this.view?.renderSidebarUserProfile === 'function') {
+      this.view.renderSidebarUserProfile(user);
+    }
+  }
+
   async init() {
+    // 0. Render sidebar user profile from signed-in Clerk user
+    this.updateSidebarUser();
+
     // 1. Delegate basic drawer and filter controls
     this.view.bindSidebarToggle((isOpen) => this.view.toggleSidebar(isOpen));
     this.view.bindTimeframeSelection(this.handleTimeframeChange.bind(this));
@@ -64,14 +74,6 @@ export class DashboardController {
     this.view.bindRoleActions({
       onEdit: this.handleEditRole.bind(this),
       onSave: this.handleSaveRole.bind(this)
-    });
-
-    // 3a. Delegate Create Workspace form
-    this.view.bindCreateWorkspace({
-      onSubmit: this.handleCreateWorkspace.bind(this),
-      onCancel: () => {
-        window.location.hash = 'workspaces';
-      }
     });
 
     // 3b. Delegate Add Workspace button click
@@ -108,7 +110,7 @@ export class DashboardController {
     if (isOAuthCallback) {
       initialHash = 'workspaces';
     }
-    const initialSidebarSection = initialHash.startsWith('create-workspace') ? 'workspaces' : initialHash;
+    const initialSidebarSection = (initialHash.startsWith('create-workspace') || initialHash.startsWith('edit-workspace')) ? 'workspaces' : initialHash;
     this.view.setActiveSidebarLink(initialSidebarSection);
     await this.handleNavigation(initialHash);
 
@@ -119,7 +121,7 @@ export class DashboardController {
         return;
       }
       const hash = fullHash.replace('#', '') || 'overview';
-      const sidebarSection = hash.startsWith('create-workspace') ? 'workspaces' : hash;
+      const sidebarSection = (hash.startsWith('create-workspace') || hash.startsWith('edit-workspace')) ? 'workspaces' : hash;
       this.view.setActiveSidebarLink(sidebarSection);
       this.handleNavigation(hash);
     });
@@ -155,6 +157,9 @@ export class DashboardController {
       let currentUserId = this.authModel?.user?.id || window.Clerk?.user?.id;
 
       this.authModel.onAuthStateChange(async ({ user }) => {
+        if (user) {
+          this.updateSidebarUser();
+        }
         // Only trigger loading overlay if user.id exists AND is different from currentUserId
         if (user && user.id && user.id !== currentUserId) {
           currentUserId = user.id;
@@ -172,28 +177,6 @@ export class DashboardController {
           }
         }
       });
-    }
-  }
-
-  async handleCreateWorkspace(payload) {
-    this.view.setCreateWorkspaceLoading(true);
-    try {
-      await this.model.createWorkspace(payload);
-      this.view.showCreateWorkspaceFeedback({ type: 'success', message: 'Workspace created successfully!' });
-      
-      // Reload workspaces data to reflect the new workspace
-      await this.loadProfilesMetric();
-      
-      // Transition back to workspaces tab after brief delay
-      setTimeout(() => {
-        this.view.resetCreateWorkspaceForm();
-        window.location.hash = 'workspaces';
-      }, 1500);
-    } catch (err) {
-      console.error("DashboardController: Error creating workspace:", err);
-      const serverMessage = err.serverMessage || err.message || "Failed to create workspace";
-      this.view.showCreateWorkspaceFeedback({ type: 'error', message: serverMessage });
-      this.view.setCreateWorkspaceLoading(false);
     }
   }
 
@@ -545,7 +528,7 @@ export class DashboardController {
 
   async handleNavigation(target) {
     const section = target || 'overview';
-    const baseSection = section.startsWith('create-workspace') ? 'create-workspace' : section;
+    const baseSection = (section.startsWith('create-workspace') || section.startsWith('edit-workspace')) ? 'create-workspace' : section;
     pollingService.setActiveSection(baseSection);
 
     if (section === 'users') {
@@ -611,6 +594,20 @@ export class DashboardController {
         }
       }
       await this.wizardController.mount(workspaceId);
+    } else if (section === 'edit-workspace' || section.startsWith('edit-workspace/')) {
+      let workspaceId = null;
+      if (section.startsWith('edit-workspace/')) {
+        const rawId = section.slice('edit-workspace/'.length);
+        if (/^\d+$/.test(rawId) && Number(rawId) > 0) {
+          workspaceId = Number(rawId);
+        }
+      }
+      if (!workspaceId) {
+        window.location.hash = 'workspaces';
+        return;
+      }
+      this.view.showSection('create-workspace');
+      await this.wizardController.mount(workspaceId, { mode: 'edit' });
     } else if (section === 'products') {
       this.view.showSection('products');
 
@@ -850,7 +847,7 @@ export class DashboardController {
           this.openChannelConfig(workspace, channel, currentChannelsList);
         },
         onOpenEditWorkspace: () => {
-          this.openEditWorkspace(workspace, currentChannelsList);
+          window.location.hash = `edit-workspace/${workspace.id}`;
         },
         onOpenCreateChannel: (ws) => {
           this.openCreateChannel(ws || workspace);
@@ -903,31 +900,6 @@ export class DashboardController {
       this.view.showCreateChannelFeedback({ type: 'error', message: serverMessage });
       this.view.setCreateChannelLoading(false);
     }
-  }
-
-  openEditWorkspace(workspace, channels) {
-    this.view.renderEditWorkspaceView(workspace, channels, {
-      onBackToWorkspaces: () => {
-        this.handleNavigation('workspaces');
-      },
-      onBackToWorkspaceDetail: () => {
-        this.openWorkspaceDetail(workspace.id);
-      },
-      onSaveWorkspace: async (updatedData) => {
-        await this.model.updateWorkspace(workspace.id, updatedData);
-        workspace.name = updatedData.name;
-        workspace.serviceType = updatedData.serviceType;
-        workspace.currencyCode = updatedData.currencyCode;
-        await this.openWorkspaceDetail(workspace.id);
-      },
-      onDeleteChannel: async (channelId) => {
-        await this.model.deleteChannel(channelId);
-        const idx = channels.findIndex(c => Number(c.id) === Number(channelId));
-        if (idx !== -1) {
-          channels.splice(idx, 1);
-        }
-      }
-    });
   }
 
   openChannelConfig(workspace, channel, allChannels) {

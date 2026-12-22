@@ -27,16 +27,17 @@ export class WorkspaceWizardView {
   /**
    * Renders the complete wizard frame into section-create-workspace
    */
-  renderWizard({ currentStep = 'basics', steps = [], isDraft = false, workspaceId = null, model = null, onboardingStatus = null }) {
+  renderWizard({ currentStep = 'basics', steps = [], isDraft = false, workspaceId = null, model = null, onboardingStatus = null, mode = 'create' }) {
     if (!this.container) return;
 
     this.currentStep = currentStep;
     this.workspaceId = workspaceId;
     this.model = model;
+    this.mode = mode || 'create';
     this.onboardingStatus = onboardingStatus || (this.model ? this.model.getOnboardingStatus() : null);
 
     const stepInfo = STEP_DEFINITIONS.find(s => s.key === currentStep) || STEP_DEFINITIONS[0];
-    const statusVal = this.onboardingStatus?.status;
+    const statusVal = this.onboardingStatus?.status || this.model?.getWorkspace()?.status;
     const isStatusDraft = statusVal === 'draft';
     const isStatusActive = statusVal === 'active';
     this.isDraft = isStatusDraft;
@@ -70,7 +71,7 @@ export class WorkspaceWizardView {
       <div class="flex flex-col gap-2">
         <a href="#workspaces" id="wizard-back-to-workspaces-btn" class="inline-flex items-center gap-2 text-xs font-semibold text-syncora-slate hover:text-white transition w-fit cursor-pointer group">
           <i class="fa-solid fa-arrow-left text-xs transition-transform group-hover:-translate-x-1"></i>
-          <span>Back to Workspaces</span>
+          <span>${this.mode === 'edit' ? 'Back to Workspace' : 'Back to Workspaces'}</span>
         </a>
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-2">
           <div>
@@ -78,10 +79,10 @@ export class WorkspaceWizardView {
               <div class="w-10 h-10 rounded-xl bg-[#222630] border border-white/10 flex items-center justify-center text-[#FF6B1A] shadow-inner shrink-0">
                 <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
               </div>
-              <span>${this.workspaceId ? (isStatusDraft ? `Workspace Setup <span class="text-xs font-mono text-syncora-slate font-normal ml-2">#${escapeHtml(this.workspaceId)}</span>` : `Workspace #${escapeHtml(this.workspaceId)}`) : 'Create Workspace'}</span>
+              <span id="wizard-header-title"></span>
             </h1>
             <p class="text-xs sm:text-sm text-syncora-slate mt-1 font-sans">
-              Configure brand persona, autonomous AI behavioral rules, and product catalog.
+              ${this.mode === 'edit' ? 'Update brand persona, autonomous AI behavioral rules, and product catalog.' : 'Configure brand persona, autonomous AI behavioral rules, and product catalog.'}
             </p>
           </div>
           <div class="flex items-center gap-2.5">
@@ -104,6 +105,13 @@ export class WorkspaceWizardView {
         <!-- Ambient Glow Accent -->
         <div class="absolute -top-24 -right-24 w-80 h-80 bg-[#FF6B1A]/[0.05] rounded-full blur-3xl pointer-events-none"></div>
 
+        ${isStatusActive ? `
+          <div id="wizard-active-live-note" class="mb-6 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs flex items-center gap-2.5">
+            <i class="fa-solid fa-triangle-exclamation text-amber-400 text-sm shrink-0"></i>
+            <span>Changes apply to Sara's replies right away.</span>
+          </div>
+        ` : ''}
+
         <!-- Feedback / Error Banner Container -->
         <div id="wizard-feedback" class="hidden mb-6"></div>
 
@@ -121,7 +129,7 @@ export class WorkspaceWizardView {
               class="w-full sm:w-auto px-6 py-2.5 rounded-xl font-semibold bg-[#222630] hover:bg-[#2A2E3B] text-syncora-silver hover:text-white border border-white/10 text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer"
             >
               <i class="fa-solid fa-arrow-left text-xs"></i>
-              <span>${currentStep === 'basics' ? 'Back to Workspaces' : 'Back'}</span>
+              <span>${currentStep === 'basics' ? (this.mode === 'edit' ? 'Back to Workspace' : 'Back to Workspaces') : 'Back'}</span>
             </button>
           </div>
 
@@ -135,13 +143,26 @@ export class WorkspaceWizardView {
               class="${this._getNextButtonClass(currentStep)}"
               ${this._isStepNextDisabled(currentStep) ? 'disabled' : ''}
             >
-              <span>${currentStep === 'basics' ? (this.isDraft ? 'Continue' : 'Create & Continue') : 'Next'}</span>
+              <span>${currentStep === 'basics' ? (this.isDraft || this.mode === 'edit' ? 'Continue' : 'Create & Continue') : 'Next'}</span>
               <i class="fa-solid fa-arrow-right text-xs"></i>
             </button>
           </div>
         </div>
       </div>
     `;
+
+    // Populate values after HTML insertion
+    const headerTitleEl = document.getElementById('wizard-header-title');
+    if (headerTitleEl) {
+      if (this.mode === 'edit') {
+        const wsName = this.model?.getWorkspace()?.name || (this.workspaceId ? `Workspace #${this.workspaceId}` : '');
+        headerTitleEl.textContent = wsName ? `Edit Workspace — ${wsName}` : 'Edit Workspace';
+      } else if (this.workspaceId) {
+        headerTitleEl.textContent = isStatusDraft ? `Workspace Setup #${this.workspaceId}` : `Workspace #${this.workspaceId}`;
+      } else {
+        headerTitleEl.textContent = 'Create Workspace';
+      }
+    }
 
     // Populate values after HTML insertion
     this._populateInitialStepValues(currentStep);
@@ -747,10 +768,16 @@ export class WorkspaceWizardView {
                 <p class="text-xs text-zinc-300 mt-0.5">Sara AI is operational. You can connect your Facebook / Instagram channels at any time.</p>
               </div>
             </div>
-            <button type="button" id="wizard-btn-connect-page" class="px-5 py-2.5 rounded-xl bg-[#FF6B1A] hover:bg-[#E55A0E] text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition shadow-orange-glow-sm shrink-0">
-              <i class="fa-brands fa-meta text-sm"></i>
-              <span>Connect Facebook / Instagram page</span>
-            </button>
+            <div class="flex items-center gap-3 shrink-0">
+              <button type="button" id="wizard-btn-connect-page" class="px-4 py-2.5 rounded-xl bg-[#222630] hover:bg-[#2A2E3B] text-white border border-white/10 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition">
+                <i class="fa-brands fa-meta text-sm"></i>
+                <span>Connect page</span>
+              </button>
+              <button type="button" id="wizard-btn-done" class="px-6 py-2.5 rounded-xl bg-[#FF6B1A] hover:bg-[#E55A0E] text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition shadow-orange-glow-sm">
+                <i class="fa-solid fa-check text-xs"></i>
+                <span>Done</span>
+              </button>
+            </div>
           </div>
         ` : `
           <div id="wizard-activate-card" class="p-5 rounded-2xl bg-[#222630] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -994,8 +1021,15 @@ export class WorkspaceWizardView {
     const backLink = document.getElementById('wizard-back-to-workspaces-btn');
     if (backLink && !backLink.dataset.bound) {
       backLink.dataset.bound = '1';
-      backLink.addEventListener('click', () => {
-        // Allow default hash navigation to #workspaces
+      backLink.addEventListener('click', (e) => {
+        if (this.mode === 'edit') {
+          e.preventDefault();
+          if (typeof this.callbacks.onDone === 'function') {
+            this.callbacks.onDone();
+          } else if (typeof this.callbacks.onBack === 'function') {
+            this.callbacks.onBack();
+          }
+        }
       });
     }
 
@@ -1170,6 +1204,17 @@ export class WorkspaceWizardView {
     };
     if (connectBtn) connectBtn.onclick = handleConnect;
     if (connectSuccessBtn) connectSuccessBtn.onclick = handleConnect;
+
+    // Step 6: Done button (when status is active)
+    const doneBtn = document.getElementById('wizard-btn-done');
+    if (doneBtn) {
+      doneBtn.onclick = (e) => {
+        e.preventDefault();
+        if (typeof this.callbacks.onDone === 'function') {
+          this.callbacks.onDone();
+        }
+      };
+    }
   }
 
   /**
@@ -1273,6 +1318,7 @@ export class WorkspaceWizardView {
     this.currentStep = stepKey;
     if (options.model) this.model = options.model;
     if (options.workspaceId !== undefined) this.workspaceId = options.workspaceId;
+    if (options.mode !== undefined) this.mode = options.mode;
 
     const stepBarRoot = document.getElementById('wizard-step-bar-root');
     if (stepBarRoot) {
@@ -1290,20 +1336,45 @@ export class WorkspaceWizardView {
       stepCounterEl.textContent = `Step ${stepEntry.number} of ${STEP_DEFINITIONS.length}`;
     }
 
+    const headerTitleEl = document.getElementById('wizard-header-title');
+    if (headerTitleEl) {
+      if (this.mode === 'edit') {
+        const wsName = this.model?.getWorkspace()?.name || (this.workspaceId ? `Workspace #${this.workspaceId}` : '');
+        headerTitleEl.textContent = wsName ? `Edit Workspace — ${wsName}` : 'Edit Workspace';
+      } else if (this.workspaceId) {
+        const isStatusDraft = this.model?.getOnboardingStatus()?.status === 'draft' || this.model?.getWorkspace()?.status === 'draft';
+        headerTitleEl.textContent = isStatusDraft ? `Workspace Setup #${this.workspaceId}` : `Workspace #${this.workspaceId}`;
+      } else {
+        headerTitleEl.textContent = 'Create Workspace';
+      }
+    }
+
     // Populate values after insertion
     this._populateInitialStepValues(stepKey);
+
+    const isStatusActive = this.model?.getOnboardingStatus()?.status === 'active' || this.model?.getWorkspace()?.status === 'active';
 
     const nextBtn = document.getElementById('wizard-btn-next');
     if (nextBtn) {
       if (stepKey === 'review') {
-        nextBtn.style.display = 'none';
+        if (isStatusActive) {
+          nextBtn.style.display = '';
+          nextBtn.className = "w-full sm:w-auto px-7 py-2.5 rounded-xl font-semibold bg-[#FF6B1A] hover:bg-[#E55A0E] text-white text-xs sm:text-sm transition-all shadow-orange-glow-sm hover:shadow-orange-glow active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer";
+          nextBtn.disabled = false;
+          const labelSpan = nextBtn.querySelector('span');
+          if (labelSpan) {
+            labelSpan.textContent = 'Done';
+          }
+        } else {
+          nextBtn.style.display = 'none';
+        }
       } else {
         nextBtn.style.display = '';
         nextBtn.className = this._getNextButtonClass(stepKey);
         nextBtn.disabled = this._isStepNextDisabled(stepKey);
         const labelSpan = nextBtn.querySelector('span');
         if (labelSpan) {
-          labelSpan.textContent = stepKey === 'basics' ? (this.isDraft ? 'Continue' : 'Create & Continue') : 'Next';
+          labelSpan.textContent = stepKey === 'basics' ? (this.isDraft || this.mode === 'edit' ? 'Continue' : 'Create & Continue') : 'Next';
         }
       }
     }
@@ -1312,7 +1383,7 @@ export class WorkspaceWizardView {
     if (backBtn) {
       const labelSpan = backBtn.querySelector('span');
       if (labelSpan) {
-        labelSpan.textContent = stepKey === 'basics' ? 'Back to Workspaces' : 'Back';
+        labelSpan.textContent = stepKey === 'basics' ? (this.mode === 'edit' ? 'Back to Workspace' : 'Back to Workspaces') : 'Back';
       }
     }
 

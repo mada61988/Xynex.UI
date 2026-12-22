@@ -22,6 +22,7 @@ export class WorkspaceWizardModel {
     this.definitionsByKey = null;
     this.sectionsByKey = {};
     this.workspace = null;
+    this.products = null;
   }
 
   setWorkspaceId(id) {
@@ -60,6 +61,7 @@ export class WorkspaceWizardModel {
     this.onboardingStatus = null;
     this.sectionsByKey = {};
     this.workspace = null;
+    this.products = null;
   }
 
   async fetchOnboardingStatus(workspaceId) {
@@ -202,6 +204,115 @@ export class WorkspaceWizardModel {
   }
 
   /**
+   * Loads products for the workspace from API and caches them.
+   * @param {number} [workspaceId]
+   * @returns {Promise<Array<object>>}
+   */
+  async loadProducts(workspaceId) {
+    const wsId = workspaceId || this.workspaceId;
+    if (!wsId) {
+      throw new Error("Workspace ID is required to fetch products");
+    }
+    const res = await this.apiService.fetchWorkspaceProducts(wsId);
+    let list = [];
+    if (Array.isArray(res)) {
+      list = res;
+    } else if (res && Array.isArray(res.products)) {
+      list = res.products;
+    } else if (res && Array.isArray(res.data)) {
+      list = res.data;
+    }
+    this.products = list;
+    return this.products;
+  }
+
+  getProducts() {
+    return this.products || [];
+  }
+
+  /**
+   * Creates a new product for the workspace via POST /products/
+   * @param {object} productData
+   * @returns {Promise<object>}
+   */
+  async createProduct(productData) {
+    const created = await this.apiService.createProduct(productData);
+    if (!this.products) {
+      this.products = [];
+    }
+    this.products.push(created);
+    return created;
+  }
+
+  /**
+   * Fetches the assembled prompt preview for the workspace.
+   * @param {number} [workspaceId]
+   * @returns {Promise<{ protocolVersion: string, template: string }>}
+   */
+  async fetchPromptPreview(workspaceId) {
+    const wsId = workspaceId || this.workspaceId;
+    if (!wsId) {
+      throw new Error("Workspace ID is required to fetch prompt preview");
+    }
+    return await this.apiService.fetchPromptPreview(wsId);
+  }
+
+  /**
+   * Activates the workspace via POST /workspaces/:id/activate
+   * @param {number} [workspaceId]
+   * @returns {Promise<object>}
+   */
+  async activateWorkspace(workspaceId) {
+    const wsId = workspaceId || this.workspaceId;
+    if (!wsId) {
+      throw new Error("Workspace ID is required to activate workspace");
+    }
+    const activated = await this.apiService.activateWorkspace(wsId);
+    if (this.workspace) {
+      this.workspace = {
+        ...this.workspace,
+        ...(typeof activated === 'object' ? activated : {}),
+        status: 'active'
+      };
+    }
+    return activated;
+  }
+
+  /**
+   * Computes product catalog statistics for the workspace.
+   * @returns {{ totalProducts: number, activeWithStock: number, totalStock: number }}
+   */
+  getProductStats() {
+    const products = this.products || [];
+    let totalStock = 0;
+    let activeWithStock = 0;
+
+    for (const p of products) {
+      const isActive = p.isActive !== false && p.is_active !== false && p.isActive !== 0 && p.is_active !== 0;
+      const variants = p.productVariants || p.product_variants || [];
+      let productStock = 0;
+      let hasPositiveVariant = false;
+
+      for (const v of variants) {
+        const s = typeof v.stock === 'number' ? v.stock : (parseInt(v.stock, 10) || 0);
+        productStock += s;
+        if (s > 0) hasPositiveVariant = true;
+      }
+
+      totalStock += productStock;
+      if (isActive && hasPositiveVariant) {
+        activeWithStock++;
+      }
+    }
+
+    return {
+      totalProducts: products.length,
+      activeWithStock,
+      totalStock
+    };
+  }
+
+  /**
    * Determines first incomplete step in order:
    * basics -> brand sections in order (brand_identity, welcome_message, brand_knowledge) -> products -> review
    * @returns {string} stepKey
@@ -252,7 +363,8 @@ export class WorkspaceWizardModel {
       return Boolean(checks.products?.ok);
     }
     if (stepKey === 'review') {
-      return Boolean(this.onboardingStatus.canActivate);
+      const isStatusActive = this.onboardingStatus.status === 'active' || this.workspace?.status === 'active';
+      return Boolean(this.onboardingStatus.canActivate || isStatusActive);
     }
 
     const missing = Array.isArray(checks.brandSections?.missing) ? checks.brandSections.missing : [];

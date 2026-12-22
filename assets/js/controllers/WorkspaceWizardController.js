@@ -22,7 +22,11 @@ export class WorkspaceWizardController {
       onNext: this.handleNext.bind(this),
       onBasicsSubmit: this.handleBasicsSubmit.bind(this),
       onBasicsChange: this.handleBasicsValidation.bind(this),
-      onStepClick: this.handleStepClick.bind(this)
+      onStepClick: this.handleStepClick.bind(this),
+      onAddProduct: this.handleAddProductClick.bind(this),
+      onSaveCompactProduct: this.handleSaveCompactProduct.bind(this),
+      onActivate: this.handleActivate.bind(this),
+      onConnectMeta: this.handleConnectMeta.bind(this)
     });
 
     this.isInitialized = true;
@@ -53,12 +57,13 @@ export class WorkspaceWizardController {
     this.view.renderLoading("Loading workspace draft...");
 
     try {
-      // Load definitions, sections, and workspace in parallel with onboarding status
-      const [status, definitions, sections, workspace] = await Promise.all([
+      // Load definitions, sections, workspace, and products in parallel with onboarding status
+      const [status, definitions, sections, workspace, products] = await Promise.all([
         this.model.fetchOnboardingStatus(workspaceId),
         this.model.loadDefinitions(),
         this.model.loadSections(workspaceId),
-        this.model.loadWorkspace(workspaceId)
+        this.model.loadWorkspace(workspaceId),
+        this.model.loadProducts(workspaceId)
       ]);
 
       const firstIncomplete = this.model.getFirstIncompleteStep();
@@ -72,6 +77,14 @@ export class WorkspaceWizardController {
         onboardingStatus: status,
         model: this.model
       });
+
+      // If opening directly into review and canActivate, load prompt preview
+      if (firstIncomplete === 'review' && status.canActivate) {
+        try {
+          const preview = await this.model.fetchPromptPreview(workspaceId);
+          this.view.setPromptPreview(preview);
+        } catch (_) {}
+      }
     } catch (err) {
       console.error("WorkspaceWizardController: Error loading workspace draft:", err);
       const isForbiddenOrNotFound = err.status === 404 || err.status === 403 || err.status === 401;
@@ -102,17 +115,41 @@ export class WorkspaceWizardController {
     }
   }
 
-  handleNext() {
+  async handleNext() {
     const current = this.model.getCurrentStep();
     if (current === 'basics') {
-      this.handleBasicsSubmit();
+      await this.handleBasicsSubmit();
     } else if (['brand_identity', 'welcome_message', 'brand_knowledge'].includes(current)) {
-      this.handleBrandStepSubmit(current);
+      await this.handleBrandStepSubmit(current);
+    } else if (current === 'products') {
+      const status = this.model.getOnboardingStatus();
+      if (!status?.checks?.products?.ok) {
+        this.view.showFeedback({
+          type: 'error',
+          message: 'Add at least one product with stock to continue.'
+        });
+        return;
+      }
+      // Advance to step 6 (review)
+      const nextStep = 'review';
+      this.model.setCurrentStep(nextStep);
+      this.view.renderStep(nextStep, {
+        model: this.model,
+        workspaceId: this.model.getWorkspaceId()
+      });
+
+      if (status.canActivate) {
+        try {
+          const preview = await this.model.fetchPromptPreview(this.model.getWorkspaceId());
+          this.view.setPromptPreview(preview);
+        } catch (err) {
+          console.warn("WorkspaceWizardController: Failed to fetch prompt preview:", err);
+        }
+      }
     }
-    // Steps 5 & 6 (products & review): Next is disabled
   }
 
-  handleStepClick(stepKey) {
+  async handleStepClick(stepKey) {
     if (!this.model.getWorkspaceId()) return;
 
     this.model.setCurrentStep(stepKey);
@@ -120,6 +157,18 @@ export class WorkspaceWizardController {
       model: this.model,
       workspaceId: this.model.getWorkspaceId()
     });
+
+    if (stepKey === 'review') {
+      const currentStatus = this.model.getOnboardingStatus();
+      if (currentStatus?.canActivate) {
+        try {
+          const preview = await this.model.fetchPromptPreview(this.model.getWorkspaceId());
+          this.view.setPromptPreview(preview);
+        } catch (err) {
+          console.warn("WorkspaceWizardController: Preview not available:", err);
+        }
+      }
+    }
   }
 
   handleBasicsValidation() {
@@ -432,5 +481,272 @@ export class WorkspaceWizardController {
     }
 
     return errors;
+  }
+
+  /**
+   * Opens the product creation interface (reusing drawer if provided, or showing compact form)
+   */
+  handleAddProductClick() {
+    let openedDrawer = false;
+    if (typeof this.onOpenAddProduct === 'function') {
+      try {
+        const wsId = this.model.getWorkspaceId() || this.workspaceId;
+        this.onOpenAddProduct({
+          workspaceId: wsId,
+          onSubmit: async (productData) => {
+            await this.handleProductCreated(productData);
+          }
+        });
+        const modalContainer = document.getElementById('modal-container');
+        if (modalContainer && modalContainer.children.length > 0 && modalContainer.innerHTML.trim() !== '') {
+          openedDrawer = true;
+        }
+      } catch (err) {
+        console.warn("WorkspaceWizardController: Error opening add product drawer:", err);
+      }
+    }
+
+    if (!openedDrawer) {
+      this.view.showCompactProductForm(true);
+    }
+  }
+
+  /**
+   * Reloads products and status after a product is created
+   * @param {object} productData
+   */
+  async handleProductCreated(productData) {
+    await this.model.createProduct(productData);
+    await this.model.loadProducts(this.model.getWorkspaceId());
+    await this.model.fetchOnboardingStatus(this.model.getWorkspaceId());
+    this.view.renderStep('products', {
+      model: this.model,
+      workspaceId: this.model.getWorkspaceId()
+    });
+    this.view.showFeedback({
+      type: 'success',
+      message: `Product "${productData.name || 'Product'}" created successfully.`
+    });
+  }
+
+  /**
+   * Handles saving product from the in-wizard compact form
+   */
+  async handleSaveCompactProduct() {
+    this.view.clearFieldErrors();
+    const nameEl = document.getElementById('wizard-product-name');
+    const priceEl = document.getElementById('wizard-product-price');
+    const descEl = document.getElementById('wizard-product-description');
+    const optionsEl = document.getElementById('wizard-product-options');
+    const feedbackEl = document.getElementById('wizard-compact-product-feedback');
+    const saveBtn = document.getElementById('wizard-btn-save-compact-product');
+
+    const name = nameEl ? nameEl.value.trim() : '';
+    const price = priceEl ? parseFloat(priceEl.value) : NaN;
+    const description = descEl ? descEl.value.trim() : '';
+    const rawOptions = optionsEl ? optionsEl.value.trim() : '';
+
+    let hasErrors = false;
+
+    if (!name) {
+      this.view.renderFieldError('wizard-product-name', 'Product Name is required.');
+      hasErrors = true;
+    }
+
+    if (isNaN(price) || price < 0) {
+      this.view.renderFieldError('wizard-product-price', 'Valid price is required (must be >= 0).');
+      hasErrors = true;
+    }
+
+    // Collect options
+    const options = rawOptions
+      ? rawOptions.split(',').map(o => o.trim()).filter(Boolean)
+      : ['Default'];
+    if (options.length === 0) options.push('Default');
+
+    // Collect variants from table
+    const variantRows = document.querySelectorAll('#wizard-compact-variants-tbody tr');
+    const variants = [];
+
+    variantRows.forEach((tr, idx) => {
+      const valInput = tr.querySelector('.wizard-variant-val-input');
+      const priceInput = tr.querySelector('.wizard-variant-price-input');
+      const stockInput = tr.querySelector('.wizard-variant-stock-input');
+
+      const val = valInput ? valInput.value.trim() : 'Standard';
+      const vPrice = priceInput && priceInput.value !== '' ? parseFloat(priceInput.value) : price;
+      const vStock = stockInput && stockInput.value !== '' ? parseInt(stockInput.value, 10) : 0;
+
+      if (isNaN(vPrice) || vPrice < 0) {
+        hasErrors = true;
+        this.view.renderFieldError('wizard-compact-variants-table', `Variant #${idx + 1} has an invalid price.`);
+      }
+      if (isNaN(vStock) || vStock < 0) {
+        hasErrors = true;
+        this.view.renderFieldError('wizard-compact-variants-table', `Variant #${idx + 1} has an invalid stock.`);
+      }
+
+      // Build attributes object
+      const attrObj = {};
+      if (options.length === 1) {
+        attrObj[options[0]] = val || 'Standard';
+      } else {
+        const parts = val.split(/[\/,]/).map(p => p.trim());
+        options.forEach((optName, oIdx) => {
+          attrObj[optName] = parts[oIdx] || (oIdx === 0 ? val : 'Standard');
+        });
+      }
+
+      const prodPrefix = (name || 'PROD').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'PROD';
+      variants.push({
+        sku: `${prodPrefix}-${idx + 1}`,
+        price: isNaN(vPrice) ? price : vPrice,
+        stock: isNaN(vStock) ? 0 : vStock,
+        attributes: attrObj
+      });
+    });
+
+    if (variants.length === 0) {
+      this.view.renderFieldError('wizard-compact-variants-table', 'At least one variant is required.');
+      hasErrors = true;
+    }
+
+    if (hasErrors) return;
+
+    const payload = {
+      workspaceId: Number(this.model.getWorkspaceId()),
+      name,
+      description: description || null,
+      price,
+      attributes: options,
+      productVariants: variants
+    };
+
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = `<i class="fa-solid fa-spinner animate-spin text-xs"></i><span>Saving...</span>`;
+    }
+
+    try {
+      await this.model.createProduct(payload);
+      await this.model.loadProducts(this.model.getWorkspaceId());
+      await this.model.fetchOnboardingStatus(this.model.getWorkspaceId());
+      this.view.showCompactProductForm(false);
+      this.view.renderStep('products', {
+        model: this.model,
+        workspaceId: this.model.getWorkspaceId()
+      });
+      this.view.showFeedback({
+        type: 'success',
+        message: `Product "${name}" created successfully.`
+      });
+    } catch (err) {
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = `<i class="fa-solid fa-check text-xs"></i><span>Save Product</span>`;
+      }
+      console.error("WorkspaceWizardController: Error creating product:", err);
+
+      const msg = err.serverMessage || err.message || '';
+      let mapped = false;
+
+      if (Array.isArray(err.errors) && err.errors.length > 0) {
+        err.errors.forEach(e => {
+          const field = e.field || '';
+          const message = e.message || msg;
+          if (field === 'name' || field.includes('name')) {
+            this.view.renderFieldError('wizard-product-name', message);
+            mapped = true;
+          } else if (field === 'price' || field.includes('price')) {
+            this.view.renderFieldError('wizard-product-price', message);
+            mapped = true;
+          } else if (field.includes('variant') || field.includes('stock') || field.includes('attributes')) {
+            this.view.renderFieldError('wizard-compact-variants-table', message);
+            mapped = true;
+          }
+        });
+      }
+
+      if (!mapped) {
+        if (msg.includes('PRODUCT_NAME_REQUIRED') || msg.toLowerCase().includes('name is required')) {
+          this.view.renderFieldError('wizard-product-name', 'Product Name is required.');
+        } else if (msg.includes('PRODUCT_PRICE_REQUIRED') || msg.toLowerCase().includes('price')) {
+          this.view.renderFieldError('wizard-product-price', 'Valid price is required.');
+        } else if (msg.includes('AT_LEAST_ONE_VARIANT_REQUIRED') || msg.toLowerCase().includes('variant') || msg.toLowerCase().includes('stock')) {
+          this.view.renderFieldError('wizard-compact-variants-table', msg);
+        } else {
+          if (feedbackEl) {
+            feedbackEl.className = "text-xs py-2.5 px-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 block mb-3";
+            feedbackEl.textContent = msg || "Failed to create product.";
+          }
+        }
+      }
+    }
+  }
+
+  /**
+   * Activates the workspace from Step 6 (Review)
+   */
+  async handleActivate() {
+    this.view.clearFeedback();
+    const wsId = this.model.getWorkspaceId();
+    if (!wsId) return;
+
+    this.view.setActivationLoading(true);
+
+    try {
+      await this.model.activateWorkspace(wsId);
+      await this.model.fetchOnboardingStatus(wsId);
+      await this.model.loadWorkspace(wsId);
+
+      // Refresh dashboard caches so workspaces list shows ACTIVE
+      if (typeof this.onWorkspaceActivated === 'function') {
+        this.onWorkspaceActivated(wsId);
+      }
+
+      this.view.renderActivationSuccess(wsId, {
+        onConnect: () => this.handleConnectMeta()
+      });
+    } catch (err) {
+      this.view.setActivationLoading(false);
+      console.error("WorkspaceWizardController: Activation error:", err);
+
+      if (err.status === 400) {
+        // Re-render checklist from reloaded onboarding status or errors
+        try {
+          await this.model.fetchOnboardingStatus(wsId);
+        } catch (_) {}
+        this.view.renderStep('review', {
+          model: this.model,
+          workspaceId: wsId
+        });
+        this.view.showFeedback({
+          type: 'error',
+          message: err.serverMessage || err.message || "Cannot activate workspace. Please ensure all onboarding items are completed."
+        });
+      } else if (err.status === 409) {
+        this.view.showFeedback({
+          type: 'error',
+          message: err.serverMessage || err.message || "This workspace cannot be activated in its current state."
+        });
+      } else {
+        this.view.showFeedback({
+          type: 'error',
+          message: err.serverMessage || err.message || "An unexpected error occurred during activation."
+        });
+      }
+    }
+  }
+
+  /**
+   * Opens the connected channels flow in workspace detail
+   */
+  handleConnectMeta() {
+    const wsId = this.model.getWorkspaceId();
+    if (typeof this.onOpenWorkspaceDetail === 'function' && wsId) {
+      this.onOpenWorkspaceDetail(wsId);
+    } else {
+      window.location.hash = 'workspaces';
+    }
   }
 }

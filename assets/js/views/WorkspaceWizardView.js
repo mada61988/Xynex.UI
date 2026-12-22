@@ -126,7 +126,7 @@ export class WorkspaceWizardView {
           </div>
 
           <div class="flex items-center gap-3 w-full sm:w-auto">
-            <span class="text-xs text-syncora-slate hidden md:inline font-sans">
+            <span id="wizard-step-counter" class="text-xs text-syncora-slate hidden md:inline font-sans">
               Step ${stepInfo.number} of ${STEP_DEFINITIONS.length}
             </span>
             <button 
@@ -217,7 +217,13 @@ export class WorkspaceWizardView {
     if (['brand_identity', 'welcome_message', 'brand_knowledge'].includes(stepKey)) {
       return this._generateBrandStepHtml(stepKey);
     }
-    return this._generatePlaceholderStepHtml(stepKey);
+    if (stepKey === 'products') {
+      return this._generateProductsStepHtml();
+    }
+    if (stepKey === 'review') {
+      return this._generateReviewStepHtml();
+    }
+    return '';
   }
 
   /**
@@ -368,52 +374,601 @@ export class WorkspaceWizardView {
   }
 
   /**
-   * Placeholder Panels for Steps 5 (products) & 6 (review)
+   * Step 5: Products & Inventory HTML
    */
-  _generatePlaceholderStepHtml(stepKey) {
-    const step = STEP_DEFINITIONS.find(s => s.key === stepKey) || {
-      title: 'Configuration',
-      number: 5,
-      icon: 'fa-solid fa-layer-group'
-    };
+  _generateProductsStepHtml() {
+    const products = this.model?.getProducts() || [];
+    const stats = this.model?.getProductStats() || { totalProducts: 0, activeWithStock: 0, totalStock: 0 };
+    const checks = this.model?.getOnboardingStatus()?.checks;
+    const productsOk = Boolean(checks?.products?.ok);
+    const currency = this.model?.getWorkspace()?.currencyCode || 'USD';
+
+    let tableRowsHtml = '';
+    if (products.length > 0) {
+      tableRowsHtml = products.map((p, idx) => {
+        const variants = p.productVariants || p.product_variants || [];
+        const vCount = variants.length;
+        let pStock = 0;
+        variants.forEach(v => {
+          pStock += (typeof v.stock === 'number' ? v.stock : (parseInt(v.stock, 10) || 0));
+        });
+        const hasStock = pStock > 0;
+        const priceNum = typeof p.price === 'number' ? p.price : (parseFloat(p.price) || 0);
+
+        return `
+          <tr class="transition hover:bg-white/5">
+            <td class="py-3 px-4 font-semibold text-white">
+              ${escapeHtml(p.name)}
+            </td>
+            <td class="py-3 px-3 text-syncora-slate">
+              ${vCount} ${vCount === 1 ? 'variant' : 'variants'}
+            </td>
+            <td class="py-3 px-3 font-mono text-zinc-300">
+              ${priceNum.toFixed(2)} ${escapeHtml(currency)}
+            </td>
+            <td class="py-3 px-3 font-mono text-white">
+              ${pStock}
+            </td>
+            <td class="py-3 px-4 text-right">
+              ${hasStock ? `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[11px] font-semibold">
+                  <i class="fa-solid fa-circle text-[6px]"></i> In Stock
+                </span>
+              ` : `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400 border border-white/10 text-[11px] font-semibold">
+                  Out of Stock
+                </span>
+              `}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
 
     return `
-      <div class="py-8 px-4 sm:p-10 rounded-2xl bg-[#222630]/40 border border-white/5 text-center space-y-5 animate-in fade-in duration-200">
-        <div class="w-16 h-16 rounded-2xl bg-[#222630] border border-white/10 text-[#FF6B1A] flex items-center justify-center mx-auto text-2xl shadow-inner">
-          <i class="${escapeHtml(step.icon)}"></i>
+      <div class="space-y-6">
+        <div class="flex items-center justify-between pb-2 border-b border-white/5">
+          <div>
+            <h2 class="text-lg font-heading font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-boxes-stacked text-[#FF6B1A] text-sm"></i>
+              <span>Products & Inventory</span>
+            </h2>
+            <p class="text-xs text-syncora-slate mt-0.5 font-sans">Add products with active variant stock to power Sara AI's product recommendations and checkout.</p>
+          </div>
+          <span class="text-xs font-mono text-syncora-slate px-2.5 py-1 rounded-lg bg-[#222630] border border-white/10">Step 5 / 6</span>
         </div>
 
-        <div class="space-y-2 max-w-md mx-auto">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-syncora-silver">
-            <span>Step ${step.number} of ${STEP_DEFINITIONS.length}</span>
-            <span class="text-zinc-600">•</span>
-            <span class="text-[#FF6B1A]">${escapeHtml(step.title)}</span>
+        <!-- Inventory Summary Card -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-[#222630]/90 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-[#FF6B1A] text-base shrink-0">
+              <i class="fa-solid fa-warehouse"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-bold text-white font-mono">${stats.activeWithStock}</span>
+                <span class="text-xs font-semibold text-white">${stats.activeWithStock === 1 ? 'product' : 'products'} with stock</span>
+                ${productsOk ? `
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-semibold">
+                    <i class="fa-solid fa-check text-[8px]"></i> Ready
+                  </span>
+                ` : ''}
+              </div>
+              <p class="text-xs text-syncora-slate font-sans mt-0.5">${stats.totalProducts} total catalog products · ${stats.totalStock} total available units</p>
+            </div>
           </div>
-          <h2 class="text-2xl font-heading font-extrabold text-white tracking-tight">
-            Coming in the next update
-          </h2>
-          <p class="text-xs sm:text-sm text-syncora-slate leading-relaxed font-sans">
-            Configuration for <span class="text-white font-medium">${escapeHtml(step.title)}</span> will be activated in Phase 4.3.
-          </p>
+          <button type="button" id="wizard-btn-add-product" class="px-5 py-2.5 rounded-xl bg-[#FF6B1A] hover:bg-[#E55A0E] text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition shadow-orange-glow-sm shrink-0">
+            <i class="fa-solid fa-plus text-xs"></i>
+            <span>Add Product</span>
+          </button>
         </div>
 
-        <div class="pt-2">
-          <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1A1D24] border border-white/10 text-xs text-syncora-slate">
-            <i class="fa-solid fa-lock text-zinc-500 text-xs"></i>
-            <span>Next step is disabled until form fields are activated</span>
+        <!-- Readiness Banner -->
+        ${!productsOk ? `
+          <div id="wizard-products-warning-banner" class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs flex items-center gap-2.5">
+            <i class="fa-solid fa-triangle-exclamation text-amber-400 text-sm shrink-0"></i>
+            <span>Add at least one product with stock to continue</span>
+          </div>
+        ` : `
+          <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs flex items-center gap-2.5">
+            <i class="fa-solid fa-circle-check text-emerald-400 text-sm shrink-0"></i>
+            <span>Product inventory requirement satisfied. You can continue to Review & Activate.</span>
+          </div>
+        `}
+
+        <!-- Compact Product Creation Form (In-wizard fallback/quick form) -->
+        <div id="wizard-compact-product-form-container" class="hidden p-5 sm:p-6 rounded-2xl bg-[#1A1D24] border border-[#FF6B1A]/30 space-y-5 animate-in fade-in duration-200 shadow-xl">
+          <div class="flex items-center justify-between pb-3 border-b border-white/10">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-[#FF6B1A] text-xs">
+                <i class="fa-solid fa-cube"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-white">Add New Product</h3>
+                <p class="text-[11px] text-syncora-slate">Define core details and variant inventory for this workspace.</p>
+              </div>
+            </div>
+            <button type="button" id="wizard-btn-cancel-compact-product" class="text-zinc-400 hover:text-white p-1.5 rounded-lg hover:bg-white/5 transition cursor-pointer" aria-label="Cancel">
+              <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+          </div>
+
+          <div id="wizard-compact-product-feedback" class="hidden text-xs py-2 px-3 rounded-lg"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="wizard-product-name" class="block text-xs font-semibold uppercase tracking-wider text-syncora-silver mb-1.5">
+                Product Name <span class="text-rose-400">*</span>
+              </label>
+              <input 
+                type="text" 
+                id="wizard-product-name" 
+                dir="auto" 
+                placeholder="e.g. Classic Oxford Shirt" 
+                class="w-full bg-[#141417] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#FF6B1A] transition" 
+                required 
+              />
+            </div>
+            <div>
+              <label for="wizard-product-price" class="block text-xs font-semibold uppercase tracking-wider text-syncora-silver mb-1.5">
+                Base Price (${escapeHtml(currency)}) <span class="text-rose-400">*</span>
+              </label>
+              <input 
+                type="number" 
+                id="wizard-product-price" 
+                step="0.01" 
+                min="0" 
+                placeholder="29.99" 
+                class="w-full bg-[#141417] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white font-mono placeholder-zinc-500 focus:outline-none focus:border-[#FF6B1A] transition" 
+                required 
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="wizard-product-description" class="block text-xs font-semibold uppercase tracking-wider text-syncora-silver mb-1.5">
+              Description <span class="text-zinc-500 text-[10px] font-normal">(Optional)</span>
+            </label>
+            <textarea 
+              id="wizard-product-description" 
+              dir="auto" 
+              rows="2" 
+              placeholder="Short product overview for Sara AI recommendations..." 
+              class="w-full bg-[#141417] border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#FF6B1A] transition"
+            ></textarea>
+          </div>
+
+          <div>
+            <label for="wizard-product-options" class="block text-xs font-semibold uppercase tracking-wider text-syncora-silver mb-1.5">
+              Option Names <span class="text-zinc-500 text-[10px] font-normal">(e.g. Size, Color — comma separated, or leave blank)</span>
+            </label>
+            <input 
+              type="text" 
+              id="wizard-product-options" 
+              dir="auto" 
+              placeholder="Size, Color" 
+              class="w-full bg-[#141417] border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#FF6B1A] transition" 
+            />
+          </div>
+
+          <!-- Variants Table -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-syncora-silver">
+                Variants Matrix <span class="text-rose-400">*</span>
+              </label>
+              <button type="button" id="wizard-btn-add-variant-row" class="text-xs text-[#FF6B1A] hover:text-[#E55A0E] font-semibold flex items-center gap-1 cursor-pointer">
+                <i class="fa-solid fa-plus text-[10px]"></i>
+                <span>Add Variant</span>
+              </button>
+            </div>
+
+            <div class="border border-white/10 rounded-xl overflow-hidden bg-[#141417]/80">
+              <table class="w-full text-left border-collapse" id="wizard-compact-variants-table">
+                <thead>
+                  <tr class="border-b border-white/10 text-[10px] font-bold uppercase text-syncora-slate bg-[#1A1D24]">
+                    <th class="py-2.5 px-3">Option Value(s)</th>
+                    <th class="py-2.5 px-3 w-32">Price (${escapeHtml(currency)})</th>
+                    <th class="py-2.5 px-3 w-28">Stock</th>
+                    <th class="py-2.5 px-2 w-10 text-right"></th>
+                  </tr>
+                </thead>
+                <tbody id="wizard-compact-variants-tbody" class="divide-y divide-white/5 text-xs">
+                  <!-- Dynamically populated rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-3 pt-3 border-t border-white/10">
+            <button type="button" id="wizard-btn-cancel-add-product" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 text-xs font-semibold transition cursor-pointer">
+              Cancel
+            </button>
+            <button type="button" id="wizard-btn-save-compact-product" class="px-6 py-2 rounded-xl bg-[#FF6B1A] hover:bg-[#E55A0E] text-white text-xs font-semibold transition cursor-pointer flex items-center gap-2 shadow-orange-glow-sm">
+              <i class="fa-solid fa-check text-xs"></i>
+              <span>Save Product</span>
+            </button>
           </div>
         </div>
+
+        <!-- Products List Table or Empty State -->
+        ${products.length === 0 ? `
+          <div class="py-12 px-6 rounded-2xl bg-[#222630]/30 border border-white/5 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-[#222630] border border-white/10 text-zinc-500 flex items-center justify-center mx-auto text-xl shadow-inner">
+              <i class="fa-solid fa-box-open"></i>
+            </div>
+            <div class="space-y-1">
+              <h4 class="text-sm font-bold text-white">No products added yet</h4>
+              <p class="text-xs text-syncora-slate max-w-sm mx-auto font-sans">Click Add Product above to configure your first product and variant inventory.</p>
+            </div>
+          </div>
+        ` : `
+          <div class="overflow-x-auto no-scrollbar border border-white/10 rounded-2xl bg-[#141417]/80">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-white/10 text-[10px] font-bold uppercase text-syncora-slate tracking-wider bg-[#1A1D24]">
+                  <th class="py-3 px-4">Product Name</th>
+                  <th class="py-3 px-3">Variants</th>
+                  <th class="py-3 px-3">Base Price</th>
+                  <th class="py-3 px-3">Total Stock</th>
+                  <th class="py-3 px-4 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/5 text-xs">
+                ${tableRowsHtml}
+              </tbody>
+            </table>
+          </div>
+        `}
       </div>
     `;
   }
 
+  /**
+   * Step 6: Review & Activate HTML
+   */
+  _generateReviewStepHtml() {
+    const status = this.model?.getOnboardingStatus() || {};
+    const checks = status.checks || {};
+    const isStatusActive = status.status === 'active' || this.model?.getWorkspace()?.status === 'active';
+    const canActivate = Boolean(status.canActivate);
+
+    // Checklist 5 items configuration
+    const checklistItems = [
+      {
+        key: 'basics',
+        title: 'Store Basics',
+        desc: 'Workspace name, commercial type, settlement currency',
+        ok: Boolean(checks.basics?.ok),
+        missingText: checks.basics && !checks.basics.ok && Array.isArray(checks.basics.missing)
+          ? `Missing: ${checks.basics.missing.join(', ')}`
+          : 'Basic information incomplete'
+      },
+      {
+        key: 'brand_identity',
+        title: 'Brand Identity',
+        desc: 'Brand name, AI persona, gender, conversation tone',
+        ok: !checks.brandSections?.missing?.includes('brand_identity') && !checks.brandSections?.invalid?.includes('brand_identity'),
+        missingText: 'Persona & tone required'
+      },
+      {
+        key: 'welcome_message',
+        title: 'Welcome Message',
+        desc: 'Core greeting message for new customer conversations',
+        ok: !checks.brandSections?.missing?.includes('welcome_message') && !checks.brandSections?.invalid?.includes('welcome_message'),
+        missingText: 'Greeting message required'
+      },
+      {
+        key: 'brand_knowledge',
+        title: 'Brand Knowledge',
+        desc: 'Store rules, shipping regions, return policy, payment methods',
+        ok: !checks.brandSections?.missing?.includes('brand_knowledge') && !checks.brandSections?.invalid?.includes('brand_knowledge'),
+        missingText: 'Commercial policies incomplete'
+      },
+      {
+        key: 'products',
+        title: 'Products & Inventory',
+        desc: 'Active products with at least one variant in stock',
+        ok: Boolean(checks.products?.ok),
+        missingText: 'At least 1 product with stock > 0 required'
+      }
+    ];
+
+    const checklistHtml = checklistItems.map((item, idx) => {
+      return `
+        <div class="p-4 rounded-xl bg-[#222630]/60 border border-white/5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg ${item.ok ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'} border ${item.ok ? 'border-emerald-500/20' : 'border-rose-500/20'} flex items-center justify-center text-xs shrink-0">
+              <i class="fa-solid ${item.ok ? 'fa-check' : 'fa-xmark'}"></i>
+            </div>
+            <div>
+              <h4 class="text-xs font-bold text-white flex items-center gap-2">
+                <span>${idx + 1}. ${escapeHtml(item.title)}</span>
+              </h4>
+              <p class="text-[11px] ${item.ok ? 'text-syncora-slate' : 'text-rose-300'} font-sans mt-0.5">
+                ${item.ok ? escapeHtml(item.desc) : escapeHtml(item.missingText)}
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            ${item.ok ? `
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-semibold">
+                <i class="fa-solid fa-check text-[10px]"></i> Ready
+              </span>
+            ` : `
+              <button type="button" class="wizard-fix-step-btn px-3 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white text-xs font-semibold border border-white/10 transition cursor-pointer" data-step-key="${item.key}">
+                Fix
+              </button>
+            `}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="space-y-6">
+        <div class="flex items-center justify-between pb-2 border-b border-white/5">
+          <div>
+            <h2 class="text-lg font-heading font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-clipboard-check text-[#FF6B1A] text-sm"></i>
+              <span>Review & Activate</span>
+            </h2>
+            <p class="text-xs text-syncora-slate mt-0.5 font-sans">Inspect onboarding checklist and system prompt preview before activating Sara AI.</p>
+          </div>
+          <span class="text-xs font-mono text-syncora-slate px-2.5 py-1 rounded-lg bg-[#222630] border border-white/10">Step 6 / 6</span>
+        </div>
+
+        <!-- Success Panel (Shown on activation) -->
+        <div id="wizard-activation-success-panel" class="hidden p-6 sm:p-8 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-center space-y-4 animate-in fade-in duration-300">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto text-2xl shadow-inner">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-xl font-heading font-extrabold text-white">Your workspace is live</h3>
+            <p class="text-xs sm:text-sm text-zinc-300 max-w-md mx-auto">Sara AI has been activated for this workspace. Connect your Meta channels to start automating conversations and sales.</p>
+          </div>
+          <div class="pt-2">
+            <button type="button" id="wizard-btn-connect-page-success" class="px-6 py-2.5 rounded-xl bg-[#FF6B1A] hover:bg-[#E55A0E] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 cursor-pointer transition shadow-orange-glow">
+              <i class="fa-brands fa-meta text-sm"></i>
+              <span>Connect Facebook / Instagram page</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Status & Activation Banner -->
+        ${isStatusActive ? `
+          <div class="p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-circle-check text-lg"></i>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-white">This workspace is already active</h4>
+                <p class="text-xs text-zinc-300 mt-0.5">Sara AI is operational. You can connect your Facebook / Instagram channels at any time.</p>
+              </div>
+            </div>
+            <button type="button" id="wizard-btn-connect-page" class="px-5 py-2.5 rounded-xl bg-[#FF6B1A] hover:bg-[#E55A0E] text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition shadow-orange-glow-sm shrink-0">
+              <i class="fa-brands fa-meta text-sm"></i>
+              <span>Connect Facebook / Instagram page</span>
+            </button>
+          </div>
+        ` : `
+          <div id="wizard-activate-card" class="p-5 rounded-2xl bg-[#222630] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                <i class="fa-solid ${canActivate ? 'fa-circle-check text-emerald-400' : 'fa-triangle-exclamation text-amber-400'}"></i>
+                <span>${canActivate ? 'Ready to Activate' : 'Incomplete Requirements'}</span>
+              </h4>
+              <p class="text-xs text-syncora-slate mt-0.5">
+                ${canActivate ? 'All onboarding criteria are satisfied. Activate now to put Sara AI into service.' : 'Resolve the highlighted items in the checklist below to enable activation.'}
+              </p>
+            </div>
+            <button 
+              type="button" 
+              id="wizard-btn-activate" 
+              ${!canActivate ? 'disabled' : ''}
+              class="w-full sm:w-auto px-7 py-3 rounded-xl font-semibold ${canActivate ? 'bg-[#FF6B1A] hover:bg-[#E55A0E] text-white cursor-pointer shadow-orange-glow-sm hover:shadow-orange-glow active:scale-[0.98]' : 'bg-[#222630] text-syncora-slate opacity-40 cursor-not-allowed border border-white/10'} text-xs sm:text-sm transition-all flex items-center justify-center gap-2"
+            >
+              <i class="fa-solid fa-bolt text-xs"></i>
+              <span>Activate Workspace</span>
+            </button>
+          </div>
+        `}
+
+        <!-- Checklist -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-syncora-silver flex items-center gap-2">
+              <i class="fa-solid fa-list-check text-[#FF6B1A]"></i>
+              <span>Readiness Checklist</span>
+            </h3>
+          </div>
+          <div id="wizard-review-checklist-container" class="space-y-2">
+            ${checklistHtml}
+          </div>
+        </div>
+
+        <!-- Prompt Preview (Rendered only when canActivate or already active) -->
+        ${(canActivate || isStatusActive) ? `
+          <div id="wizard-prompt-preview-container" class="space-y-3 pt-4 border-t border-white/5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-syncora-silver flex items-center gap-2">
+                <i class="fa-solid fa-terminal text-[#FF6B1A]"></i>
+                <span>Compiled System Prompt Preview</span>
+                <span id="wizard-preview-protocol-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#141417] border border-white/10 text-syncora-slate">
+                  Loading preview...
+                </span>
+              </h3>
+            </div>
+            <pre id="wizard-prompt-preview-pre" class="p-4 rounded-xl bg-[#0E1015] border border-white/10 text-xs font-mono text-zinc-300 max-h-80 overflow-y-auto whitespace-pre-wrap select-all no-scrollbar leading-relaxed">Loading prompt preview...</pre>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  /**
+   * Safely injects prompt preview content strictly using textContent
+   * @param {{ protocolVersion: string, template: string }} preview
+   */
+  setPromptPreview(preview) {
+    const preEl = document.getElementById('wizard-prompt-preview-pre');
+    const badgeEl = document.getElementById('wizard-preview-protocol-badge');
+    if (preEl && preview?.template) {
+      preEl.textContent = preview.template;
+    }
+    if (badgeEl && preview?.protocolVersion) {
+      badgeEl.textContent = `Protocol ${preview.protocolVersion}`;
+    }
+  }
+
+  /**
+   * Sets loading state on the Activate Workspace button
+   * @param {boolean} isLoading
+   */
+  setActivationLoading(isLoading) {
+    const activateBtn = document.getElementById('wizard-btn-activate');
+    if (!activateBtn) return;
+    if (isLoading) {
+      activateBtn.disabled = true;
+      activateBtn.classList.add('opacity-60', 'cursor-wait');
+      activateBtn.innerHTML = `<i class="fa-solid fa-spinner animate-spin text-xs"></i><span>Activating...</span>`;
+    } else {
+      activateBtn.disabled = false;
+      activateBtn.classList.remove('opacity-60', 'cursor-wait');
+      activateBtn.innerHTML = `<i class="fa-solid fa-bolt text-xs"></i><span>Activate Workspace</span>`;
+    }
+  }
+
+  /**
+   * Displays the "Your workspace is live" panel and binds the Connect Channel CTA
+   * @param {number} workspaceId
+   * @param {{ onConnect: Function }} options
+   */
+  renderActivationSuccess(workspaceId, { onConnect } = {}) {
+    const panel = document.getElementById('wizard-activation-success-panel');
+    const activateCard = document.getElementById('wizard-activate-card');
+    if (panel) {
+      panel.classList.remove('hidden');
+    }
+    if (activateCard) {
+      activateCard.classList.add('hidden');
+    }
+    const connectBtn = document.getElementById('wizard-btn-connect-page-success');
+    if (connectBtn && onConnect) {
+      connectBtn.onclick = (e) => {
+        e.preventDefault();
+        onConnect();
+      };
+    }
+  }
+
+  /**
+   * Toggles visibility of the compact in-wizard product creation form
+   * @param {boolean} show
+   */
+  showCompactProductForm(show) {
+    const formContainer = document.getElementById('wizard-compact-product-form-container');
+    if (formContainer) {
+      if (show) {
+        formContainer.classList.remove('hidden');
+        const nameInput = document.getElementById('wizard-product-name');
+        if (nameInput) nameInput.focus();
+        this._initCompactVariantsTable();
+      } else {
+        formContainer.classList.add('hidden');
+      }
+    }
+  }
+
+  _initCompactVariantsTable() {
+    const tbody = document.getElementById('wizard-compact-variants-tbody');
+    const priceInput = document.getElementById('wizard-product-price');
+    if (!tbody) return;
+    const baseP = priceInput ? priceInput.value : '';
+    tbody.innerHTML = `
+      <tr class="transition hover:bg-white/5" data-variant-row="0">
+        <td class="py-2.5 px-3">
+          <input type="text" class="wizard-variant-val-input w-full bg-[#141417] border border-white/10 rounded-lg px-2.5 py-1 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#FF6B1A]" value="Standard" placeholder="e.g. Medium / Black" />
+        </td>
+        <td class="py-2.5 px-3">
+          <input type="number" step="0.01" min="0" class="wizard-variant-price-input w-full bg-[#141417] border border-white/10 rounded-lg px-2.5 py-1 text-xs text-white font-mono placeholder-zinc-500 focus:outline-none focus:border-[#FF6B1A]" value="${escapeHtml(baseP)}" placeholder="Price" />
+        </td>
+        <td class="py-2.5 px-3">
+          <input type="number" step="1" min="0" class="wizard-variant-stock-input w-full bg-[#141417] border border-white/10 rounded-lg px-2.5 py-1 text-xs text-white font-mono placeholder-zinc-500 focus:outline-none focus:border-[#FF6B1A]" value="1" placeholder="Stock" />
+        </td>
+        <td class="py-2.5 px-2 text-right">
+          <button type="button" class="btn-remove-variant-row text-zinc-500 hover:text-rose-400 p-1.5 rounded-lg hover:bg-white/5 transition cursor-pointer" title="Remove variant">
+            <i class="fa-solid fa-trash text-xs"></i>
+          </button>
+        </td>
+      </tr>
+    `;
+    this._bindVariantTableEvents();
+  }
+
+  _bindVariantTableEvents() {
+    const tbody = document.getElementById('wizard-compact-variants-tbody');
+    if (!tbody) return;
+    tbody.querySelectorAll('.btn-remove-variant-row').forEach(btn => {
+      btn.onclick = () => {
+        const rows = tbody.querySelectorAll('tr');
+        if (rows.length > 1) {
+          btn.closest('tr')?.remove();
+        } else {
+          this.showFeedback({ type: 'error', message: 'At least one variant row is required.' });
+        }
+      };
+    });
+  }
+
+  addCompactVariantRow() {
+    const tbody = document.getElementById('wizard-compact-variants-tbody');
+    const priceInput = document.getElementById('wizard-product-price');
+    if (!tbody) return;
+    const baseP = priceInput ? priceInput.value : '';
+    const rowIdx = tbody.querySelectorAll('tr').length;
+    const tr = document.createElement('tr');
+    tr.className = "transition hover:bg-white/5";
+    tr.dataset.variantRow = String(rowIdx);
+    tr.innerHTML = `
+      <td class="py-2.5 px-3">
+        <input type="text" class="wizard-variant-val-input w-full bg-[#141417] border border-white/10 rounded-lg px-2.5 py-1 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#FF6B1A]" placeholder="e.g. Large / Blue" />
+      </td>
+      <td class="py-2.5 px-3">
+        <input type="number" step="0.01" min="0" class="wizard-variant-price-input w-full bg-[#141417] border border-white/10 rounded-lg px-2.5 py-1 text-xs text-white font-mono placeholder-zinc-500 focus:outline-none focus:border-[#FF6B1A]" value="${escapeHtml(baseP)}" placeholder="Price" />
+      </td>
+      <td class="py-2.5 px-3">
+        <input type="number" step="1" min="0" class="wizard-variant-stock-input w-full bg-[#141417] border border-white/10 rounded-lg px-2.5 py-1 text-xs text-white font-mono placeholder-zinc-500 focus:outline-none focus:border-[#FF6B1A]" value="1" placeholder="Stock" />
+      </td>
+      <td class="py-2.5 px-2 text-right">
+        <button type="button" class="btn-remove-variant-row text-zinc-500 hover:text-rose-400 p-1.5 rounded-lg hover:bg-white/5 transition cursor-pointer" title="Remove variant">
+          <i class="fa-solid fa-trash text-xs"></i>
+        </button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+    this._bindVariantTableEvents();
+  }
+
   _isStepNextDisabled(stepKey) {
-    return stepKey === 'products' || stepKey === 'review';
+    if (stepKey === 'products') {
+      const ok = Boolean(this.model?.getOnboardingStatus()?.checks?.products?.ok);
+      return !ok;
+    }
+    return stepKey === 'review';
   }
 
   _getNextButtonClass(currentStep) {
     if (currentStep === 'basics' || ['brand_identity', 'welcome_message', 'brand_knowledge'].includes(currentStep)) {
       return "w-full sm:w-auto px-7 py-2.5 rounded-xl font-semibold bg-[#FF6B1A] hover:bg-[#E55A0E] text-white text-xs sm:text-sm transition-all shadow-orange-glow-sm hover:shadow-orange-glow active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer";
+    }
+    if (currentStep === 'products') {
+      const ok = Boolean(this.model?.getOnboardingStatus()?.checks?.products?.ok);
+      if (ok) {
+        return "w-full sm:w-auto px-7 py-2.5 rounded-xl font-semibold bg-[#FF6B1A] hover:bg-[#E55A0E] text-white text-xs sm:text-sm transition-all shadow-orange-glow-sm hover:shadow-orange-glow active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer";
+      }
+      return "w-full sm:w-auto px-7 py-2.5 rounded-xl font-semibold bg-[#222630] text-syncora-slate opacity-40 cursor-not-allowed border border-white/10 text-xs sm:text-sm transition-all flex items-center justify-center gap-2";
     }
     return "w-full sm:w-auto px-7 py-2.5 rounded-xl font-semibold bg-[#222630] text-syncora-slate opacity-40 cursor-not-allowed border border-white/10 text-xs sm:text-sm transition-all flex items-center justify-center gap-2";
   }
@@ -523,6 +1078,192 @@ export class WorkspaceWizardView {
         }
       });
     });
+
+    // Step 5: Products button
+    const addProdBtn = this.container ? this.container.querySelector('#wizard-btn-add-product') : document.getElementById('wizard-btn-add-product');
+    if (addProdBtn) {
+      addProdBtn.onclick = (e) => {
+        e.preventDefault();
+        if (typeof this.callbacks.onAddProduct === 'function') {
+          this.callbacks.onAddProduct();
+        } else {
+          this.showCompactProductForm(true);
+        }
+      };
+    }
+
+    // Step 5: Products button (Delegated click on wizard container for guaranteed coverage across re-renders)
+    if (this.container && !this.container.dataset.addProdDelegated) {
+      this.container.dataset.addProdDelegated = '1';
+      this.container.addEventListener('click', (e) => {
+        const btn = e.target.closest('#wizard-btn-add-product');
+        if (btn) {
+          e.preventDefault();
+          if (typeof this.callbacks.onAddProduct === 'function') {
+            this.callbacks.onAddProduct();
+          } else {
+            this.showCompactProductForm(true);
+          }
+        }
+      });
+    }
+
+    // Step 5: Compact product form buttons
+    const cancelBtn1 = document.getElementById('wizard-btn-cancel-compact-product');
+    const cancelBtn2 = document.getElementById('wizard-btn-cancel-add-product');
+    const handleCancel = (e) => {
+      e.preventDefault();
+      this.showCompactProductForm(false);
+    };
+    if (cancelBtn1) cancelBtn1.onclick = handleCancel;
+    if (cancelBtn2) cancelBtn2.onclick = handleCancel;
+
+    const addVarBtn = document.getElementById('wizard-btn-add-variant-row');
+    if (addVarBtn) {
+      addVarBtn.onclick = (e) => {
+        e.preventDefault();
+        this.addCompactVariantRow();
+      };
+    }
+
+    const saveProdBtn = document.getElementById('wizard-btn-save-compact-product');
+    if (saveProdBtn) {
+      saveProdBtn.onclick = (e) => {
+        e.preventDefault();
+        if (typeof this.callbacks.onSaveCompactProduct === 'function') {
+          this.callbacks.onSaveCompactProduct();
+        }
+      };
+    }
+
+    // Step 6: Activate button
+    const activateBtn = document.getElementById('wizard-btn-activate');
+    if (activateBtn) {
+      activateBtn.onclick = (e) => {
+        e.preventDefault();
+        if (typeof this.callbacks.onActivate === 'function') {
+          this.callbacks.onActivate();
+        }
+      };
+    }
+
+    // Step 6: Checklist fix buttons
+    const fixBtns = this.container.querySelectorAll('.wizard-fix-step-btn');
+    fixBtns.forEach(btn => {
+      btn.onclick = (e) => {
+        e.preventDefault();
+        const stepKey = btn.dataset.stepKey;
+        if (stepKey && typeof this.callbacks.onStepClick === 'function') {
+          this.callbacks.onStepClick(stepKey);
+        }
+      };
+    });
+
+    // Step 6: Connect Facebook/Instagram buttons
+    const connectBtn = document.getElementById('wizard-btn-connect-page');
+    const connectSuccessBtn = document.getElementById('wizard-btn-connect-page-success');
+    const handleConnect = (e) => {
+      e.preventDefault();
+      if (typeof this.callbacks.onConnectMeta === 'function') {
+        this.callbacks.onConnectMeta();
+      }
+    };
+    if (connectBtn) connectBtn.onclick = handleConnect;
+    if (connectSuccessBtn) connectSuccessBtn.onclick = handleConnect;
+  }
+
+  /**
+   * Re-renders just the review checklist when onboarding status updates
+   * @param {object} [status]
+   */
+  renderReviewChecklist(status) {
+    if (status) {
+      this.model?.setOnboardingStatus(status);
+    }
+    const container = document.getElementById('wizard-review-checklist-container');
+    if (!container) return;
+
+    const checks = this.model?.getOnboardingStatus()?.checks || {};
+    const checklistItems = [
+      {
+        key: 'basics',
+        title: 'Store Basics',
+        desc: 'Workspace name, commercial type, settlement currency',
+        ok: Boolean(checks.basics?.ok),
+        missingText: checks.basics && !checks.basics.ok && Array.isArray(checks.basics.missing)
+          ? `Missing: ${checks.basics.missing.join(', ')}`
+          : 'Basic information incomplete'
+      },
+      {
+        key: 'brand_identity',
+        title: 'Brand Identity',
+        desc: 'Brand name, AI persona, gender, conversation tone',
+        ok: !checks.brandSections?.missing?.includes('brand_identity') && !checks.brandSections?.invalid?.includes('brand_identity'),
+        missingText: 'Persona & tone required'
+      },
+      {
+        key: 'welcome_message',
+        title: 'Welcome Message',
+        desc: 'Core greeting message for new customer conversations',
+        ok: !checks.brandSections?.missing?.includes('welcome_message') && !checks.brandSections?.invalid?.includes('welcome_message'),
+        missingText: 'Greeting message required'
+      },
+      {
+        key: 'brand_knowledge',
+        title: 'Brand Knowledge',
+        desc: 'Store rules, shipping regions, return policy, payment methods',
+        ok: !checks.brandSections?.missing?.includes('brand_knowledge') && !checks.brandSections?.invalid?.includes('brand_knowledge'),
+        missingText: 'Commercial policies incomplete'
+      },
+      {
+        key: 'products',
+        title: 'Products & Inventory',
+        desc: 'Active products with at least one variant in stock',
+        ok: Boolean(checks.products?.ok),
+        missingText: 'At least 1 product with stock > 0 required'
+      }
+    ];
+
+    container.innerHTML = checklistItems.map((item, idx) => {
+      return `
+        <div class="p-4 rounded-xl bg-[#222630]/60 border border-white/5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg ${item.ok ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'} border ${item.ok ? 'border-emerald-500/20' : 'border-rose-500/20'} flex items-center justify-center text-xs shrink-0">
+              <i class="fa-solid ${item.ok ? 'fa-check' : 'fa-xmark'}"></i>
+            </div>
+            <div>
+              <h4 class="text-xs font-bold text-white flex items-center gap-2">
+                <span>${idx + 1}. ${escapeHtml(item.title)}</span>
+              </h4>
+              <p class="text-[11px] ${item.ok ? 'text-syncora-slate' : 'text-rose-300'} font-sans mt-0.5">
+                ${item.ok ? escapeHtml(item.desc) : escapeHtml(item.missingText)}
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            ${item.ok ? `
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-semibold">
+                <i class="fa-solid fa-check text-[10px]"></i> Ready
+              </span>
+            ` : `
+              <button type="button" class="wizard-fix-step-btn px-3 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-white text-xs font-semibold border border-white/10 transition cursor-pointer" data-step-key="${item.key}">
+                Fix
+              </button>
+            `}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    container.querySelectorAll('.wizard-fix-step-btn').forEach(btn => {
+      btn.onclick = (e) => {
+        e.preventDefault();
+        const stepKey = btn.dataset.stepKey;
+        if (stepKey && this.callbacks.onStepClick) {
+          this.callbacks.onStepClick(stepKey);
+        }
+      };
+    });
   }
 
   /**
@@ -543,16 +1284,27 @@ export class WorkspaceWizardView {
       stepContentRoot.innerHTML = this._generateStepContentHtml(stepKey);
     }
 
+    const stepEntry = STEP_DEFINITIONS.find(s => s.key === stepKey);
+    const stepCounterEl = document.getElementById('wizard-step-counter');
+    if (stepCounterEl && stepEntry) {
+      stepCounterEl.textContent = `Step ${stepEntry.number} of ${STEP_DEFINITIONS.length}`;
+    }
+
     // Populate values after insertion
     this._populateInitialStepValues(stepKey);
 
     const nextBtn = document.getElementById('wizard-btn-next');
     if (nextBtn) {
-      nextBtn.className = this._getNextButtonClass(stepKey);
-      nextBtn.disabled = this._isStepNextDisabled(stepKey);
-      const labelSpan = nextBtn.querySelector('span');
-      if (labelSpan) {
-        labelSpan.textContent = stepKey === 'basics' ? (this.isDraft ? 'Continue' : 'Create & Continue') : 'Next';
+      if (stepKey === 'review') {
+        nextBtn.style.display = 'none';
+      } else {
+        nextBtn.style.display = '';
+        nextBtn.className = this._getNextButtonClass(stepKey);
+        nextBtn.disabled = this._isStepNextDisabled(stepKey);
+        const labelSpan = nextBtn.querySelector('span');
+        if (labelSpan) {
+          labelSpan.textContent = stepKey === 'basics' ? (this.isDraft ? 'Continue' : 'Create & Continue') : 'Next';
+        }
       }
     }
 
@@ -738,13 +1490,10 @@ export class WorkspaceWizardView {
     if (currencyEl) currencyEl.value = currencyCode;
   }
 
-  bindCallbacks({ onBack, onNext, onBasicsSubmit, onBasicsChange, onStepClick }) {
+  bindCallbacks(callbacks = {}) {
     this.callbacks = {
-      onBack,
-      onNext,
-      onBasicsSubmit,
-      onBasicsChange,
-      onStepClick
+      ...this.callbacks,
+      ...callbacks
     };
   }
 }

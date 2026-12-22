@@ -26,6 +26,21 @@ export class DashboardController {
       this.wizardController = new WorkspaceWizardController(wizardModel, wizardView, this.model);
     }
 
+    this.wizardController.onOpenWorkspaceDetail = (workspaceId) => {
+      this.openWorkspaceDetail(workspaceId);
+    };
+    this.wizardController.onWorkspaceActivated = (workspaceId) => {
+      this.cachedAllWorkspaces = null;
+      this.hasLoadedWorkspaces = false;
+      if (this.model) {
+        this.model.cachedUserWorkspaces = null;
+      }
+    };
+    this.wizardController.onOpenAddProduct = ({ workspaceId, onSubmit }) => {
+      const openFn = this.view.openCreateProductDrawer || this.view.openCreateProductModal;
+      openFn.call(this.view, { workspaceId, onSubmit });
+    };
+
     // Cache state to eliminate duplicate loading spinners
     this.hasLoadedOverview = false;
     this.hasLoadedUsers = false;

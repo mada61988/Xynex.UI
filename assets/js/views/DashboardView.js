@@ -4517,6 +4517,9 @@ export class DashboardView {
   }
 
   closeProductDetailsModal() {
+    if (!this.modalContainer) {
+      this.modalContainer = document.getElementById('modal-container');
+    }
     if (this.modalContainer) {
       this.modalContainer.innerHTML = '';
     }
@@ -4529,7 +4532,10 @@ export class DashboardView {
     if (!this.modalContainer) {
       this.modalContainer = document.getElementById('modal-container');
     }
-    if (!this.modalContainer) return;
+    if (!this.modalContainer) {
+      console.warn("DashboardView.openCreateProductDrawer: #modal-container not found in DOM");
+      return;
+    }
 
     // Local Component State - Clean slate with NO hardcoded default values
     let state = {

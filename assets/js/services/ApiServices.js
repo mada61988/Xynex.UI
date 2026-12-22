@@ -888,8 +888,9 @@ export class ApiService {
 
     if (!response.ok) {
       let serverMessage = response.statusText;
+      let errorData = null;
       try {
-        const errorData = await response.json();
+        errorData = await response.json();
         serverMessage = errorData.message || errorData.error || errorData.detail || JSON.stringify(errorData);
       } catch (e) {
         try {
@@ -901,6 +902,7 @@ export class ApiService {
       const err = new Error(serverMessage || `Failed to create product: ${response.statusText}`);
       err.status = response.status;
       err.serverMessage = serverMessage;
+      err.errors = Array.isArray(errorData?.errors) ? errorData.errors : [];
       throw err;
     }
 

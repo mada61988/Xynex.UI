@@ -76,14 +76,6 @@ export class DashboardController {
       onSave: this.handleSaveRole.bind(this)
     });
 
-    // 3a. Delegate Create Workspace form
-    this.view.bindCreateWorkspace({
-      onSubmit: this.handleCreateWorkspace.bind(this),
-      onCancel: () => {
-        window.location.hash = 'workspaces';
-      }
-    });
-
     // 3b. Delegate Add Workspace button click
     this.view.bindAddWorkspace(() => {
       window.location.hash = 'create-workspace';
@@ -185,28 +177,6 @@ export class DashboardController {
           }
         }
       });
-    }
-  }
-
-  async handleCreateWorkspace(payload) {
-    this.view.setCreateWorkspaceLoading(true);
-    try {
-      await this.model.createWorkspace(payload);
-      this.view.showCreateWorkspaceFeedback({ type: 'success', message: 'Workspace created successfully!' });
-      
-      // Reload workspaces data to reflect the new workspace
-      await this.loadProfilesMetric();
-      
-      // Transition back to workspaces tab after brief delay
-      setTimeout(() => {
-        this.view.resetCreateWorkspaceForm();
-        window.location.hash = 'workspaces';
-      }, 1500);
-    } catch (err) {
-      console.error("DashboardController: Error creating workspace:", err);
-      const serverMessage = err.serverMessage || err.message || "Failed to create workspace";
-      this.view.showCreateWorkspaceFeedback({ type: 'error', message: serverMessage });
-      this.view.setCreateWorkspaceLoading(false);
     }
   }
 
@@ -930,31 +900,6 @@ export class DashboardController {
       this.view.showCreateChannelFeedback({ type: 'error', message: serverMessage });
       this.view.setCreateChannelLoading(false);
     }
-  }
-
-  openEditWorkspace(workspace, channels) {
-    this.view.renderEditWorkspaceView(workspace, channels, {
-      onBackToWorkspaces: () => {
-        this.handleNavigation('workspaces');
-      },
-      onBackToWorkspaceDetail: () => {
-        this.openWorkspaceDetail(workspace.id);
-      },
-      onSaveWorkspace: async (updatedData) => {
-        await this.model.updateWorkspace(workspace.id, updatedData);
-        workspace.name = updatedData.name;
-        workspace.serviceType = updatedData.serviceType;
-        workspace.currencyCode = updatedData.currencyCode;
-        await this.openWorkspaceDetail(workspace.id);
-      },
-      onDeleteChannel: async (channelId) => {
-        await this.model.deleteChannel(channelId);
-        const idx = channels.findIndex(c => Number(c.id) === Number(channelId));
-        if (idx !== -1) {
-          channels.splice(idx, 1);
-        }
-      }
-    });
   }
 
   openChannelConfig(workspace, channel, allChannels) {

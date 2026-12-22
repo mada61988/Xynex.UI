@@ -208,123 +208,6 @@ export class DashboardView {
     }, 1500);
   }
 
-  bindCreateWorkspace({ onSubmit, onCancel }) {
-    const form = document.getElementById('form-create-workspace');
-    const nameInput = document.getElementById('create-workspace-name');
-    const serviceTypeSelect = document.getElementById('create-workspace-service-type');
-    const currencySelect = document.getElementById('create-workspace-currency');
-    const submitBtn = document.getElementById('create-workspace-submit-btn');
-    const cancelBtn = document.getElementById('back-to-workspaces-btn');
-
-    if (!form || !submitBtn) return;
-
-    // Real-time validation
-    const checkFormValidity = () => {
-      const name = nameInput.value.trim();
-      const serviceType = serviceTypeSelect.value;
-      const currencyCode = currencySelect.value;
-      const isValid = Boolean(name && serviceType && currencyCode);
-
-      if (isValid && !submitBtn.dataset.loading) {
-        submitBtn.disabled = false;
-        submitBtn.className = "w-full sm:w-auto px-7 py-3 rounded-xl font-semibold bg-[#FF6B1A] hover:bg-[#E55A0E] text-white text-xs sm:text-sm transition-all shadow-orange-glow-sm hover:shadow-orange-glow active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer";
-      } else {
-        submitBtn.disabled = true;
-        submitBtn.className = "w-full sm:w-auto px-7 py-3 rounded-xl font-semibold bg-[#222630] text-syncora-slate opacity-40 cursor-not-allowed border border-white/10 text-xs sm:text-sm transition-all flex items-center justify-center gap-2";
-      }
-    };
-
-    nameInput.addEventListener('input', checkFormValidity);
-    [serviceTypeSelect, currencySelect].forEach(el => el.addEventListener('change', checkFormValidity));
-
-    // Submit handler
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (submitBtn.disabled) return;
-      
-      const payload = {
-        name: nameInput.value.trim(),
-        serviceType: serviceTypeSelect.value,
-        currencyCode: currencySelect.value
-      };
-      
-      if (onSubmit) onSubmit(payload);
-    });
-
-    if (cancelBtn && onCancel) {
-      cancelBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        onCancel();
-      });
-    }
-  }
-
-  setCreateWorkspaceLoading(isLoading) {
-    const submitBtn = document.getElementById('create-workspace-submit-btn');
-    if (!submitBtn) return;
-
-    if (isLoading) {
-      submitBtn.dataset.loading = "true";
-      submitBtn.disabled = true;
-      submitBtn.className = "w-full sm:w-auto px-7 py-3 rounded-xl font-semibold bg-[#222630] text-white opacity-80 cursor-wait border border-white/10 text-xs sm:text-sm transition-all flex items-center justify-center gap-2";
-      submitBtn.innerHTML = `
-        <svg class="animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-        </svg>
-        <span>Creating Workspace...</span>
-      `;
-    } else {
-      delete submitBtn.dataset.loading;
-      submitBtn.innerHTML = `
-        <i class="fa-solid fa-plus text-xs"></i>
-        <span>Create Workspace</span>
-      `;
-      // Dispatch input event to re-evaluate validity
-      const nameInput = document.getElementById('create-workspace-name');
-      if (nameInput) nameInput.dispatchEvent(new Event('input'));
-    }
-  }
-
-  showCreateWorkspaceFeedback({ type, message }) {
-    const fb = document.getElementById('create-workspace-feedback');
-    if (!fb) return;
-
-    fb.classList.remove('hidden');
-    if (type === 'success') {
-      fb.className = "mb-6 px-4 py-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center gap-3";
-      fb.innerHTML = `
-        <i class="fa-solid fa-circle-check text-emerald-400"></i>
-        <span class="text-xs font-semibold text-emerald-300">${this._escape(message)}</span>
-      `;
-    } else {
-      fb.className = "mb-6 px-4 py-3 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center gap-3";
-      fb.innerHTML = `
-        <i class="fa-solid fa-circle-exclamation text-rose-400"></i>
-        <span class="text-xs font-semibold text-rose-300">${this._escape(message)}</span>
-      `;
-    }
-  }
-
-  resetCreateWorkspaceForm() {
-    const form = document.getElementById('form-create-workspace');
-    if (form) form.reset();
-    
-    const fb = document.getElementById('create-workspace-feedback');
-    if (fb) fb.classList.add('hidden');
-
-    const submitBtn = document.getElementById('create-workspace-submit-btn');
-    if (submitBtn) {
-      delete submitBtn.dataset.loading;
-      submitBtn.disabled = true;
-      submitBtn.className = "w-full sm:w-auto px-7 py-3 rounded-xl font-semibold bg-[#222630] text-syncora-slate opacity-40 cursor-not-allowed border border-white/10 text-xs sm:text-sm transition-all flex items-center justify-center gap-2";
-      submitBtn.innerHTML = `
-        <i class="fa-solid fa-plus text-xs"></i>
-        <span>Create Workspace</span>
-      `;
-    }
-  }
-
   bindAddWorkspace(handler) {
     this.onAddWorkspaceCallback = handler;
 
@@ -1693,18 +1576,21 @@ export class DashboardView {
 
     // Helper for Avatar rendering
     const getAvatarHtml = (user) => {
-      if (user.imageUrl) {
+      const validAvatarUrl = safeUrl(user.imageUrl);
+      const initial = user.username ? user.username.charAt(0).toUpperCase() : 'U';
+      if (validAvatarUrl) {
         return `
-          <img 
-            src="${this._escape(user.imageUrl)}" 
-            alt="${this._escape(user.username)}" 
-            class="w-10 h-10 rounded-full object-cover border border-zinc-700/80 shrink-0 shadow-sm"
-            loading="lazy"
-            onerror="this.onerror=null;this.parentElement.innerHTML='<div class=\\'w-10 h-10 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center font-bold text-xs text-zinc-300\\'>${this._escape(user.username ? user.username.charAt(0).toUpperCase() : 'U')}</div>';"
-          />
+          <div class="w-10 h-10 rounded-full shrink-0 shadow-sm overflow-hidden">
+            <img 
+              src="${validAvatarUrl}" 
+              alt="${this._escape(user.username)}" 
+              class="w-full h-full object-cover border border-zinc-700/80"
+              loading="lazy"
+              data-fallback-initial="${this._escape(initial)}"
+            />
+          </div>
         `;
       }
-      const initial = user.username ? user.username.charAt(0).toUpperCase() : 'U';
       return `
         <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-purple-600 via-pink-600 to-amber-500 p-0.5 shrink-0 shadow-sm">
           <div class="w-full h-full bg-[#1A1D24] rounded-full flex items-center justify-center font-bold text-xs text-white">
@@ -2853,320 +2739,6 @@ export class DashboardView {
       .join(' ');
   }
 
-  renderEditWorkspaceView(workspace, channels, { onBackToWorkspaces, onBackToWorkspaceDetail, onSaveWorkspace, onDeleteChannel }) {
-    if (!this.workspaceDetailContent) return;
-
-    const channelsList = Array.isArray(channels) ? channels : [];
-    const isDraft = String(workspace.status || '').toLowerCase() === 'draft';
-
-    // 1. Dynamic Breadcrumbs In Top Header: Workspaces / [Workspace Name] / Edit Workspace
-    this.renderHeaderBreadcrumbs([
-      { label: 'Workspaces', target: 'workspaces', action: 'workspaces', icon: '<i class="fa-solid fa-layer-group text-xs text-syncora-slate"></i>' },
-      { label: workspace.name || `Workspace #${workspace.id}`, target: 'workspace-detail', action: 'workspace-detail', workspaceId: workspace.id },
-      { label: 'Edit Workspace', icon: '<i class="fa-solid fa-pen-to-square text-xs text-syncora-slate"></i>' }
-    ]);
-
-    // 2. Edit Workspace Form View (Static card container - no mouse tilt)
-    this.workspaceDetailContent.innerHTML = `
-      <div class="space-y-8 animate-in fade-in duration-200">
-        <div class="max-w-3xl space-y-4">
-          ${isDraft ? `
-            <div class="p-4 sm:p-5 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-elevation-1">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
-                  <i class="fa-solid fa-triangle-exclamation text-base"></i>
-                </div>
-                <div class="min-w-0">
-                  <p class="text-xs sm:text-sm font-semibold text-amber-300 font-sans">
-                    Setup not finished. Sara will not reply until this workspace is activated.
-                  </p>
-                  <p class="text-[11px] text-amber-400/80 font-sans mt-0.5">
-                    Complete brand configuration, guidelines, and catalog to activate autonomous AI replies.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                id="edit-page-continue-setup-btn"
-                data-action="continue-setup"
-                data-workspace-id="${workspace.id}"
-                class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-[#0E1015] font-semibold text-xs transition shadow-elevation-1 active:scale-[0.98] shrink-0 cursor-pointer font-sans"
-              >
-                <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
-                <span>Continue setup</span>
-              </button>
-            </div>
-          ` : ''}
-
-          <div class="bg-[#1A1D24]/95 border border-white/10 border-t border-t-white/20 rounded-3xl overflow-hidden shadow-elevation-2 backdrop-blur-sm">
-            
-            <!-- Header -->
-            <div class="p-6 sm:p-8 border-b border-white/10 bg-[#222630] flex items-center justify-between gap-4">
-              <div class="flex items-center gap-4">
-                <div class="w-12 h-12 bg-[#1A1D24] rounded-2xl flex items-center justify-center border border-white/10 text-white font-heading font-bold text-lg shadow-inner shrink-0">
-                  ${this._getInitials(workspace.name)}
-                </div>
-                <div>
-                  <h2 class="text-xl font-heading font-bold text-white tracking-tight flex items-center gap-2">
-                    <span>Edit Workspace</span>
-                    <span class="text-xs px-2.5 py-0.5 rounded-full border border-white/10 bg-[#1A1D24] text-syncora-silver font-mono">
-                      ID #${workspace.id}
-                    </span>
-                    ${this._getWorkspaceStatusBadge(workspace, channelsList)}
-                  </h2>
-                  <p class="text-xs text-syncora-slate mt-0.5 font-sans">Update storefront metadata, service type model, and manage integrations.</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Form Body -->
-            <form id="edit-workspace-page-form" class="p-6 sm:p-8 space-y-6">
-              
-              <!-- Workspace Name -->
-              <div>
-                <label for="edit-page-ws-name" class="block text-xs font-semibold text-syncora-silver uppercase tracking-wider mb-2 font-sans">
-                  Workspace Name
-                </label>
-                <input 
-                  type="text" 
-                  id="edit-page-ws-name" 
-                  value="${this._escape(workspace.name || '')}" 
-                  required 
-                  placeholder="e.g. Syncora Store"
-                  class="w-full bg-[#222630] border border-white/10 focus:border-[#FF6B1A] focus:ring-1 focus:ring-[#FF6B1A] rounded-xl px-4 py-2.5 text-sm text-white font-medium transition shadow-inner font-sans"
-                />
-              </div>
-
-              <!-- Service Type Dropdown Menu (2 options) -->
-              <div>
-                <label for="edit-page-ws-service-type" class="block text-xs font-semibold text-syncora-silver uppercase tracking-wider mb-2 font-sans">
-                  Service Type
-                </label>
-                <div class="relative">
-                  <select 
-                    id="edit-page-ws-service-type" 
-                    class="w-full appearance-none bg-[#222630] border border-white/10 focus:border-[#FF6B1A] focus:ring-1 focus:ring-[#FF6B1A] rounded-xl px-4 py-2.5 text-sm text-white font-medium transition pr-10 cursor-pointer shadow-inner font-sans"
-                  >
-                    <option value="product_based" ${workspace.serviceType === 'product_based' ? 'selected' : ''}>1- product_based (Product Based E-Commerce)</option>
-                    <option value="service_based" ${workspace.serviceType === 'service_based' ? 'selected' : ''}>2- service_based (Service & Consultation Based)</option>
-                  </select>
-                  <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-syncora-slate">
-                    <i class="fa-solid fa-chevron-down text-xs"></i>
-                  </div>
-                </div>
-                <p class="text-[11px] text-syncora-slate mt-1.5 font-sans">Select whether this storefront processes product SKU checkouts or booking services.</p>
-              </div>
-
-              <!-- Currency Code -->
-              <div>
-                <label for="edit-page-ws-currency" class="block text-xs font-semibold text-syncora-silver uppercase tracking-wider mb-2 font-sans">
-                  Currency Code
-                </label>
-                <input 
-                  type="text" 
-                  id="edit-page-ws-currency" 
-                  value="${this._escape(workspace.currencyCode || 'USD')}" 
-                  maxlength="5" 
-                  required 
-                  placeholder="USD"
-                  class="w-full bg-[#222630] border border-white/10 focus:border-[#FF6B1A] focus:ring-1 focus:ring-[#FF6B1A] rounded-xl px-4 py-2.5 text-sm text-white font-mono uppercase transition shadow-inner"
-                />
-                <p class="text-[11px] text-syncora-slate mt-1.5 font-sans">The ISO currency code for orders and checkouts (e.g. USD, EUR, GBP).</p>
-              </div>
-
-              <!-- Connected Channels Section (Delete Channel) -->
-              <div class="pt-4 border-t border-white/10">
-                <div class="flex items-center justify-between mb-3">
-                  <label class="text-xs font-semibold text-syncora-silver uppercase tracking-wider font-sans">
-                    Connected Channels (<span id="edit-page-channels-count">${channelsList.length}</span>)
-                  </label>
-                  <span class="text-[11px] text-syncora-slate font-sans">Manage integrations linked to this workspace</span>
-                </div>
-
-                <div id="edit-page-channels-list" class="space-y-2.5">
-                  ${channelsList.length > 0 ? channelsList.map(c => `
-                    <div class="flex items-center justify-between p-3 rounded-2xl bg-[#222630] border border-white/10 text-xs" id="channel-row-${c.id}">
-                      <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-9 h-9 rounded-xl bg-[#1A1D24] border border-white/10 flex items-center justify-center shrink-0 text-[#FF6B1A]">
-                          ${this._getChannelIcon(c.platform || c.channel)}
-                        </div>
-                        <div>
-                          <div class="font-heading font-semibold text-white capitalize">${this._escape(c.platform || c.channel || 'channel')} Channel</div>
-                          <div class="text-syncora-slate font-mono text-[11px]">ID: #${c.id} ${c.metaPageId ? `· Meta: ${this._escape(c.metaPageId)}` : ''}</div>
-                        </div>
-                      </div>
-                      <button 
-                        type="button" 
-                        class="delete-channel-page-btn inline-flex items-center gap-1.5 text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 px-3 py-1.5 rounded-xl border border-rose-500/20 text-xs font-medium transition-all active:scale-[0.98] cursor-pointer"
-                        data-channel-id="${c.id}"
-                        data-platform="${this._escape(c.platform || c.channel || 'channel')}"
-                      >
-                        <i class="fa-solid fa-trash-can text-xs"></i>
-                        <span>Delete</span>
-                      </button>
-                    </div>
-                  `).join('') : '<p class="text-xs text-syncora-slate italic p-3 rounded-xl bg-[#222630] border border-white/10 font-sans">No channels linked to this workspace.</p>'}
-                </div>
-              </div>
-
-              <!-- Error Notification Box -->
-              <div id="edit-workspace-page-error" class="hidden p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs font-medium"></div>
-
-              <!-- Form Actions -->
-              <div class="pt-4 border-t border-white/10 flex items-center justify-between">
-                <button 
-                  type="button" 
-                  id="cancel-edit-page-btn" 
-                  class="px-4 py-2.5 rounded-xl text-xs font-semibold text-syncora-slate hover:text-white transition cursor-pointer flex items-center gap-2 font-sans"
-                >
-                  <i class="fa-solid fa-arrow-left text-xs"></i>
-                  <span>Back to Workspace</span>
-                </button>
-                <button 
-                  type="submit" 
-                  id="save-edit-page-btn" 
-                  class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-white/10 bg-[#222630] text-syncora-slate opacity-40 cursor-not-allowed"
-                  disabled
-                >
-                  <span id="save-page-spinner" class="hidden w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                  <span>Save Changes</span>
-                </button>
-              </div>
-
-            </form>
-          </div>
-        </div>
-      </div>
-    `;
-
-    // Attach Event Listeners
-    const cancelBtn = document.getElementById('cancel-edit-page-btn');
-    if (cancelBtn && onBackToWorkspaceDetail) {
-      cancelBtn.addEventListener('click', () => onBackToWorkspaceDetail());
-    }
-
-    const editContinueBtn = document.getElementById('edit-page-continue-setup-btn');
-    if (editContinueBtn) {
-      editContinueBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        const wsId = editContinueBtn.dataset.workspaceId;
-        if (wsId) {
-          window.location.hash = `create-workspace/${wsId}`;
-        }
-      });
-    }
-
-    const form = document.getElementById('edit-workspace-page-form');
-    const saveBtn = document.getElementById('save-edit-page-btn');
-    const spinner = document.getElementById('save-page-spinner');
-    const errorBox = document.getElementById('edit-workspace-page-error');
-
-    // Live form validation to toggle Save button
-    if (form && saveBtn) {
-      const nameInput = document.getElementById('edit-page-ws-name');
-      const serviceSelect = document.getElementById('edit-page-ws-service-type');
-      const currencyInput = document.getElementById('edit-page-ws-currency');
-
-      const originalValues = {
-        name: workspace.name || '',
-        serviceType: workspace.serviceType || 'product_based',
-        currencyCode: workspace.currencyCode || 'USD'
-      };
-
-      const checkChanges = () => {
-        const currentName = nameInput?.value?.trim() || '';
-        const currentService = serviceSelect?.value || 'product_based';
-        const currentCurrency = currencyInput?.value?.trim().toUpperCase() || 'USD';
-
-        const hasChanged = 
-          currentName !== originalValues.name ||
-          currentService !== originalValues.serviceType ||
-          currentCurrency !== originalValues.currencyCode;
-
-        if (hasChanged) {
-          saveBtn.disabled = false;
-          saveBtn.className = "inline-flex items-center gap-2 bg-[#FF6B1A] hover:bg-[#E55A0E] text-white px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-orange-glow-sm hover:shadow-orange-glow active:scale-[0.98] cursor-pointer";
-        } else {
-          saveBtn.disabled = true;
-          saveBtn.className = "inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-white/10 bg-[#222630] text-syncora-slate opacity-40 cursor-not-allowed";
-        }
-      };
-
-      form.addEventListener('input', checkChanges);
-      form.addEventListener('change', checkChanges);
-    }
-
-    // Delete channel buttons
-    this.workspaceDetailContent.querySelectorAll('.delete-channel-page-btn').forEach(btn => {
-      btn.addEventListener('click', async () => {
-        const channelId = Number(btn.dataset.channelId);
-        const platform = btn.dataset.platform;
-        if (!confirm(`Are you sure you want to delete the ${platform} channel (#${channelId})?`)) {
-          return;
-        }
-
-        btn.disabled = true;
-        btn.innerHTML = `<span class="w-3 h-3 border-2 border-rose-400 border-t-transparent rounded-full animate-spin"></span>`;
-
-        try {
-          if (onDeleteChannel) {
-            await onDeleteChannel(channelId);
-          }
-          const row = document.getElementById(`channel-row-${channelId}`);
-          if (row) row.remove();
-          const countEl = document.getElementById('edit-page-channels-count');
-          if (countEl) {
-            const currentCount = parseInt(countEl.textContent, 10) || 1;
-            countEl.textContent = Math.max(0, currentCount - 1);
-          }
-        } catch (err) {
-          console.error("Failed to delete channel:", err);
-          btn.disabled = false;
-          btn.innerHTML = `<i class="fa-solid fa-trash-can text-xs"></i> <span>Delete</span>`;
-          if (errorBox) {
-            errorBox.textContent = err.serverMessage || err.message || "Failed to delete channel";
-            errorBox.classList.remove('hidden');
-          }
-        }
-      });
-    });
-
-    // Form submission
-    if (form) {
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const nameInput = document.getElementById('edit-page-ws-name');
-        const serviceSelect = document.getElementById('edit-page-ws-service-type');
-        const currencyInput = document.getElementById('edit-page-ws-currency');
-
-        const updatedData = {
-          name: nameInput?.value?.trim() || workspace.name,
-          serviceType: serviceSelect?.value || 'product_based',
-          currencyCode: currencyInput?.value?.trim().toUpperCase() || 'USD'
-        };
-
-        if (saveBtn) saveBtn.disabled = true;
-        if (spinner) spinner.classList.remove('hidden');
-        if (errorBox) errorBox.classList.add('hidden');
-
-        try {
-          if (onSaveWorkspace) {
-            await onSaveWorkspace(updatedData);
-          }
-        } catch (err) {
-          console.error("Failed to save workspace:", err);
-          if (errorBox) {
-            errorBox.textContent = err.serverMessage || err.message || "Failed to update workspace";
-            errorBox.classList.remove('hidden');
-          }
-        } finally {
-          if (saveBtn) saveBtn.disabled = false;
-          if (spinner) spinner.classList.add('hidden');
-        }
-      });
-    }
-  }
-
   showDeleteChannelModal({ workspace, channel, onConfirm }) {
     if (!this.modalContainer) {
       this.modalContainer = document.getElementById('modal-container');
@@ -4092,9 +3664,10 @@ export class DashboardView {
       const variantsCount = Array.isArray(p.productVariants) ? p.productVariants.length : 0;
       const attributesChips = this.renderProductAttributesChips(p.id, p.attributes);
 
+      const validProductUrl = safeUrl(p.imageUrl);
       let imageHtml;
-      if (p.imageUrl) {
-        imageHtml = `<img src="${this._escape(p.imageUrl)}" alt="${this._escape(p.name)}" class="w-full h-full object-cover" onerror="this.onerror=null;this.parentElement.innerHTML='<i class=\\'fa-solid fa-box text-zinc-600 text-sm\\'></i>';" />`;
+      if (validProductUrl) {
+        imageHtml = `<img src="${validProductUrl}" alt="${this._escape(p.name)}" class="w-full h-full object-cover" data-fallback-icon="box" />`;
       } else {
         imageHtml = `<i class="fa-solid fa-box text-zinc-600 text-sm"></i>`;
       }
@@ -4220,15 +3793,16 @@ export class DashboardView {
       const variantsCount = Array.isArray(p.productVariants) ? p.productVariants.length : 0;
       const attributesChips = this.renderProductAttributesChips(p.id, p.attributes);
 
+      const validProductUrl = safeUrl(p.imageUrl);
       let imageHtml;
-      if (p.imageUrl) {
+      if (validProductUrl) {
         imageHtml = `
           <img 
-            src="${this._escape(p.imageUrl)}" 
+            src="${validProductUrl}" 
             alt="${this._escape(p.name)}" 
             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" 
             loading="lazy"
-            onerror="this.onerror=null;this.parentElement.innerHTML='<div class=\\'w-full h-full flex flex-col items-center justify-center text-zinc-600 gap-1 bg-zinc-900/80\\'><i class=\\'fa-solid fa-box text-3xl text-zinc-700\\'></i><span class=\\'text-[10px] text-zinc-500\\'>No image</span></div>';"
+            data-fallback-icon="box"
           />
         `;
       } else {
@@ -4354,14 +3928,17 @@ export class DashboardView {
     const variants = Array.isArray(product.productVariants) ? product.productVariants : [];
 
     let imageHtml;
-    if (product.imageUrl) {
+    const validProductUrl = safeUrl(product.imageUrl);
+    if (validProductUrl) {
       imageHtml = `
-        <img 
-          src="${this._escape(product.imageUrl)}" 
-          alt="${this._escape(product.name)}" 
-          class="w-full h-56 sm:h-64 object-cover rounded-2xl bg-zinc-900 border border-zinc-800" 
-          onerror="this.onerror=null;this.parentElement.innerHTML='<div class=\\'w-full h-56 sm:h-64 rounded-2xl bg-zinc-900 border border-zinc-800 flex flex-col items-center justify-center text-zinc-600 gap-2\\'><i class=\\'fa-solid fa-box text-4xl\\'></i><span class=\\'text-xs\\'>No image</span></div>';"
-        />
+        <div class="w-full h-56 sm:h-64 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center overflow-hidden">
+          <img 
+            src="${validProductUrl}" 
+            alt="${this._escape(product.name)}" 
+            class="w-full h-full object-cover" 
+            data-fallback-icon="box"
+          />
+        </div>
       `;
     } else {
       imageHtml = `
@@ -4377,11 +3954,12 @@ export class DashboardView {
       if (v.attributes && typeof v.attributes === 'object') {
         attrDisplay = Object.entries(v.attributes).map(([k, val]) => `<span class="text-white font-medium">${this._escape(k)}:</span> ${this._escape(val)}`).join(' · ');
       }
+      const validVariantUrl = safeUrl(v.imageUrl);
       return `
         <tr class="hover:bg-zinc-800/40 transition">
           <td class="py-3 px-3 text-xs font-mono font-bold text-white">
             <div class="flex items-center gap-2">
-              ${v.imageUrl ? `<img src="${this._escape(v.imageUrl)}" class="w-6 h-6 rounded-lg object-cover border border-zinc-700/80 shrink-0" onerror="this.remove()" />` : ''}
+              ${validVariantUrl ? `<img src="${validVariantUrl}" class="w-6 h-6 rounded-lg object-cover border border-zinc-700/80 shrink-0" data-fallback-remove />` : ''}
               <span>${this._escape(v.sku || 'N/A')}</span>
             </div>
           </td>
@@ -5096,8 +4674,9 @@ export class DashboardView {
       imageInput.oninput = () => {
         const val = imageInput.value.trim();
         state.imageUrl = val;
-        if (val) {
-          imagePreview.innerHTML = `<img src="${this._escape(val)}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<i class=\\'fa-solid fa-image text-sm\\'></i>';" />`;
+        const validUrl = safeUrl(val);
+        if (validUrl) {
+          imagePreview.innerHTML = `<img src="${validUrl}" class="w-full h-full object-cover" data-fallback-icon="image" />`;
         } else {
           imagePreview.innerHTML = `<i class="fa-solid fa-image text-sm"></i>`;
         }
@@ -5288,6 +4867,7 @@ export class DashboardView {
         const price = custom.price !== undefined ? custom.price : (state.price !== '' ? state.price : '');
         const stock = custom.stock !== undefined ? custom.stock : 0;
         const variantImg = custom.imageUrl || '';
+        const validVariantImg = safeUrl(variantImg);
 
         return `
           <tr class="transition group/row ${isExcluded ? 'opacity-40 bg-zinc-900/50' : 'hover:bg-zinc-800/30'}" data-combo-key="${this._escape(key)}">
@@ -5302,7 +4882,7 @@ export class DashboardView {
             <td class="py-2.5 px-3">
               <div class="flex items-center gap-2">
                 <div class="matrix-variant-img-preview w-8 h-8 rounded-lg overflow-hidden bg-zinc-900 border border-zinc-700/80 flex items-center justify-center shrink-0 text-zinc-500">
-                  ${variantImg ? `<img src="${this._escape(variantImg)}" class="w-full h-full object-cover" onerror="this.onerror=null;this.parentElement.innerHTML='<i class=\\'fa-solid fa-image text-xs text-zinc-600\\'></i>';" />` : `<i class="fa-solid fa-image text-xs text-zinc-600"></i>`}
+                  ${validVariantImg ? `<img src="${validVariantImg}" class="w-full h-full object-cover" data-fallback-icon="image" />` : `<i class="fa-solid fa-image text-xs text-zinc-600"></i>`}
                 </div>
                 <input 
                   type="url" 
@@ -5415,8 +4995,9 @@ export class DashboardView {
           imgInp.oninput = () => {
             saveCustomData();
             const val = imgInp.value.trim() || state.imageUrl;
-            if (val) {
-              imgPreview.innerHTML = `<img src="${this._escape(val)}" class="w-full h-full object-cover" onerror="this.onerror=null;this.parentElement.innerHTML='<i class=\\'fa-solid fa-image text-xs text-zinc-600\\'></i>';" />`;
+            const validUrl = safeUrl(val);
+            if (validUrl) {
+              imgPreview.innerHTML = `<img src="${validUrl}" class="w-full h-full object-cover" data-fallback-icon="image" />`;
             } else {
               imgPreview.innerHTML = `<i class="fa-solid fa-image text-xs text-zinc-600"></i>`;
             }

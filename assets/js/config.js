@@ -1,6 +1,7 @@
 export const CONFIG = {
   CLERK_PUBLISHABLE_KEY: (typeof window !== 'undefined' && window.clerkPublishableKey) || "pk_test_cmVsZXZhbnQtcGFuZ29saW4tMzg2LmNsZXJrLmFjY291bnRzLmRldiQ",
-  API_BASE_URL: 'https://jedidiah-dressy-chuck.ngrok-free.dev'
+  //API_BASE_URL: 'https://jedidiah-dressy-chuck.ngrok-free.dev'
+  API_BASE_URL: 'http://localhost:9000'
 };
 
 /**

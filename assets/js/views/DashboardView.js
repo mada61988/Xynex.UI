@@ -1262,6 +1262,502 @@ export class DashboardView {
     }
   }
 
+  setSalesOverviewLoading() {
+    const chartContainer = document.getElementById('sales-overview-chart-container');
+    const grossEl = document.getElementById('sales-overview-gross-revenue');
+    const channelsEl = document.getElementById('sales-overview-channels-status');
+
+    if (chartContainer) {
+      chartContainer.innerHTML = `
+        <div class="h-full w-full flex flex-col items-center justify-center text-xs text-syncora-slate gap-3 animate-pulse">
+          <svg class="animate-spin h-6 w-6 text-syncora-orange" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <span class="font-medium">Loading sales overview...</span>
+        </div>
+      `;
+    }
+
+    if (grossEl) {
+      grossEl.textContent = 'Gross Revenue: —';
+    }
+
+    if (channelsEl) {
+      channelsEl.innerHTML = `
+        <span class="w-2 h-2 rounded-full bg-syncora-slate animate-pulse"></span>
+        <span>Loading channels...</span>
+      `;
+    }
+  }
+
+  renderSalesOverviewError(errorMessage, onRetry = null) {
+    const chartContainer = document.getElementById('sales-overview-chart-container');
+    const grossEl = document.getElementById('sales-overview-gross-revenue');
+    const channelsEl = document.getElementById('sales-overview-channels-status');
+
+    if (chartContainer) {
+      chartContainer.innerHTML = `
+        <div class="h-full w-full flex flex-col items-center justify-center text-center p-6 gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400">
+            <i class="fa-solid fa-triangle-exclamation text-base"></i>
+          </div>
+          <div>
+            <p class="text-sm font-semibold text-rose-400">Couldn't load sales</p>
+            <p class="text-xs text-syncora-slate mt-1 max-w-xs truncate">${this._escape(errorMessage || 'Server did not respond')}</p>
+          </div>
+          <button type="button" id="btn-retry-sales-overview" class="mt-1 inline-flex items-center gap-2 px-4 py-1.5 rounded-xl bg-[#222630] hover:bg-[#2A2E3B] border border-rose-500/30 text-xs font-semibold text-white transition shadow-sm cursor-pointer active:scale-95">
+            <i class="fa-solid fa-rotate-right text-xs"></i>
+            <span>Retry</span>
+          </button>
+        </div>
+      `;
+
+      if (onRetry) {
+        const retryBtn = document.getElementById('btn-retry-sales-overview');
+        if (retryBtn) {
+          retryBtn.addEventListener('click', onRetry);
+        }
+      }
+    }
+
+    if (grossEl) {
+      grossEl.textContent = 'Gross Revenue: —';
+    }
+
+    if (channelsEl) {
+      channelsEl.innerHTML = `
+        <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+        <span class="text-rose-400">Sales unavailable</span>
+      `;
+    }
+  }
+
+  renderSalesOverview(data, options = {}) {
+    const {
+      selectedRange = '30d',
+      selectedCurrency = null,
+      channelsData = { totalChannels: 0, activeChannels: 0 },
+      onRangeChange = null,
+      onCurrencyChange = null
+    } = options;
+
+    const seriesList = Array.isArray(data?.series) ? data.series : [];
+
+    // Determine active series
+    let activeSeries = null;
+    if (seriesList.length > 0) {
+      if (selectedCurrency) {
+        activeSeries = seriesList.find(s => s.currency === selectedCurrency) || seriesList[0];
+      } else {
+        activeSeries = seriesList[0];
+      }
+    }
+
+    // Determine buckets: activeSeries.buckets, or top-level data.buckets with 0 revenue
+    let buckets = [];
+    if (activeSeries && Array.isArray(activeSeries.buckets) && activeSeries.buckets.length > 0) {
+      buckets = activeSeries.buckets;
+    } else if (Array.isArray(data?.buckets) && data.buckets.length > 0) {
+      buckets = data.buckets.map(b => ({
+        start: b.start,
+        label: b.label,
+        revenue: 0,
+        orders: 0
+      }));
+    }
+
+    const currentRange = options.selectedRange || data?.range || '30d';
+    const activeCurrency = activeSeries ? activeSeries.currency : null;
+    const hasRevenue = seriesList.length > 0 && buckets.some(b => Number(b.revenue) > 0);
+
+    // 1. Range Dropdown setup
+    this._setupSalesRangeDropdown(currentRange, onRangeChange);
+
+    // 2. Currency Pills setup
+    this._setupSalesCurrencyPills(seriesList, activeCurrency, onCurrencyChange);
+
+    // 3. Render Chart SVG and labels
+    this._renderSalesChart(buckets, activeCurrency, hasRevenue);
+
+    // 4. Render Footer & Totals
+    this._renderSalesFooter(activeSeries, channelsData);
+  }
+
+  _setupSalesRangeDropdown(currentRange, onRangeChange) {
+    const rangeLabels = {
+      '7d': 'Last 7 Days',
+      '30d': 'Last 30 Days',
+      '90d': 'Last 90 Days',
+      '12m': 'Last 12 Months'
+    };
+
+    const labelEl = document.getElementById('selected-sales-range-label');
+    if (labelEl) {
+      labelEl.textContent = rangeLabels[currentRange] || 'Last 30 Days';
+    }
+
+    const btn = document.getElementById('sales-range-dropdown-btn');
+    const menu = document.getElementById('sales-range-dropdown-menu');
+
+    if (btn && menu) {
+      const newBtn = btn.cloneNode(true);
+      btn.parentNode.replaceChild(newBtn, btn);
+
+      newBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        menu.classList.toggle('hidden');
+      });
+
+      const items = menu.querySelectorAll('.sales-range-item');
+      items.forEach(item => {
+        const itemRange = item.getAttribute('data-range');
+        if (itemRange === currentRange) {
+          item.className = 'sales-range-item w-full text-left px-3 py-1.5 text-xs font-semibold text-syncora-orange bg-[#222630] rounded-xl transition cursor-pointer';
+        } else {
+          item.className = 'sales-range-item w-full text-left px-3 py-1.5 text-xs font-medium text-zinc-300 hover:text-white hover:bg-[#222630] rounded-xl transition cursor-pointer';
+        }
+
+        const newItem = item.cloneNode(true);
+        item.parentNode.replaceChild(newItem, item);
+
+        newItem.addEventListener('click', (e) => {
+          e.stopPropagation();
+          menu.classList.add('hidden');
+          const range = newItem.getAttribute('data-range');
+          if (typeof onRangeChange === 'function' && range !== currentRange) {
+            onRangeChange(range);
+          }
+        });
+      });
+
+      const closeDropdownHandler = (e) => {
+        if (!menu.contains(e.target) && !newBtn.contains(e.target)) {
+          menu.classList.add('hidden');
+        }
+      };
+      if (this._salesRangeCloseHandler) {
+        document.removeEventListener('click', this._salesRangeCloseHandler);
+      }
+      this._salesRangeCloseHandler = closeDropdownHandler;
+      document.addEventListener('click', this._salesRangeCloseHandler);
+    }
+  }
+
+  _setupSalesCurrencyPills(seriesList, activeCurrency, onCurrencyChange) {
+    const container = document.getElementById('sales-currency-pills-container');
+    if (!container) return;
+
+    if (!seriesList || seriesList.length <= 1) {
+      container.innerHTML = '';
+      container.classList.add('hidden');
+      return;
+    }
+
+    container.classList.remove('hidden');
+    container.innerHTML = `
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <span class="text-[11px] text-syncora-slate mr-1">Currencies:</span>
+        ${seriesList.map(s => {
+          const isSelected = (s.currency === activeCurrency) || (!s.currency && !activeCurrency);
+          const label = s.currency ? s.currency : 'No currency set';
+          const activeClass = isSelected
+            ? 'bg-syncora-orange/10 border-syncora-orange/40 text-syncora-orange font-semibold shadow-orange-glow-sm'
+            : 'bg-[#222630] border-[#2A2E3B] text-syncora-slate hover:text-white hover:border-zinc-700';
+
+          return `
+            <button
+              type="button"
+              class="sales-currency-pill px-2.5 py-1 rounded-lg border text-xs transition cursor-pointer ${activeClass}"
+              data-currency="${s.currency !== null && s.currency !== undefined ? this._escape(s.currency) : ''}"
+            >
+              <span>${this._escape(label)}</span>
+            </button>
+          `;
+        }).join('')}
+        <span class="text-[10px] text-syncora-slate/70 italic ml-1 hidden sm:inline">Amounts in different currencies are shown separately</span>
+      </div>
+    `;
+
+    const pillBtns = container.querySelectorAll('.sales-currency-pill');
+    pillBtns.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const curr = btn.getAttribute('data-currency') || null;
+        if (typeof onCurrencyChange === 'function') {
+          onCurrencyChange(curr);
+        }
+      });
+    });
+  }
+
+  _renderSalesChart(buckets, currency, hasRevenue) {
+    const chartContainer = document.getElementById('sales-overview-chart-container');
+    if (!chartContainer) return;
+
+    if (!buckets || buckets.length === 0) {
+      chartContainer.innerHTML = `
+        <div class="h-full w-full flex items-center justify-center text-xs text-syncora-slate">
+          <span>No time buckets available</span>
+        </div>
+      `;
+      return;
+    }
+
+    const maxRevenue = Math.max(...buckets.map(b => Number(b.revenue) || 0), 0);
+    const niceMax = this._calculateNiceMax(maxRevenue);
+
+    const label3 = hasRevenue ? this._formatSalesCompact(niceMax) : '—';
+    const label2 = hasRevenue ? this._formatSalesCompact(niceMax * (2 / 3)) : '—';
+    const label1 = hasRevenue ? this._formatSalesCompact(niceMax * (1 / 3)) : '—';
+
+    const xMin = 60;
+    const xMax = 720;
+    const points = buckets.map((b, i) => {
+      const x = buckets.length > 1
+        ? xMin + (i / (buckets.length - 1)) * (xMax - xMin)
+        : (xMin + xMax) / 2;
+      const rev = Number(b.revenue) || 0;
+      const y = hasRevenue && maxRevenue > 0
+        ? 170 - (rev / niceMax) * 150
+        : 170;
+      return { x, y, revenue: rev, orders: b.orders || 0, label: b.label };
+    });
+
+    // Build SVG path
+    let pathD = `M ${points[0].x.toFixed(1)},${points[0].y.toFixed(1)}`;
+    for (let i = 0; i < points.length - 1; i++) {
+      const p0 = points[i];
+      const p1 = points[i + 1];
+      const cpX = ((p0.x + p1.x) / 2).toFixed(1);
+      pathD += ` C ${cpX},${p0.y.toFixed(1)} ${cpX},${p1.y.toFixed(1)} ${p1.x.toFixed(1)},${p1.y.toFixed(1)}`;
+    }
+    const areaD = `${pathD} L ${points[points.length - 1].x.toFixed(1)},170 L ${points[0].x.toFixed(1)},170 Z`;
+
+    // Find peak point
+    let peakIndex = 0;
+    let maxBucketRevenue = 0;
+    points.forEach((p, idx) => {
+      if (p.revenue > maxBucketRevenue) {
+        maxBucketRevenue = p.revenue;
+        peakIndex = idx;
+      }
+    });
+
+    const peakPoint = points[peakIndex];
+    const peakFormatted = this._formatSalesCurrency(maxBucketRevenue, currency);
+    const peakPercentX = Math.max(12, Math.min(82, (peakPoint.x / 760) * 100));
+    const peakPercentY = Math.max(6, Math.min(65, (peakPoint.y / 220) * 100 - 14));
+
+    // Data point circles
+    let circlesHtml = '';
+    if (hasRevenue && maxBucketRevenue > 0) {
+      const step = points.length <= 14 ? 1 : Math.ceil(points.length / 7);
+      points.forEach((p, i) => {
+        if (i === peakIndex) {
+          circlesHtml += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="#FFFFFF" stroke="#FF6B1A" stroke-width="3" />`;
+        } else if (i % step === 0 || i === points.length - 1) {
+          circlesHtml += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="#FF6B1A" />`;
+        }
+      });
+    }
+
+    // X-axis labels thinned to avoid overlap
+    const labelCount = Math.min(points.length, points.length <= 7 ? points.length : 5);
+    const thinnedIndices = [];
+    if (points.length <= 5) {
+      for (let i = 0; i < points.length; i++) thinnedIndices.push(i);
+    } else {
+      for (let i = 0; i < labelCount; i++) {
+        const idx = Math.round((i / (labelCount - 1)) * (points.length - 1));
+        if (!thinnedIndices.includes(idx)) thinnedIndices.push(idx);
+      }
+    }
+    const xLabelsHtml = thinnedIndices.map(idx => `<span>${this._escape(points[idx].label)}</span>`).join('');
+
+    chartContainer.innerHTML = `
+      ${hasRevenue && maxBucketRevenue > 0 ? `
+        <!-- Floating Tooltip Badge over Peak -->
+        <div class="absolute z-10 flex items-center gap-2 px-3 py-1 rounded-xl bg-[#1A1D24] border border-syncora-orange/40 shadow-elevation-2 shadow-orange-500/20 text-xs font-bold text-white transition-all pointer-events-none" style="left: ${peakPercentX.toFixed(1)}%; top: ${peakPercentY.toFixed(1)}%; transform: translateX(-50%);">
+          <span class="w-2 h-2 rounded-full bg-syncora-orange shadow-[0_0_8px_#FF6B1A]"></span>
+          <span class="font-heading tabular-nums">${this._escape(peakFormatted)}</span>
+        </div>
+      ` : `
+        <!-- Empty Overlay State -->
+        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10">
+          <div class="px-4 py-2 rounded-2xl bg-[#1A1D24]/90 border border-[#222630] backdrop-blur-sm text-center shadow-lg">
+            <p class="text-xs sm:text-sm font-medium text-syncora-slate">No sales in this period yet</p>
+          </div>
+        </div>
+      `}
+
+      <!-- Responsive SVG Line Chart -->
+      <svg class="w-full h-full" viewBox="0 0 760 220" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="sales-area-gradient" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FF6B1A" stop-opacity="0.32" />
+            <stop offset="60%" stop-color="#FF6B1A" stop-opacity="0.08" />
+            <stop offset="100%" stop-color="#FF6B1A" stop-opacity="0.0" />
+          </linearGradient>
+
+          <filter id="orange-stroke-glow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#FF6B1A" flood-opacity="0.45" />
+          </filter>
+        </defs>
+
+        <!-- Gridlines & Y-Axis Labels -->
+        <g class="text-[11px] font-medium fill-[#737D8D]" text-anchor="start">
+          <text x="0" y="24">${this._escape(label3)}</text>
+          <line x1="45" y1="20" x2="760" y2="20" stroke="#222630" stroke-width="1" stroke-dasharray="3 3" />
+
+          <text x="0" y="74">${this._escape(label2)}</text>
+          <line x1="45" y1="70" x2="760" y2="70" stroke="#222630" stroke-width="1" stroke-dasharray="3 3" />
+
+          <text x="0" y="124">${this._escape(label1)}</text>
+          <line x1="45" y1="120" x2="760" y2="120" stroke="#222630" stroke-width="1" stroke-dasharray="3 3" />
+
+          <text x="0" y="174">0</text>
+          <line x1="45" y1="170" x2="760" y2="170" stroke="#222630" stroke-width="1" />
+        </g>
+
+        ${hasRevenue ? `
+          <!-- Glowing Area Fill -->
+          <path d="${areaD}" fill="url(#sales-area-gradient)" />
+
+          <!-- Vibrant Orange Line Curve -->
+          <path d="${pathD}" fill="none" stroke="#FF6B1A" stroke-width="3.5" stroke-linecap="round" filter="url(#orange-stroke-glow)" />
+
+          <!-- Data point circles -->
+          ${circlesHtml}
+        ` : `
+          <!-- Flat Zero Line -->
+          <path d="${pathD}" fill="none" stroke="#FF6B1A" stroke-width="2" stroke-dasharray="4 4" stroke-opacity="0.4" stroke-linecap="round" />
+        `}
+      </svg>
+
+      <!-- X-Axis Labels -->
+      <div class="flex justify-between items-center text-[11px] font-medium text-syncora-slate pl-11 pr-4 pt-2 border-t border-[#222630]/60">
+        ${xLabelsHtml}
+      </div>
+    `;
+  }
+
+  _renderSalesFooter(activeSeries, channelsData) {
+    const channelsEl = document.getElementById('sales-overview-channels-status');
+    const grossEl = document.getElementById('sales-overview-gross-revenue');
+
+    // 1. Channel status
+    if (channelsEl) {
+      const total = Number(channelsData?.totalChannels) || 0;
+      const active = Number(channelsData?.activeChannels) || 0;
+
+      if (total > 0 && active > 0) {
+        channelsEl.innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+          <span class="tabular-nums">${active} of ${total} channels active</span>
+        `;
+      } else {
+        channelsEl.innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+          <span class="text-amber-400 font-medium">No channel connected</span>
+        `;
+      }
+    }
+
+    // 2. Gross revenue & totals
+    if (grossEl) {
+      if (!activeSeries || !activeSeries.totals) {
+        grossEl.innerHTML = `<span class="font-heading font-semibold text-white">Gross Revenue: 0</span>`;
+        return;
+      }
+
+      const { totals, previous, currency } = activeSeries;
+      const formattedRevenue = this._formatSalesCurrency(totals.revenue, currency);
+      const ordersCount = Number(totals.orders) || 0;
+      const formattedAov = this._formatSalesCurrency(totals.averageOrderValue, currency);
+
+      let changeMarkup = '';
+      if (previous && previous.changePct !== null && previous.changePct !== undefined) {
+        const pct = Number(previous.changePct);
+        if (pct > 0) {
+          changeMarkup = `<span class="inline-flex items-center gap-0.5 text-emerald-400 font-semibold tabular-nums"><i class="fa-solid fa-arrow-up text-[9px]"></i> +${pct.toFixed(1)}%</span>`;
+        } else if (pct < 0) {
+          changeMarkup = `<span class="inline-flex items-center gap-0.5 text-rose-400 font-semibold tabular-nums"><i class="fa-solid fa-arrow-down text-[9px]"></i> ${pct.toFixed(1)}%</span>`;
+        } else {
+          changeMarkup = `<span class="text-syncora-slate font-medium tabular-nums">0.0%</span>`;
+        }
+      } else {
+        changeMarkup = `<span class="text-syncora-slate tabular-nums">—</span>`;
+      }
+
+      grossEl.innerHTML = `
+        <div class="flex items-center gap-2.5 sm:gap-3.5 flex-wrap">
+          <span class="font-heading font-bold text-white tabular-nums">Gross Revenue: ${this._escape(formattedRevenue)}</span>
+          <span class="text-[#2A2E3B] hidden sm:inline">|</span>
+          <span class="text-syncora-slate tabular-nums">${ordersCount.toLocaleString()} orders</span>
+          <span class="text-[#2A2E3B] hidden sm:inline">|</span>
+          <span class="text-syncora-slate tabular-nums">Avg: ${this._escape(formattedAov)}</span>
+          <span class="text-[#2A2E3B] hidden sm:inline">|</span>
+          <span class="flex items-center gap-1">${changeMarkup} <span class="text-[10px] text-syncora-slate">vs prev</span></span>
+        </div>
+      `;
+    }
+  }
+
+  _formatSalesCurrency(amount, currency) {
+    const num = Number(amount) || 0;
+    if (!currency) {
+      return `${num.toLocaleString()} (No currency set)`;
+    }
+    try {
+      return new Intl.NumberFormat(undefined, {
+        style: 'currency',
+        currency: currency,
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2
+      }).format(num);
+    } catch (_) {
+      return `${num.toLocaleString()} ${currency}`;
+    }
+  }
+
+  _formatSalesCompact(amount) {
+    const num = Number(amount) || 0;
+    if (num >= 1000000) {
+      return (num / 1000000).toFixed(num % 1000000 === 0 ? 0 : 1) + 'M';
+    }
+    if (num >= 1000) {
+      return (num / 1000).toFixed(num % 1000 === 0 ? 0 : 1) + 'K';
+    }
+    return num.toLocaleString();
+  }
+
+  _calculateNiceMax(maxRevenue) {
+    if (!maxRevenue || maxRevenue <= 0) {
+      return 300;
+    }
+
+    const target = maxRevenue * 1.15;
+    const rawStep = target / 3;
+    const power = Math.pow(10, Math.floor(Math.log10(rawStep)));
+    const norm = rawStep / power;
+
+    let niceStep;
+    if (norm <= 1) niceStep = 1 * power;
+    else if (norm <= 2) niceStep = 2 * power;
+    else if (norm <= 2.5) niceStep = 2.5 * power;
+    else if (norm <= 5) niceStep = 5 * power;
+    else niceStep = 10 * power;
+
+    let niceMax = niceStep * 3;
+    while (niceMax < maxRevenue) {
+      niceStep *= 1.5;
+      niceMax = niceStep * 3;
+    }
+
+    return niceMax;
+  }
+
   setOrdersLoading() {
     const statusBadge = document.getElementById('orders-status-badge');
     const feed = document.getElementById('orders-feed-container');

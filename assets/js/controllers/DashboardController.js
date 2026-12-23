@@ -16,6 +16,11 @@ export class DashboardController {
     this.lastMessagesSyncedTime = null;
     this.currentSelectedWorkspaceId = 'all';
     this.cachedOverallData = null;
+    this.cachedWorkspaceChannelData = null;
+    this.selectedSalesRange = '30d';
+    this.selectedSalesCurrency = null;
+    this.cachedSalesOverviewData = null;
+    this.salesOverviewRequestSeq = 0;
     this.selectedProductsWorkspaceId = null;
     this.chatsController = new ChatsController(this.authModel, this.model);
     this.channelsController = new ChannelsController(this.authModel, this.model, this.view);
@@ -138,7 +143,8 @@ export class DashboardController {
         this.loadProfilesMetric(),
         this.loadDmToCheckout(),
         this.loadTotalSales(),
-        this.loadPlacedOrders()
+        this.loadPlacedOrders(),
+        this.loadSalesOverview({ showLoading: true })
       ]);
       this.hasLoadedOverview = true;
     } finally {
@@ -170,7 +176,8 @@ export class DashboardController {
               this.loadProfilesMetric(),
               this.loadDmToCheckout(),
               this.loadTotalSales(),
-              this.loadPlacedOrders()
+              this.loadPlacedOrders(),
+              this.loadSalesOverview({ showLoading: true })
             ]);
           } finally {
             this.view.hidePageLoading();
@@ -256,6 +263,49 @@ export class DashboardController {
       }
     });
 
+    // Task 3b: Overview Sales Overview Chart (Priority 2: 15 seconds)
+    pollingService.register('sales_overview', {
+      section: 'overview',
+      interval: 15000,
+      fetchFn: async () => {
+        const workspaceId = this.currentSelectedWorkspaceId || 'all';
+        const range = this.selectedSalesRange || '30d';
+        const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Africa/Cairo';
+        return await this.model.fetchSalesOverview({
+          workspaceId,
+          range,
+          timezone,
+          forceRefresh: true
+        });
+      },
+      compareFn: (a, b) => {
+        try {
+          return JSON.stringify(a) === JSON.stringify(b);
+        } catch (_) {
+          return a === b;
+        }
+      },
+      onUpdate: (data, hasChanged) => {
+        if (!data) return;
+        const currentWs = this.currentSelectedWorkspaceId || 'all';
+        const currentRange = this.selectedSalesRange || '30d';
+        if (String(data.workspaceId) !== String(currentWs) || data.range !== currentRange) {
+          return;
+        }
+        if (hasChanged) {
+          this.cachedSalesOverviewData = data;
+          this.view.renderSalesOverview(data, {
+            selectedRange: this.selectedSalesRange,
+            selectedCurrency: this.selectedSalesCurrency,
+            channelsData: this.getChannelsSummaryForSelection(),
+            onRangeChange: (newRange) => this.handleSalesRangeChange(newRange),
+            onCurrencyChange: (newCurrency) => this.handleSalesCurrencyChange(newCurrency),
+            onRetry: () => this.loadSalesOverview({ showLoading: true })
+          });
+        }
+      }
+    });
+
     // Task 4: Overview Channels Status (Priority 3: 25 seconds)
     pollingService.register('overview_channels', {
       section: 'overview',
@@ -271,6 +321,7 @@ export class DashboardController {
       onUpdate: (channelData, hasChanged) => {
         if (channelData) {
           if (this.currentSelectedWorkspaceId && this.currentSelectedWorkspaceId !== 'all') {
+            this.cachedWorkspaceChannelData = channelData;
             this.view.renderChannelsMetric(channelData, hasChanged);
           } else {
             this.cachedOverallData = channelData;
@@ -279,6 +330,16 @@ export class DashboardController {
               activeChannels: channelData.activeChannels,
               percentageOperational: channelData.percentageOperational
             }, hasChanged);
+          }
+          if (this.cachedSalesOverviewData) {
+            this.view.renderSalesOverview(this.cachedSalesOverviewData, {
+              selectedRange: this.selectedSalesRange,
+              selectedCurrency: this.selectedSalesCurrency,
+              channelsData: this.getChannelsSummaryForSelection(),
+              onRangeChange: (newRange) => this.handleSalesRangeChange(newRange),
+              onCurrencyChange: (newCurrency) => this.handleSalesCurrencyChange(newCurrency),
+              onRetry: () => this.loadSalesOverview({ showLoading: true })
+            });
           }
         }
       }
@@ -434,7 +495,8 @@ export class DashboardController {
           this.loadMessagesCount(),
           this.loadDmToCheckout('all'),
           this.loadTotalSales('all'),
-          this.loadPlacedOrders('all')
+          this.loadPlacedOrders('all'),
+          this.loadSalesOverview({ showLoading: true })
         ]);
         return;
       }
@@ -446,6 +508,7 @@ export class DashboardController {
           this.view.setChannelsLoading();
           try {
             const channelData = await this.model.fetchWorkspaceChannels(selectedId);
+            this.cachedWorkspaceChannelData = channelData;
             this.view.renderChannelsMetric(channelData);
           } catch (err) {
             console.error(`DashboardController: Error fetching channels for workspace ${selectedId}:`, err);
@@ -464,6 +527,9 @@ export class DashboardController {
         })(),
         (async () => {
           await this.loadPlacedOrders(selectedId);
+        })(),
+        (async () => {
+          await this.loadSalesOverview({ showLoading: true });
         })()
       ]);
     } finally {
@@ -506,6 +572,91 @@ export class DashboardController {
       const serverMessage = err.serverMessage || err.message || "Server did not respond";
       this.view.renderTotalSalesError(serverMessage);
     }
+  }
+
+  async loadSalesOverview(options = { showLoading: true }) {
+    const workspaceId = this.currentSelectedWorkspaceId || 'all';
+    const range = this.selectedSalesRange || '30d';
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Africa/Cairo';
+    const seq = ++this.salesOverviewRequestSeq;
+
+    if (options.showLoading) {
+      this.view.setSalesOverviewLoading();
+    }
+
+    try {
+      const data = await this.model.fetchSalesOverview({
+        workspaceId,
+        range,
+        timezone,
+        forceRefresh: !options.showLoading
+      });
+
+      if (
+        seq !== this.salesOverviewRequestSeq ||
+        String(workspaceId) !== String(this.currentSelectedWorkspaceId || 'all') ||
+        range !== (this.selectedSalesRange || '30d')
+      ) {
+        return;
+      }
+
+      this.cachedSalesOverviewData = data;
+      pollingService.seedTaskData('sales_overview', data);
+
+      this.view.renderSalesOverview(data, {
+        selectedRange: this.selectedSalesRange,
+        selectedCurrency: this.selectedSalesCurrency,
+        channelsData: this.getChannelsSummaryForSelection(),
+        onRangeChange: (newRange) => this.handleSalesRangeChange(newRange),
+        onCurrencyChange: (newCurrency) => this.handleSalesCurrencyChange(newCurrency),
+        onRetry: () => this.loadSalesOverview({ showLoading: true })
+      });
+    } catch (err) {
+      if (
+        seq !== this.salesOverviewRequestSeq ||
+        String(workspaceId) !== String(this.currentSelectedWorkspaceId || 'all') ||
+        range !== (this.selectedSalesRange || '30d')
+      ) {
+        return;
+      }
+
+      console.error("DashboardController: Error loading sales overview:", err);
+      const serverMessage = err.serverMessage || err.message || "Failed to load sales overview";
+      this.view.renderSalesOverviewError(serverMessage, () => this.loadSalesOverview({ showLoading: true }));
+    }
+  }
+
+  async handleSalesRangeChange(newRange) {
+    if (!newRange || newRange === this.selectedSalesRange) return;
+    this.selectedSalesRange = newRange;
+    await this.loadSalesOverview({ showLoading: true });
+  }
+
+  handleSalesCurrencyChange(newCurrency) {
+    this.selectedSalesCurrency = newCurrency;
+    if (this.cachedSalesOverviewData) {
+      this.view.renderSalesOverview(this.cachedSalesOverviewData, {
+        selectedRange: this.selectedSalesRange,
+        selectedCurrency: this.selectedSalesCurrency,
+        channelsData: this.getChannelsSummaryForSelection(),
+        onRangeChange: (newRange) => this.handleSalesRangeChange(newRange),
+        onCurrencyChange: (curr) => this.handleSalesCurrencyChange(curr),
+        onRetry: () => this.loadSalesOverview({ showLoading: true })
+      });
+    }
+  }
+
+  getChannelsSummaryForSelection() {
+    if (this.currentSelectedWorkspaceId === 'all') {
+      return {
+        totalChannels: this.cachedOverallData?.totalChannels || 0,
+        activeChannels: this.cachedOverallData?.activeChannels || 0
+      };
+    }
+    return {
+      totalChannels: this.cachedWorkspaceChannelData?.totalChannels || 0,
+      activeChannels: this.cachedWorkspaceChannelData?.activeChannels || 0
+    };
   }
 
   async loadDmToCheckout(workspaceId = null) {
@@ -670,12 +821,22 @@ export class DashboardController {
             this.loadProfilesMetric(),
             this.loadDmToCheckout(),
             this.loadTotalSales(),
-            this.loadPlacedOrders()
+            this.loadPlacedOrders(),
+            this.loadSalesOverview({ showLoading: true })
           ]);
           this.hasLoadedOverview = true;
         } finally {
           this.view.hidePageLoading();
         }
+      } else if (this.cachedSalesOverviewData) {
+        this.view.renderSalesOverview(this.cachedSalesOverviewData, {
+          selectedRange: this.selectedSalesRange,
+          selectedCurrency: this.selectedSalesCurrency,
+          channelsData: this.getChannelsSummaryForSelection(),
+          onRangeChange: (newRange) => this.handleSalesRangeChange(newRange),
+          onCurrencyChange: (newCurrency) => this.handleSalesCurrencyChange(newCurrency),
+          onRetry: () => this.loadSalesOverview({ showLoading: true })
+        });
       }
     }
   }

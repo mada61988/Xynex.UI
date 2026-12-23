@@ -335,104 +335,63 @@
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
         <!-- Left 2-Columns: Sales Overview Line Chart -->
-        <div class="card-3d bento-card lg:col-span-2 rounded-3xl p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+        <div id="card-sales-overview" class="card-3d bento-card lg:col-span-2 rounded-3xl p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
           <div>
             <!-- Header -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#222630] gap-3">
+            <div id="sales-overview-header" class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#222630] gap-3">
               <div>
                 <h2 class="text-lg font-heading font-bold text-white tracking-tight flex items-center gap-2">
                   <i class="fa-solid fa-chart-line text-syncora-orange text-sm"></i>
                   <span>Sales Overview</span>
                 </h2>
                 <p class="text-xs text-syncora-slate mt-0.5">Revenue momentum and customer transaction pacing across channels</p>
+                <!-- Currency Pills Container (dynamically injected when series > 1) -->
+                <div id="sales-currency-pills-container" class="flex items-center gap-1.5 mt-2 flex-wrap hidden"></div>
               </div>
 
               <!-- Timeframe Dropdown -->
-              <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#222630] border border-[#2A2E3B] text-xs font-semibold text-white shadow-sm cursor-pointer hover:bg-[#2A2E3B] transition">
-                <span>Last 30 Days</span>
-                <i class="fa-solid fa-chevron-down text-[10px] text-syncora-slate ml-1"></i>
+              <div class="relative" id="sales-range-dropdown-wrapper">
+                <button
+                  type="button"
+                  id="sales-range-dropdown-btn"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#222630] border border-[#2A2E3B] text-xs font-semibold text-white shadow-sm cursor-pointer hover:bg-[#2A2E3B] transition"
+                >
+                  <span id="selected-sales-range-label">Last 30 Days</span>
+                  <i class="fa-solid fa-chevron-down text-[10px] text-syncora-slate ml-1"></i>
+                </button>
+
+                <!-- Dropdown Popover -->
+                <div
+                  id="sales-range-dropdown-menu"
+                  class="hidden absolute right-0 mt-2 w-40 rounded-2xl bg-[#1A1D24] border border-white/10 shadow-elevation-3 p-1.5 z-50 backdrop-blur-xl space-y-1"
+                >
+                  <button type="button" data-range="7d" class="sales-range-item w-full text-left px-3 py-1.5 text-xs font-medium text-zinc-300 hover:text-white hover:bg-[#222630] rounded-xl transition cursor-pointer">Last 7 Days</button>
+                  <button type="button" data-range="30d" class="sales-range-item w-full text-left px-3 py-1.5 text-xs font-semibold text-syncora-orange bg-[#222630] rounded-xl transition cursor-pointer">Last 30 Days</button>
+                  <button type="button" data-range="90d" class="sales-range-item w-full text-left px-3 py-1.5 text-xs font-medium text-zinc-300 hover:text-white hover:bg-[#222630] rounded-xl transition cursor-pointer">Last 90 Days</button>
+                  <button type="button" data-range="12m" class="sales-range-item w-full text-left px-3 py-1.5 text-xs font-medium text-zinc-300 hover:text-white hover:bg-[#222630] rounded-xl transition cursor-pointer">Last 12 Months</button>
+                </div>
               </div>
             </div>
 
             <!-- Chart Canvas Container -->
-            <div class="relative w-full mt-6 h-64 sm:h-72">
-              <!-- Floating Tooltip Badge over Peak -->
-              <div class="absolute right-[8%] sm:right-[10%] top-[8%] z-10 flex items-center gap-2 px-3 py-1 rounded-xl bg-[#1A1D24] border border-syncora-orange/40 shadow-elevation-2 shadow-orange-500/20 text-xs font-bold text-white">
-                <span class="w-2 h-2 rounded-full bg-syncora-orange shadow-[0_0_8px_#FF6B1A]"></span>
-                <span class="font-heading">EGP 785K</span>
-              </div>
-
-              <!-- Responsive SVG Line Chart -->
-              <svg class="w-full h-full" viewBox="0 0 760 220" preserveAspectRatio="none">
-                <defs>
-                  <!-- Glowing orange fill gradient -->
-                  <linearGradient id="sales-area-gradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#FF6B1A" stop-opacity="0.32" />
-                    <stop offset="60%" stop-color="#FF6B1A" stop-opacity="0.08" />
-                    <stop offset="100%" stop-color="#FF6B1A" stop-opacity="0.0" />
-                  </linearGradient>
-
-                  <!-- Filter for glowing stroke -->
-                  <filter id="orange-stroke-glow" x="-20%" y="-20%" width="140%" height="140%">
-                    <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#FF6B1A" flood-opacity="0.45" />
-                  </filter>
-                </defs>
-
-                <!-- Gridlines & Y-Axis Labels -->
-                <g class="text-[11px] font-medium fill-[#737D8D]" text-anchor="start">
-                  <text x="0" y="24">750K</text>
-                  <line x1="45" y1="20" x2="760" y2="20" stroke="#222630" stroke-width="1" stroke-dasharray="3 3" />
-
-                  <text x="0" y="74">500K</text>
-                  <line x1="45" y1="70" x2="760" y2="70" stroke="#222630" stroke-width="1" stroke-dasharray="3 3" />
-
-                  <text x="0" y="124">250K</text>
-                  <line x1="45" y1="120" x2="760" y2="120" stroke="#222630" stroke-width="1" stroke-dasharray="3 3" />
-
-                  <text x="0" y="174">0</text>
-                  <line x1="45" y1="170" x2="760" y2="170" stroke="#222630" stroke-width="1" />
-                </g>
-
-                <!-- Glowing Area Fill -->
-                <path 
-                  d="M 60,148 C 140,140 180,118 240,112 C 300,106 340,126 410,120 C 480,114 520,58 590,48 C 640,40 670,25 720,22 L 720,170 L 60,170 Z" 
-                  fill="url(#sales-area-gradient)" 
-                />
-
-                <!-- Vibrant Orange Line Curve -->
-                <path 
-                  d="M 60,148 C 140,140 180,118 240,112 C 300,106 340,126 410,120 C 480,114 520,58 590,48 C 640,40 670,25 720,22" 
-                  fill="none" 
-                  stroke="#FF6B1A" 
-                  stroke-width="3.5" 
-                  stroke-linecap="round"
-                  filter="url(#orange-stroke-glow)" 
-                />
-
-                <!-- Data point circles -->
-                <circle cx="240" cy="112" r="3.5" fill="#FF6B1A" />
-                <circle cx="410" cy="120" r="3.5" fill="#FF6B1A" />
-                <circle cx="590" cy="48" r="4" fill="#FF6B1A" />
-                <circle cx="720" cy="22" r="5" fill="#FFFFFF" stroke="#FF6B1A" stroke-width="3" />
-              </svg>
-
-              <!-- X-Axis Labels -->
-              <div class="flex justify-between items-center text-[11px] font-medium text-syncora-slate pl-11 pr-4 pt-2 border-t border-[#222630]/60">
-                <span>1 Nov</span>
-                <span>8 Nov</span>
-                <span>15 Nov</span>
-                <span>22 Nov</span>
-                <span>30 Nov</span>
+            <div id="sales-overview-chart-container" class="relative w-full mt-6 h-64 sm:h-72">
+              <div class="h-full w-full flex flex-col items-center justify-center text-xs text-syncora-slate gap-3 animate-pulse">
+                <svg class="animate-spin h-6 w-6 text-syncora-orange" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span class="font-medium">Loading sales overview...</span>
               </div>
             </div>
           </div>
 
-          <div class="mt-4 pt-3 border-t border-[#222630] flex flex-wrap justify-between items-center text-xs text-syncora-slate gap-2">
-            <span class="flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span>All 5 connected channels active and receiving orders</span>
+          <!-- Footer & Totals -->
+          <div id="sales-overview-footer" class="mt-4 pt-3 border-t border-[#222630] flex flex-wrap justify-between items-center text-xs text-syncora-slate gap-2">
+            <span id="sales-overview-channels-status" class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-syncora-slate animate-pulse"></span>
+              <span>Syncing channels...</span>
             </span>
-            <span class="font-heading font-semibold text-white">Gross Revenue: EGP 785,240</span>
+            <span id="sales-overview-gross-revenue" class="font-heading font-semibold text-white">Gross Revenue: —</span>
           </div>
         </div>
 

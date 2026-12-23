@@ -5,6 +5,7 @@ export class DashboardModel {
     this.apiService = new ApiService();
     this.cachedRoles = null;
     this.cachedUserWorkspaces = null;
+    this.salesOverviewCache = new Map();
 
     this.metrics = {
       activeBots: 3,
@@ -215,6 +216,20 @@ export class DashboardModel {
       currency,
       formattedSales
     };
+  }
+
+  /**
+   * Fetches sales overview metrics, cached per `${workspaceId}|${range}`.
+   */
+  async fetchSalesOverview({ workspaceId = 'all', range = '30d', timezone = 'Africa/Cairo', forceRefresh = false } = {}) {
+    const cacheKey = `${workspaceId}|${range}`;
+    if (!forceRefresh && this.salesOverviewCache.has(cacheKey)) {
+      return this.salesOverviewCache.get(cacheKey);
+    }
+
+    const data = await this.apiService.fetchSalesOverview({ workspaceId, range, timezone });
+    this.salesOverviewCache.set(cacheKey, data);
+    return data;
   }
 
   /**

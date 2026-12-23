@@ -178,6 +178,183 @@ h1, h2, h3, .font-heading, .font-display {
 ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 9999px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.22); }
 
+/* ==========================================================================
+   SYNCORA Auto-Hide Bottom-Center Floating Dock Design System
+   ========================================================================== */
+
+.dashboard-floating-dock {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%) translateY(42px);
+  opacity: 0.72;
+  z-index: 50;
+  background: rgba(26, 29, 36, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.8), 0 0 24px -4px rgba(255, 107, 26, 0.12);
+  border-radius: 9999px;
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease, box-shadow 0.38s ease;
+  will-change: transform, opacity;
+}
+
+.dashboard-floating-dock:hover,
+.dashboard-floating-dock:focus-within,
+.dashboard-floating-dock.dock-revealed {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+  box-shadow: 0 24px 48px -6px rgba(0, 0, 0, 0.9), 0 0 32px -4px rgba(255, 107, 26, 0.28);
+}
+
+/* Subtle top-edge peek handle indicating presence at rest */
+.dock-peek-handle {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 3px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.22);
+  transition: all 0.28s ease;
+  pointer-events: none;
+}
+
+.dashboard-floating-dock:hover .dock-peek-handle,
+.dashboard-floating-dock.dock-revealed .dock-peek-handle {
+  background: rgba(255, 107, 26, 0.8);
+  box-shadow: 0 0 8px #FF6B1A;
+  width: 38px;
+}
+
+/* Floating Dock Navigation Item */
+.dock-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  color: #737D8D;
+  background: transparent;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform;
+}
+
+@media (min-width: 640px) {
+  .dock-item {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+.dock-item:hover {
+  background-color: #222630;
+  color: #FFFFFF;
+}
+
+.dock-item.active {
+  background-color: #FF6B1A !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 16px -2px rgba(255, 107, 26, 0.45);
+  font-weight: 600;
+}
+
+.dock-item.active i,
+.dock-item.active span {
+  color: #FFFFFF !important;
+}
+
+/* Active Bottom Luminous Dot Indicator */
+.dock-active-dot {
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%) scale(0);
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background-color: #FF6B1A;
+  box-shadow: 0 0 8px #FF6B1A;
+  opacity: 0;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.dock-item.active .dock-active-dot {
+  transform: translateX(-50%) scale(1);
+  opacity: 1;
+}
+
+/* Floating Tooltip Above Dock Item */
+.dock-tooltip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: rgba(26, 29, 36, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 10px 24px -4px rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 60;
+}
+
+.dock-item:hover .dock-tooltip,
+.dock-item:focus-visible .dock-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Spring Bounce on Click */
+@keyframes dockSpringBounce {
+  0% { transform: scale(1); }
+  28% { transform: scale(0.84); }
+  68% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+.dock-item.animate-bounce-click {
+  animation: dockSpringBounce 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Mobile & Touch Layout (< 768px) */
+@media (max-width: 767px) {
+  .dashboard-floating-dock {
+    transform: translateX(-50%) translateY(0) !important;
+    opacity: 1 !important;
+    bottom: 12px;
+    padding: 2px 4px;
+    max-width: calc(100vw - 20px);
+    overflow-x: auto;
+  }
+  .dock-item {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+  }
+  .dock-tooltip {
+    display: none;
+  }
+  .dock-peek-handle {
+    display: none;
+  }
+}
+
 /* Accessible Reduced-Motion Fallback */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -187,5 +364,17 @@ h1, h2, h3, .font-heading, .font-display {
   }
   .card-3d {
     transform: none !important;
+  }
+  .dashboard-floating-dock {
+    transform: translateX(-50%) translateY(0) !important;
+    opacity: 1 !important;
+    transition: none !important;
+    animation: none !important;
+  }
+  .dock-item,
+  .dock-item * {
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
   }
 }

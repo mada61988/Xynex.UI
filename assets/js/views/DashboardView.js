@@ -1,5 +1,5 @@
 import { getAppUrl } from '../config.js';
-import { init3DEffects } from '../utils/uiEffects.js';
+import { init3DEffects, initDockEffects } from '../utils/uiEffects.js';
 import { safeUrl } from '../utils/sanitize.js';
 
 /**
@@ -39,8 +39,9 @@ export class DashboardView {
     this.backdrop = document.getElementById('sidebar-backdrop');
     this.openBtn = document.getElementById('open-sidebar-btn');
     this.closeBtn = document.getElementById('close-sidebar-btn');
+    this.dock = document.getElementById('dashboard-dock');
     this.timeframeBtns = document.querySelectorAll('.timeframe-btn');
-    this.sidebarLinks = document.querySelectorAll('.sidebar-link');
+    this.sidebarLinks = document.querySelectorAll('.dock-link, .sidebar-link');
     this.overviewSection = document.getElementById('section-overview');
     this.usersSection = document.getElementById('section-users');
     this.workspacesSection = document.getElementById('section-workspaces');
@@ -505,6 +506,7 @@ export class DashboardView {
   }
 
   bindNavigation(handler) {
+    this.sidebarLinks = document.querySelectorAll('.dock-link, .sidebar-link');
     this.sidebarLinks.forEach(link => {
       link.addEventListener('click', (e) => {
         const href = link.getAttribute('href');
@@ -513,7 +515,7 @@ export class DashboardView {
           const target = href.replace('#', '');
           window.location.hash = target;
           this.setActiveSidebarLink(target);
-          if (window.innerWidth < 1024) {
+          if (this.sidebar && window.innerWidth < 1024) {
             this.toggleSidebar(false);
           }
           handler(target);
@@ -530,16 +532,18 @@ export class DashboardView {
       targetSection.startsWith('create-workspace') ||
       targetSection.startsWith('edit-workspace')
     ) ? 'workspaces' : targetSection;
-    this.sidebarLinks.forEach(link => {
+    const links = document.querySelectorAll('.dock-link, .sidebar-link');
+    links.forEach(link => {
       const href = link.getAttribute('href');
-      const isTarget = href === `#${effectiveSection}`;
+      const route = link.getAttribute('data-route');
+      const isTarget = href === `#${effectiveSection}` || route === effectiveSection;
 
       if (isTarget) {
         link.classList.add('active', 'text-white', 'font-semibold');
-        link.classList.remove('text-zinc-400', 'font-medium');
+        link.classList.remove('text-zinc-400', 'text-syncora-slate', 'font-medium');
       } else {
         link.classList.remove('active', 'text-white', 'font-semibold');
-        link.classList.add('text-zinc-400', 'font-medium');
+        link.classList.add('text-syncora-slate', 'font-medium');
       }
     });
   }

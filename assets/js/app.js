@@ -9,7 +9,7 @@ import { DockController } from './controllers/DockController.js';
 import { WorkspaceWizardModel } from './models/WorkspaceWizardModel.js';
 import { WorkspaceWizardView } from './views/WorkspaceWizardView.js';
 import { WorkspaceWizardController } from './controllers/WorkspaceWizardController.js';
-import { init3DEffects } from './utils/uiEffects.js';
+import { init3DEffects, initDockEffects } from './utils/uiEffects.js';
 
 // S7: Global capture-phase error listener for image fallbacks (registered once at module level)
 if (!window.__syncora_img_error_bound) {
@@ -89,8 +89,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     dockController.init();
   }
 
-  // 3. Dashboard Interactivity (Metrics & Sidebar)
-  if (document.getElementById('sidebar')) {
+  // 3. Dashboard Interactivity (Metrics, Dock & Navigation)
+  if (isDashboard || document.getElementById('dashboard-dock') || document.getElementById('sidebar')) {
     const dashboardModel = new DashboardModel();
     const dashboardView = new DashboardView();
     const wizardModel = new WorkspaceWizardModel(dashboardModel.apiService, dashboardModel);
@@ -102,6 +102,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     dashboardController.init();
   }
 
-  // 4. Initialize executive 3D card tilt & lighting effects
+  // 4. Initialize executive 3D card tilt & floating dock effects
   init3DEffects();
+  initDockEffects();
 });
